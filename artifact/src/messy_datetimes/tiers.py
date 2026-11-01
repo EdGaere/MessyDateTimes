@@ -12,7 +12,7 @@ against the SHA-256 this package ships (SHA256SUMS), so a package version always
                                                               in four parts (GitHub keeps files under 50 MB); the
                                                               parts concatenated are one gzip file of the whole tier
 
-The paper's own answers (`score --answers paper`) are assets of the GitHub release of this version.
+The paper's own answers (`score --answers paper`) are assets of the GitHub release `paper-answers`.
 
 A tier argument is gold, silver, bronze, or the path of a file in the tiers' layout (a sample drawn by `sample`).
 """
@@ -33,7 +33,7 @@ from messy_datetimes import __version__
 REPOSITORY = "EdGaere/MessyDateTimes"
 REF = os.environ.get("MESSY_DATETIMES_REF", "main")
 BENCHMARK_URL = f"https://raw.githubusercontent.com/{REPOSITORY}/{REF}/benchmark/{{name}}"
-RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/download/v{__version__}/{{name}}"
+RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/download/paper-answers/{{name}}"
 RELEASE_ASSETS = {"messy_datetimes_answers_silver.jsonl.gz", "messy_datetimes_answers_subsample.jsonl.gz"}
 BRONZE_PARTS = [f"messy_datetimes_bronze-{i:05d}-of-00004.jsonl.gz" for i in range(1, 5)]
 TIERS = {"gold": ["messy_datetimes_gold.jsonl.gz"], "silver": ["messy_datetimes_silver.jsonl.gz"], "bronze": BRONZE_PARTS}
