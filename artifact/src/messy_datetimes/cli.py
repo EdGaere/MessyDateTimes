@@ -1,5 +1,5 @@
 """
-cli.py: messy-datetimes <verb>, the ten verbs of the paper's Table 6 in three groups.
+cli.py: messy-datetimes <verb>, the ten verbs of the paper's container table, in three groups.
 
     Inspect     parsers, models, prompts, compare     the systems, their settings and the comparator
     Reproduce   run, score, sample                     the scores on the released tiers

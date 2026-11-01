@@ -1,9 +1,9 @@
 # MESSY DATETIMES: the container
 
-`messy-datetimes <verb>`, the ten verbs of the paper's Table 6: inspect the systems and the comparator, reproduce the
-paper's scores on the released tiers (gold and silver are fixed files, in ../benchmark), draw stratified samples, or
-rebuild bronze and silver from a WDC release. The tiers, their fields and the rules over the readings are described in
-[../benchmark/README.md](../benchmark/README.md).
+`messy-datetimes <verb>`, the ten verbs of the paper's container table: inspect the systems and the comparator,
+reproduce the paper's scores on the released tiers (gold and silver are fixed files, in ../benchmark), draw stratified
+samples, or rebuild bronze and silver from a WDC release. The tiers, their fields and the rules over the readings are
+described in [../benchmark/README.md](../benchmark/README.md).
 
 From a clone, the verbs read the tiers in ../benchmark; installed elsewhere, they download them from this repository on
 first use (into `~/.cache/messy-datetimes/<version>`, or `--data DIR`) and check every file against the SHA-256 the
@@ -92,8 +92,9 @@ messy-datetimes label --tier pool/ --out label/ --first-readings 2024-12 --raw-r
     --second-readings 2024-12 --keep-labels-from silver --labels-by-input 2024-12   # the released bronze tier
 ```
 
-`label` then writes the released bronze tier, every row and field; only strings of equal records may come in another
-order. The files hold only the 144,718 forms that reach the pool and their strings. The forms the filters discard
+`label` then writes the released bronze tier, every row and field; only strings of equal records come in another
+order (a rebuild orders them by value, so two rebuilds agree; the release keeps the order of the paper's build). The
+files hold only the 144,718 forms that reach the pool and their strings. The forms the filters discard
 (surrounding text, several dates, placeholders, canonical ISO 8601, ...) are left out with their strings, which carry
 text such as bylines; `pool/build/pool_full.parquet` therefore holds the 9,711,642 strings of the retained forms, not
 the paper's 10,877,603.

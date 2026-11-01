@@ -1,6 +1,6 @@
 """
 Tests of the rebuild pipeline behind scan and pool (messy_datetimes.rebuild): the scan of one synthetic part, its
-aggregation, the rules on the form, the field skeletons and the families.
+aggregation, the rules on the form, the field skeletons, the families and the bronze manifest.
 
     pytest tests/test_rebuild.py
 """
@@ -9,7 +9,7 @@ import json
 
 import pytest
 
-from messy_datetimes.rebuild import aggregate, purity, scan
+from messy_datetimes.rebuild import aggregate, pool, purity, scan
 
 QUADS = """\
 <http://ex.org/e1> <http://www.w3.org/1999/02/22-rdf-syntax-ns#type> <http://schema.org/Event> <https://ex.org/p1> .
@@ -188,3 +188,23 @@ def test_field_skeleton_weekday_width_as_in_the_paper():
             "print(field_skeleton('Mon, 30 Sep 2024')); print(field_skeleton('Tue Sep 21st'))")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split("\n")
     assert out[:2] == ["EEE, 99 MMM 9999", "EEE MMM 99o"]
+
+
+def test_bronze_input_by_records_ties_by_value(tmp_path):
+    """the manifest holds the strings of the retained forms outside dm_ambiguous and the sentinels, by records, and
+    strings of equal records by value, whatever order the pool file holds them in"""
+    pq = pytest.importorskip("pyarrow.parquet")
+    import pyarrow as pa
+    rows = [("31/10/2024", 1, 5, False), ("30/10/2024", 1, 5, False), ("2024-10-30 10:00", 2, 9, False),
+            ("01/02/2024", 1, 7, True), ("1/1/1970", 1, 8, False), ("Oct 30", 3, 6, False), ("29/10/2024", 1, 5, False)]
+    pq.write_table(pa.table({"value": [r[0] for r in rows], "sk_id": [r[1] for r in rows],
+                             "n_occ": [r[2] for r in rows], "n_src": [1] * len(rows), "lang": ["de"] * len(rows),
+                             "dm_ambiguous": [r[3] for r in rows], "source": ["ext"] * len(rows)}),
+                   tmp_path / "pool_full.parquet")
+    with open(tmp_path / "families_full.jsonl", "w") as f:       # form 3 is not retained
+        f.write(json.dumps({"sk_id": 1, "family": "numeric"}) + "\n" + json.dumps({"sk_id": 2, "family": "iso"}) + "\n")
+    summary = pool.bronze_input(str(tmp_path), str(tmp_path / "bronze"))
+    manifest = [json.loads(line) for line in open(tmp_path / "bronze" / "bronze_manifest.jsonl")]
+    assert [r["input"] for r in manifest] == ["2024-10-30 10:00", "29/10/2024", "30/10/2024", "31/10/2024"]
+    assert manifest[0]["row_id"] == pool.string_id("2024-10-30 10:00") and manifest[0]["family"] == "iso"
+    assert summary == {"distinct_kept": 4, "sentinel_strings": 1, "ambiguous_rows": 1, "rows_not_retained_form": 1}

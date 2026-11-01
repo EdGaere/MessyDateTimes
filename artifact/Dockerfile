@@ -1,4 +1,4 @@
-# MESSY DATETIMES: the benchmark container (paper Table 6), every verb and every parser of the paper.
+# MESSY DATETIMES: the benchmark container (the paper's container table), every verb and every parser of the paper.
 #
 #   docker run --rm ghcr.io/edgaere/messydatetimes compare 2024-10-30 "2024-10-30 00:00"
 #   docker run --rm -v $PWD/data:/data -v $PWD/out:/out ghcr.io/edgaere/messydatetimes \

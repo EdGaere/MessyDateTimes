@@ -1,6 +1,6 @@
 """
-Tests of the command line: the ten verbs of the paper's Table 6, in its three groups and order, each a module with its
-arguments and an entry point, and compare end to end.
+Tests of the command line: the ten verbs of the paper's container table, in its three groups and order, each a module
+with its arguments and an entry point, and compare end to end.
 
     pytest tests/test_cli.py
 """

@@ -15,8 +15,8 @@ flag from dtlex, as the extraction's features stage gave the extraction's.
                         purity/ (skeletons, skeletons_v2, gemma_purity, rules_purity: the known forms with records, then
                         the new forms), pool_summary.json
     bronze_input(...)   bronze_manifest.jsonl: every distinct string of the retained forms outside dm_ambiguous and the
-                        sentinels, by records: row_id (b + BLAKE2b-64 of the value), input, lang, sk_id, n_occ, family,
-                        source
+                        sentinels, by records (ties by value): row_id (b + BLAKE2b-64 of the value), input, lang,
+                        sk_id, n_occ, family, source
 """
 import gzip
 import hashlib
@@ -190,7 +190,7 @@ def bronze_input(build: str, out: str) -> dict:
             vals[v]["n_occ"] += r["n_occ"]
         else:
             vals[v] = r
-    rows = sorted(vals.values(), key=lambda r: -r["n_occ"])
+    rows = sorted(vals.values(), key=lambda r: (-r["n_occ"], r["value"]))   # ties by value: every rebuild in one order
     with open(path.join(out, "bronze_manifest.jsonl"), "w", encoding="utf-8") as m:
         for r in rows:
             m.write(json.dumps({"row_id": string_id(r["value"]), "input": r["value"], "lang": r["lang"] or "",
