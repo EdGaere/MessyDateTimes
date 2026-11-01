@@ -1,0 +1,369 @@
+{
+ "about": "The 18 parser configurations of the paper (11 parsers; Section 4.2), as the paper ran them. Every configuration receives the trimmed benchmark string (the tier's input); no cleaning, format hint or normalization is applied first. A parser that raises or declines gives no answer.",
+ "paper_run": {
+  "reference_time": "2026-10-18T07:00:00Z (1792306800000 ms; 09:00 in Europe/Zurich), the same for every value",
+  "timezone": "Europe/Zurich (TZ), the machine's local time for every runtime",
+  "host": "mtec-mis-gpu01, 2x Intel Xeon E5-2620 v4 (accuracy runs, 2026-10-21; dateparser-strict 2026-10-24)",
+  "latency_host": "mtec-mkt-gpu01, AMD EPYC 7313P, one core (timings/)",
+  "scripts": "timings/harness/run_wild.sh with wild_py.py and wild_node.js (accuracy), run_timing_wdc_mkt.sh (latency)"
+ },
+ "defaults": {
+  "dateparser": "dateparser-null",
+  "dateutil": "dateutil-null",
+  "chrono-node": "chrononode-null",
+  "chrononode": "chrononode-null",
+  "chrono": "chrononode-null",
+  "jsdate": "jsdate-null",
+  "date.parse": "jsdate-null",
+  "fuzzydate": "fuzzydate-null",
+  "fuzzy-date": "fuzzydate-null",
+  "dataprep": "dataprep-null",
+  "natty": "natty-null",
+  "sutime": "sutime-nodct",
+  "heideltime": "heideltime-nodct",
+  "javatime": "javatime-iso",
+  "java.time": "javatime-iso",
+  "duckdb": "duckdb-try_cast"
+ },
+ "configurations": [
+  {
+   "name": "dateparser-null",
+   "label": "dateparser 1.4.1",
+   "library": "dateparser",
+   "version": "1.4.1",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "dateparser.parse(s, settings={'RELATIVE_BASE': now})",
+   "options": {},
+   "notes": [
+    "default configuration; the reference time fills what a relative or partial value leaves open"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "dateparser-strict",
+   "label": "dateparser 1.4.1, strict",
+   "library": "dateparser",
+   "version": "1.4.1",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "dateparser.parse(s, settings={'RELATIVE_BASE': now, 'STRICT_PARSING': True})",
+   "options": {
+    "STRICT_PARSING": true
+   },
+   "notes": [
+    "refuses a date missing its day, month or year"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "dateutil-null",
+   "label": "dateutil 2.9.0",
+   "library": "python-dateutil",
+   "version": "2.9.0.post0",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "dateutil.parser.parse(s, fuzzy=False, default=now at midnight)",
+   "options": {
+    "fuzzy": false
+   },
+   "notes": [
+    "dateutil is also the parser pandas.to_datetime falls back to when no format is supplied",
+    "a missing part is taken from the default: the reference day at midnight"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "dateutil-fuzzy",
+   "label": "dateutil 2.9.0, fuzzy",
+   "library": "python-dateutil",
+   "version": "2.9.0.post0",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "dateutil.parser.parse(s, fuzzy=True, default=now at midnight)",
+   "options": {
+    "fuzzy": true
+   },
+   "notes": [
+    "skips the tokens it cannot read"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "dateutil-best_effort",
+   "label": "dateutil 2.9.0, best effort (merged with dateutil in the tables)",
+   "library": "python-dateutil",
+   "version": "2.9.0.post0",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "the first of dateutil.parser.parse(s, dayfirst=d, yearfirst=y, fuzzy=False, default=now at midnight) that succeeds, for (d, y) in (F,F), (F,T), (T,F), (T,T)",
+   "options": {
+    "fuzzy": false,
+    "sweep": "dayfirst x yearfirst"
+   },
+   "notes": [
+    "a best-effort sweep over dayfirst and yearfirst; changes at most 21 answers and is merged with dateutil"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "dateutil-best_effort_fuzzy",
+   "label": "dateutil 2.9.0, fuzzy, best effort (merged with dateutil fuzzy in the tables)",
+   "library": "python-dateutil",
+   "version": "2.9.0.post0",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "as dateutil-best_effort with fuzzy=True",
+   "options": {
+    "fuzzy": true,
+    "sweep": "dayfirst x yearfirst"
+   },
+   "notes": [],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "chrononode-null",
+   "label": "chrono-node 2.10.1",
+   "library": "chrono-node",
+   "version": "2.10.1",
+   "runtime": "node",
+   "interpreter": "Node 24.19.0",
+   "call": "chrono.parseDate(s, now), its fields read in local time",
+   "options": {},
+   "notes": [
+    "returns an instant; its components are read back in the machine's local time (TZ), so the answer is a naive local datetime; the scorer re-attaches the run's zone (Europe/Zurich in the paper) when the reference has one"
+   ],
+   "answers_in_local_time": true
+  },
+  {
+   "name": "jsdate-null",
+   "label": "Date.parse, Node 24",
+   "library": "Node built-in Date",
+   "version": "Node 24.19.0",
+   "runtime": "node",
+   "interpreter": "Node 24.19.0",
+   "call": "new Date(s), its fields read in local time",
+   "options": {},
+   "notes": [
+    "as chrononode-null: an instant read back in local time, the zone re-attached by the scorer",
+    "takes no reference time"
+   ],
+   "answers_in_local_time": true
+  },
+  {
+   "name": "fuzzydate-null",
+   "label": "fuzzydate 0.7.0",
+   "library": "fuzzy-date",
+   "version": "0.7.0",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "fuzzydate.to_datetime(s, now=now in UTC)",
+   "options": {},
+   "notes": [
+    "its Rust core panics on some non-ASCII spaces (U+202F); a panic is recorded as no answer"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "dataprep-null",
+   "label": "DataPrep 0.4.4",
+   "library": "dataprep",
+   "version": "0.4.4",
+   "runtime": "python3.10",
+   "interpreter": "CPython 3.10 (its own environment: dataprep 0.4.4 with pandas 1.5.3, numpy 1.26.4, dask 2024.2.1)",
+   "call": "dataprep.clean.clean_date(pandas.DataFrame({'x': [s]}), 'x', output_format='YYYY-MM-DD hh:mm:ss', report=False)['x_clean'][0], the first space turned into T",
+   "options": {
+    "output_format": "YYYY-MM-DD hh:mm:ss"
+   },
+   "notes": [
+    "called one value at a time because it raises on some inputs, and a column-at-a-time call loses every value in the batch to one bad one",
+    "takes no reference time"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "natty-null",
+   "label": "Natty 0.13",
+   "library": "com.joestelmach:natty",
+   "version": "0.13",
+   "runtime": "jvm",
+   "interpreter": "Java 21 (Temurin 21.0.12.1+1)",
+   "call": "new Parser().parse(s, now): the first date of the first group, formatted yyyy-MM-dd'T'HH:mm:ss in local time",
+   "options": {},
+   "notes": [
+    "resolves partial and relative values against the reference time",
+    "answers in local time (TZ); the scorer re-attaches the run's zone when the reference has one"
+   ],
+   "answers_in_local_time": true
+  },
+  {
+   "name": "sutime-nodct",
+   "label": "SUTime 4.5.7",
+   "library": "edu.stanford.nlp:stanford-corenlp (SUTime)",
+   "version": "4.5.7",
+   "runtime": "jvm",
+   "interpreter": "Java 21 (Temurin 21.0.12.1+1)",
+   "call": "AnnotationPipeline(tokenize, ssplit, pos, TimeAnnotator('sutime')); the first TIMEX3 value, mapped to ISO 8601",
+   "options": {
+    "document_date": null
+   },
+   "notes": [
+    "SUTime's rules run after tokenization, sentence splitting and CoreNLP's statistical part-of-speech tagger (english-left3words-distsim, from stanford-corenlp-4.5.7-models), the only learned component in any parser here",
+    "a TIMEX3 value maps to ISO 8601 only when it is a full yyyy-MM-dd[THH:mm[:ss]]; anything underspecified (2024-W12, XXXX-03-15, PRESENT_REF, a duration) is no answer"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "sutime-dct",
+   "label": "SUTime 4.5.7, doc. time",
+   "library": "edu.stanford.nlp:stanford-corenlp (SUTime)",
+   "version": "4.5.7",
+   "runtime": "jvm",
+   "interpreter": "Java 21 (Temurin 21.0.12.1+1)",
+   "call": "as sutime-nodct, with the document date fixed at 2026-01-01",
+   "options": {
+    "document_date": "2026-01-01"
+   },
+   "notes": [
+    "the document date anchors relative and partial expressions"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "heideltime-nodct",
+   "label": "HeidelTime 2.2.1",
+   "library": "HeidelTime standalone",
+   "version": "2.2.1",
+   "runtime": "jvm",
+   "interpreter": "Java 21 (Temurin 21.0.12.1+1), CoreNLP 3.9.2 on its own classpath",
+   "call": "new HeidelTimeStandalone(ENGLISH, NARRATIVES, TIMEML, config.props, POSTagger.NO).process(s); the first TIMEX3 value, mapped to ISO 8601",
+   "options": {
+    "language": "ENGLISH",
+    "document_type": "NARRATIVES",
+    "pos_tagger": "NO"
+   },
+   "notes": [
+    "runs without a part-of-speech tagger: TreeTagger is free for research but not for commercial use, and HeidelTime 2.2.1's Stanford wrapper targets the CoreNLP 3.3-era API and does not load against CoreNLP 3.9.2 or 4.5.7",
+    "no document creation time",
+    "the TIMEX3 mapping is SUTime's"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "javatime-iso",
+   "label": "java.time 21, ISO",
+   "library": "java.time (JDK)",
+   "version": "Java 21",
+   "runtime": "jvm",
+   "interpreter": "Java 21 (Temurin 21.0.12.1+1)",
+   "call": "LocalDateTime.parse(s), else LocalDate.parse(s) at the start of the day",
+   "options": {},
+   "notes": [
+    "the JDK out of the box: ISO 8601 and nothing else"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "javatime-formats",
+   "label": "java.time 21, 25 patterns",
+   "library": "java.time (JDK)",
+   "version": "Java 21",
+   "runtime": "jvm",
+   "interpreter": "Java 21 (Temurin 21.0.12.1+1)",
+   "call": "for each of the 25 patterns (Locale.US): LocalDateTime.parse(s, f), else LocalDate.parse(s, f) at the start of the day",
+   "options": {
+    "formats": [
+     "yyyy-MM-dd'T'HH:mm:ss",
+     "yyyy-MM-dd HH:mm:ss",
+     "yyyy-MM-dd HH:mm",
+     "yyyy-MM-dd",
+     "d MMMM yyyy HH:mm:ss",
+     "d MMMM yyyy HH:mm",
+     "d MMMM yyyy",
+     "d MMM yyyy HH:mm:ss",
+     "d MMM yyyy HH:mm",
+     "d MMM yyyy",
+     "MMMM d yyyy HH:mm:ss",
+     "MMMM d yyyy HH:mm",
+     "MMMM d yyyy",
+     "MMM d yyyy HH:mm:ss",
+     "MMM d yyyy HH:mm",
+     "MMM d yyyy",
+     "d-MMMM-yyyy HH:mm:ss",
+     "d-MMM-yyyy HH:mm:ss",
+     "MMMM-d-yyyy HH:mm:ss",
+     "MMM-d-yyyy HH:mm:ss",
+     "d/MMMM/yyyy HH:mm:ss",
+     "d/MMM/yyyy HH:mm:ss",
+     "MMMM/d/yyyy HH:mm:ss",
+     "MMM/d/yyyy HH:mm:ss",
+     "yyyy MMMM d HH:mm:ss"
+    ]
+   },
+   "notes": [
+    "the 25 formats of duckdb-strptime in Java pattern syntax"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "duckdb-try_cast",
+   "label": "DuckDB 1.4.4, TRY_CAST",
+   "library": "duckdb",
+   "version": "1.4.4",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT TRY_CAST(? AS TIMESTAMP)",
+   "options": {
+    "threads": 1
+   },
+   "notes": [
+    "DuckDB 1.4.4 (Python package duckdb==1.4.4), SET threads TO 1, one value per query"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "duckdb-strptime",
+   "label": "DuckDB 1.4.4, try_strptime",
+   "library": "duckdb",
+   "version": "1.4.4",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT try_strptime(?, <the 25 formats>)",
+   "options": {
+    "threads": 1,
+    "formats": [
+     "%Y-%m-%dT%H:%M:%S",
+     "%Y-%m-%d %H:%M:%S",
+     "%Y-%m-%d %H:%M",
+     "%Y-%m-%d",
+     "%d %B %Y %H:%M:%S",
+     "%d %B %Y %H:%M",
+     "%d %B %Y",
+     "%d %b %Y %H:%M:%S",
+     "%d %b %Y %H:%M",
+     "%d %b %Y",
+     "%B %d %Y %H:%M:%S",
+     "%B %d %Y %H:%M",
+     "%B %d %Y",
+     "%b %d %Y %H:%M:%S",
+     "%b %d %Y %H:%M",
+     "%b %d %Y",
+     "%d-%B-%Y %H:%M:%S",
+     "%d-%b-%Y %H:%M:%S",
+     "%B-%d-%Y %H:%M:%S",
+     "%b-%d-%Y %H:%M:%S",
+     "%d/%B/%Y %H:%M:%S",
+     "%d/%b/%Y %H:%M:%S",
+     "%B/%d/%Y %H:%M:%S",
+     "%b/%d/%Y %H:%M:%S",
+     "%Y %B %d %H:%M:%S"
+    ]
+   },
+   "notes": [
+    "DuckDB 1.4.4 (Python package duckdb==1.4.4), SET threads TO 1, one value per query",
+    "the format list holds ISO 8601 variants and month-name dates with the day, the month or the year first, with space, hyphen or slash separators and 24-hour times: a list a practitioner might write for clean data"
+   ],
+   "answers_in_local_time": false
+  }
+ ]
+}

@@ -1,0 +1,138 @@
+{
+ "notes": "The prompts of the paper (Section 4.3), verbatim from the authors' harness (phd/configs/prompts.json). A prompt is a system prompt and a user prompt; the user prompt is the template with {input_sequence} replaced by the tier row's input (the value without padding). Requests also send the experiment's max_tokens (3000) and the model's sampling settings (models.json).",
+ "prompts": {
+  "direct1": {
+   "name": "Direct-1",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_v2_direct_prompt_1",
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a datetime to ISO-8601 format without microseconds and without timezone."
+  },
+  "direct2": {
+   "name": "Direct-2",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_v2_direct_prompt_2",
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Convert the following datetime to ISO-8601 format: \"{input_sequence}\"",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a datetime to ISO-8601 format without microseconds and without timezone."
+  },
+  "direct1_conv": {
+   "name": "Direct-1 Conv",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_wdc1_direct_prompt_1_conv",
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. Write the moment the string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a real-world (WDC) datetime string to ISO-8601 under the WDC reference conventions: offset, fraction as shown, date-only, NONE."
+  },
+  "fs1": {
+   "name": "FS-1",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_wdc1_fs1",
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. For example, the datetime 'Tue, 04 Jun 2019 14:07:31 +0200' should be translated to '2019-06-04T14:07:31+02:00'. Write the moment the string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a real-world (WDC) datetime string to ISO-8601 under the WDC reference conventions: offset, fraction as shown, date-only, NONE."
+  },
+  "fs2": {
+   "name": "FS-2",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_wdc1_fs2",
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. For example, the datetime 'Tue, 04 Jun 2019 14:07:31 +0200' should be translated to '2019-06-04T14:07:31+02:00'. If we take another example, the datetime '15 de marzo de 2021' should be written as '2021-03-15'. Write the moment the string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a real-world (WDC) datetime string to ISO-8601 under the WDC reference conventions: offset, fraction as shown, date-only, NONE."
+  },
+  "cot": {
+   "name": "CoT",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_wdc1_cot1",
+   "system_prompt_name": "no_preamble_end_with_answer",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. End with the answer.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. Think step by step. First identify the year, the month and the day, then the hours, the minutes and the seconds, any fraction of a second, and finally the time zone. If the string does not give a complete calendar date, the answer is NONE. Then construct the ISO-8601 string. Write the moment the string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE. End with the answer alone, in the form 'Answer: <ISO 8601 or NONE>'.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a real-world (WDC) datetime string to ISO-8601 under the WDC reference conventions: offset, fraction as shown, date-only, NONE."
+  },
+  "cot_fs1": {
+   "name": "CoT FS-1",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_wdc1_cot1_fs1",
+   "system_prompt_name": "no_preamble_end_with_answer",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. End with the answer.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. For example, let's take the datetime 'Tue, 04 Jun 2019 14:07:31 +0200'. Think step by step. First identify the year, the month and the day, then the hours, the minutes and the seconds, any fraction of a second, and finally the time zone. If the string does not give a complete calendar date, the answer is NONE. So the answer in this example would be 'Answer: 2019-06-04T14:07:31+02:00'. Write the moment the string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE. End with the answer alone, in the form 'Answer: <ISO 8601 or NONE>'.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a real-world (WDC) datetime string to ISO-8601 under the WDC reference conventions: offset, fraction as shown, date-only, NONE."
+  },
+  "cot_fs2": {
+   "name": "CoT FS-2",
+   "group": "paper",
+   "harness_template": "translate_datetime_to_iso8601_wdc1_cot1_fs2",
+   "system_prompt_name": "no_preamble_end_with_answer",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. End with the answer.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. For example, let's take the datetime 'Tue, 04 Jun 2019 14:07:31 +0200'. Think step by step. First identify the year, the month and the day, then the hours, the minutes and the seconds, any fraction of a second, and finally the time zone. If the string does not give a complete calendar date, the answer is NONE. So the answer in this example would be 'Answer: 2019-06-04T14:07:31+02:00'. If we take another example, the datetime '15 de marzo de 2021' has no time, so the answer would be 'Answer: 2021-03-15'. Write the moment the string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE. End with the answer alone, in the form 'Answer: <ISO 8601 or NONE>'.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a real-world (WDC) datetime string to ISO-8601 under the WDC reference conventions: offset, fraction as shown, date-only, NONE."
+  },
+  "old_direct1_iso": {
+   "name": "Direct-1 with the ISO 8601 definition (ablation)",
+   "group": "ablation",
+   "harness_template": "translate_datetime_to_iso8601_v2_direct_prompt_1_with_iso8601_def",
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. ISO-8601 is the international standard for representing dates and times. A DateTime must have the format 'YYYY-MM-DDTHH:MM:SS' (e.g., '2023-03-15T14:30:25')",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a datetime to ISO-8601 format without microseconds and without timezone."
+  },
+  "old_fs1": {
+   "name": "FS-1 of the synthetic benchmark (ablation)",
+   "group": "ablation",
+   "harness_template": "translate_datetime_to_iso8601_v2_fs1",
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. For example, the datetime '13 pm 58:5 thu 19|2|1999' should be translated to '1999-02-19T13:58:05'. ISO-8601 is the international standard for representing dates and times. A datetime must have the format 'YYYY-MM-DDTHH:MM:SS' (e.g., 2023-03-15T14:30:25)",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "Translate a datetime to ISO-8601 format without microseconds and without timezone."
+  },
+  "batched": {
+   "name": "Direct-1 Conv, k values per prompt (in-prompt batching)",
+   "group": "batched",
+   "harness_template": null,
+   "system_prompt_name": "no_preamble (first sentence)",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'.",
+   "head_1": "Here is a datetime, numbered:\n\n",
+   "tail_1": "\n\n. Translate the datetime to ISO-8601 format. Write the moment each string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE. Answer with exactly one line, in the form '1. <ISO 8601 or NONE>', nothing else.",
+   "head_k": "Here are {k} datetimes, numbered 1 to {k}, one per line:\n\n",
+   "tail_k": "\n\n. Translate each datetime to ISO-8601 format. Write the moment each string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE. Answer with exactly {k} lines, numbered 1 to {k} in the same order, each in the form '<number>. <ISO 8601 or NONE>', nothing else.",
+   "lines": "{i}. {value}, one per value, joined by a newline",
+   "description": "The values of a tier, shuffled once with seed 20261018, cut into consecutive calls of k values (k = 1, 10, 100, 1000 in the paper); each answer line is matched to its value by its number (align_lib.py)."
+  }
+ }
+}

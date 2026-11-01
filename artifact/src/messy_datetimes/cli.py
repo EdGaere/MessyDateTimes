@@ -1,0 +1,70 @@
+"""
+cli.py: messy-datetimes <verb>, the ten verbs of the paper's Table 6 in three groups.
+
+    Inspect     parsers, models, prompts, compare     the systems, their settings and the comparator
+    Reproduce   run, score, sample                     the scores on the released tiers
+    Rebuild     scan, pool, label                      bronze and silver from a WDC release
+
+Each verb is a module of messy_datetimes.verbs with HELP, add_arguments(parser) and main(args) -> exit code; it is
+imported only when it runs, so `compare` needs nothing beyond the standard library.
+"""
+import argparse
+import importlib
+import sys
+
+from messy_datetimes import __version__
+
+GROUPS = [
+    ("Inspect", [("parsers", "List the 18 parser configurations and their settings"),
+                 ("models", "List the language models and their settings"),
+                 ("prompts", "Print the eight prompts verbatim"),
+                 ("compare", "Compare one answer with one reference (the regex comparator)")]),
+    ("Reproduce", [("run", "Run a system over a tier, timing each value"),
+                   ("score", "Score answers as in Section 4.4"),
+                   ("sample", "Draw a stratified sample; the defaults redraw silver")]),
+    ("Rebuild", [("scan", "Read the datetime values of a WDC release"),
+                 ("pool", "Apply the six filters and build the pool (Section 3.1)"),
+                 ("label", "Label a tier: reader, second reader, conventions (Section 3.2)")]),
+]
+
+
+def build_parser() -> argparse.ArgumentParser:
+    epilog = "\n".join(f"{group}:\n" + "\n".join(f"  {verb:9s} {text}" for verb, text in verbs) for group, verbs in GROUPS)
+    ap = argparse.ArgumentParser(
+        prog="messy-datetimes", formatter_class=argparse.RawDescriptionHelpFormatter,
+        description="MESSY DATETIMES: inspect the systems and the comparator, reproduce the scores on the released "
+                    "tiers (gold and silver are fixed files), or rebuild bronze and silver from a WDC release. API keys "
+                    "are read from ANTHROPIC_API_KEY and OPENAI_API_KEY, never from arguments.",
+        epilog=epilog)
+    ap.add_argument("--version", action="version", version=f"messy-datetimes {__version__}")
+    sub = ap.add_subparsers(dest="verb", metavar="verb", help="one of the verbs below; <verb> --help for its options")
+    for _, verbs in GROUPS:
+        for verb, text in verbs:
+            p = sub.add_parser(verb, description=text, formatter_class=argparse.RawDescriptionHelpFormatter)
+            p.set_defaults(_module=f"messy_datetimes.verbs.{verb}")
+            p._verb = verb
+    return ap
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    ap = build_parser()
+    # the verb's own arguments come from its module, imported only for the verb that runs
+    sub = next(a for a in ap._actions if isinstance(a, argparse._SubParsersAction))
+    verb = next((a for a in argv if a in sub.choices), None)
+    if verb is None:
+        if argv:
+            ap.parse_args(argv)              # --version, --help, or an unknown verb: argparse answers and exits
+        ap.print_help()
+        return 0
+    module = importlib.import_module(f"messy_datetimes.verbs.{verb}")
+    p = sub.choices[verb]
+    if getattr(module, "EPILOG", None):
+        p.epilog = module.EPILOG
+    module.add_arguments(p)
+    args = ap.parse_args(argv)
+    return int(module.main(args) or 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

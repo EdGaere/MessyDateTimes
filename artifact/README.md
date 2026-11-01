@@ -1,0 +1,91 @@
+# MESSY DATETIMES: the container
+
+`messy-datetimes <verb>`, the ten verbs of the paper's Table 6: inspect the systems and the comparator, reproduce the
+paper's scores on the released tiers (gold and silver are fixed files, in ../benchmark), draw stratified samples, or
+rebuild bronze and silver from a WDC release. The tiers, their fields and the rules over the readings are described in
+[../benchmark/README.md](../benchmark/README.md).
+
+From a clone, the verbs read the tiers in ../benchmark; installed elsewhere, they download them from this repository on
+first use (into `~/.cache/messy-datetimes/<version>`, or `--data DIR`) and check every file against the SHA-256 the
+package ships.
+
+## Install
+
+```bash
+pip install "messy-datetimes[models,rebuild] @ git+https://github.com/EdGaere/MessyDateTimes#subdirectory=artifact"
+messy-datetimes --help
+```
+
+The Docker image carries every parser runtime of the paper (Python, Node, Java, the DataPrep environment):
+
+```bash
+docker run --rm -v ~/.cache/messy-datetimes:/data ghcr.io/edgaere/messydatetimes score --tier silver --answers paper
+```
+
+API keys are read from `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` (environment, never arguments); the reader and the open
+models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM serves them).
+
+## The container: `messy-datetimes <verb>`
+
+| Verb | Description | Arguments | Example |
+|---|---|---|---|
+| *Inspect* | | | |
+| `parsers` | List the 18 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
+| `models` | List the language models and their settings | `--show` | `models --show phi-4-mini` |
+| `prompts` | Print the eight prompts verbatim | `--show` | `prompts --show direct2` |
+| `compare` | Compare one answer with one reference (the regex comparator) | reference, answer | `compare 2024-10-30 "2024-10-30 00:00"` |
+| *Reproduce* | | | |
+| `run` | Run a system over a tier, timing each value | `--system --tier --prompt --base-url` | `run --system dateparser --tier silver` |
+| `score` | Score answers as in Section 4.4 | `--tier --answers --boot` | `score --tier silver --answers a.jsonl` |
+| `sample` | Draw a stratified sample; the defaults redraw silver | `--by --per-stratum --seed` | `sample --by language --seed 7` |
+| *Rebuild* | | | |
+| `scan` | Read the datetime values of a WDC release | `--release --out` | `scan --release 2024-12` |
+| `pool` | Apply the six filters and build the pool (Section 3.1) | `--scan --out` | `pool --scan scan/` |
+| `label` | Label a tier: reader, second reader, conventions (Section 3.2) | `--tier --reader-url --reader-model` | `label --tier bronze --reader-url URL` |
+
+`messy-datetimes <verb> --help` gives every option and more examples.
+
+## Scoring a system as the paper does
+
+Run the system over a tier, or write its answers yourself, one JSON line per tier row:
+
+```json
+{"id": "bd7ea79e2ef0a7ef3", "answer": "2022-12-13T05:50:00"}
+```
+
+then `messy-datetimes score --tier silver --answers answers.jsonl --boot 2000`. A task's score is
+`sum(score_weight * correct)` over its rows with `excluded` unset (the weights of a task sum to 1): each family weighs
+its share of the task's records, and inside a family each sampled form weighs its records over its inclusion
+probability (Horvitz-Thompson), shared by its strings. `correct` is the paper's comparator (`messy-datetimes compare`):
+every ISO 8601 sequence in the answer is a candidate; wall clock on a label without a zone, the instant on a label with
+one (an answer that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer.
+The intervals come from a bootstrap that repeats the sample's design inside each family (forms resampled with
+replacement, each keeping its strings).
+
+**Reproducing the paper.** The paper's own answers are release files too:
+`messy-datetimes score --tier silver --answers paper --boot 2000` scores every system of the paper on silver,
+`--subsample --answers paper-subsample` the proprietary models' prompts on the second-stage subsample (marked †
+in the language-model table), and `--tier gold --answers paper` the gold-tier scores of Section 3.2.
+
+## Latency
+
+`timings/` (this directory) holds the per-value timings behind Figure 1 (parsers on one core, open models on one GPU, API round trips),
+the timing harness and the hardware record (Section 4.4).
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `src/messy_datetimes/cli.py` | the command line; one module per verb in `verbs/` |
+| `src/messy_datetimes/comparator.py` | the paper's comparator |
+| `src/messy_datetimes/rules.py` | the rules over the readings and the exclusions |
+| `src/messy_datetimes/registry/` | the parsers, models and prompts of the paper, as data |
+| `src/messy_datetimes/runners/` | the back ends of `run`: Python, Node and JVM parsers, DataPrep, language models |
+| `src/messy_datetimes/rebuild/` | the pipeline of `scan`, `pool` and `label` |
+| `tests/` | unit tests (`pytest`); the `*_equivalence` tests check against the authors' data where it is at hand |
+| `tools/` | the authors' scripts that built the support files and the paper's answers, and the checks against the paper |
+| `timings/` | latency data, timing harness, hardware record |
+
+## Licence
+
+MIT for the software (LICENSE); the data's terms are in LICENSE-DATA.

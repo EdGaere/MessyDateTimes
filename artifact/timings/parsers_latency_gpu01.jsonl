@@ -1,0 +1,161 @@
+{"event": "env", "host": "mtec-mis-gpu01", "cpu": "Intel(R) Xeon(R) CPU E5-2620 v4 @ 2.10GHz", "logical_cpus": 32, "strings": "WDC family + skeleton samples"}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.043558218982070684, "strings_per_s": 22957.77980297168, "ms_per_string": 0.043558218982070684}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.04423458408564329, "strings_per_s": 22606.74584537483, "ms_per_string": 0.04423458408564329}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.04355493979528546, "strings_per_s": 22959.50826014558, "ms_per_string": 0.04355493979528546}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.04370827367529273, "strings_per_s": 22878.963544270035, "ms_per_string": 0.04370827367529273}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.0432294849306345, "strings_per_s": 23132.35981424687, "ms_per_string": 0.0432294849306345}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.04447537986561656, "strings_per_s": 22484.34983628075, "ms_per_string": 0.04447537986561656}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.0442458582110703, "strings_per_s": 22600.985503086034, "ms_per_string": 0.0442458582110703}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.04425346478819847, "strings_per_s": 22597.10069677257, "ms_per_string": 0.04425346478819847}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.04363275179639459, "strings_per_s": 22918.563666723192, "ms_per_string": 0.04363275179639459}
+{"parser": "dateutil-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.04402232961729169, "strings_per_s": 22715.744684425023, "ms_per_string": 0.04402232961729169}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.07971418695524335, "strings_per_s": 12544.818409318583, "ms_per_string": 0.07971418695524335}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.06640182295814157, "strings_per_s": 15059.827508506518, "ms_per_string": 0.06640182295814157}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.06283180182799697, "strings_per_s": 15915.507289406016, "ms_per_string": 0.06283180182799697}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.06325231119990349, "strings_per_s": 15809.698982217204, "ms_per_string": 0.06325231119990349}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.06332651618868113, "strings_per_s": 15791.173432318677, "ms_per_string": 0.06332651618868113}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.06446100492030382, "strings_per_s": 15513.25489319236, "ms_per_string": 0.06446100492030382}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.06428111996501684, "strings_per_s": 15556.667347180966, "ms_per_string": 0.06428111996501684}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.0636097239330411, "strings_per_s": 15720.866845022814, "ms_per_string": 0.0636097239330411}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.0646747569553554, "strings_per_s": 15461.983114838667, "ms_per_string": 0.0646747569553554}
+{"parser": "dateutil-fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.06368691474199295, "strings_per_s": 15701.812594489438, "ms_per_string": 0.06368691474199295}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.08203274011611938, "strings_per_s": 12190.25475175491, "ms_per_string": 0.08203274011611938}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.07872892590239644, "strings_per_s": 12701.811799639463, "ms_per_string": 0.07872892590239644}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.08136787684634328, "strings_per_s": 12289.862274376655, "ms_per_string": 0.08136787684634328}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.07905819220468402, "strings_per_s": 12648.910531763364, "ms_per_string": 0.07905819220468402}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.07727523986250162, "strings_per_s": 12940.755690688673, "ms_per_string": 0.07727523986250162}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.0780207640491426, "strings_per_s": 12817.100834466763, "ms_per_string": 0.0780207640491426}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.07787797879427671, "strings_per_s": 12840.600327360966, "ms_per_string": 0.07787797879427671}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.07858630688861012, "strings_per_s": 12724.863142091928, "ms_per_string": 0.07858630688861012}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.07724621705710888, "strings_per_s": 12945.617767413649, "ms_per_string": 0.07724621705710888}
+{"parser": "dateutil-best_effort", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.0791699099354446, "strings_per_s": 12631.061483023073, "ms_per_string": 0.0791699099354446}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.08608600776642561, "strings_per_s": 11616.289638070659, "ms_per_string": 0.08608600776642561}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.07917086593806744, "strings_per_s": 12630.90896065561, "ms_per_string": 0.07917086593806744}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.08141213096678257, "strings_per_s": 12283.181733788737, "ms_per_string": 0.08141213096678257}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.08029749291017652, "strings_per_s": 12453.68894790568, "ms_per_string": 0.08029749291017652}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.07741727493703365, "strings_per_s": 12917.013687362894, "ms_per_string": 0.07741727493703365}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.0798766827210784, "strings_per_s": 12519.298072153331, "ms_per_string": 0.0798766827210784}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.07988817896693945, "strings_per_s": 12517.496492363849, "ms_per_string": 0.07988817896693945}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.0794782037846744, "strings_per_s": 12582.065929789263, "ms_per_string": 0.0794782037846744}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.08234655577689409, "strings_per_s": 12143.798736517327, "ms_per_string": 0.08234655577689409}
+{"parser": "dateutil-best_effort_fuzzy", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.07999042281880975, "strings_per_s": 12501.496613727737, "ms_per_string": 0.07999042281880975}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 9.146592976059765, "strings_per_s": 109.33032688973849, "ms_per_string": 9.146592976059765}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 12.216947209089994, "strings_per_s": 81.85350913655026, "ms_per_string": 12.216947209089994}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 12.907086472027004, "strings_per_s": 77.47681881323557, "ms_per_string": 12.907086472027004}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 11.893782494124025, "strings_per_s": 84.0775422363775, "ms_per_string": 11.893782494124025}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 12.174481915775687, "strings_per_s": 82.1390188854115, "ms_per_string": 12.174481915775687}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 18.896272436715662, "strings_per_s": 52.92049018392586, "ms_per_string": 18.896272436715662}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 14.51804474927485, "strings_per_s": 68.87979871049427, "ms_per_string": 14.51804474927485}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 12.72809605114162, "strings_per_s": 78.56634613550918, "ms_per_string": 12.72809605114162}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 13.640552483964711, "strings_per_s": 73.3108135594625, "ms_per_string": 13.640552483964711}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 16.149584527127445, "strings_per_s": 61.92109761834671, "ms_per_string": 16.149584527127445}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.46316432300955057, "strings_per_s": 2159.060942997934, "ms_per_string": 0.46316432300955057}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.43965359684079885, "strings_per_s": 2274.5179550119906, "ms_per_string": 0.43965359684079885}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.43231681594625115, "strings_per_s": 2313.118442573669, "ms_per_string": 0.43231681594625115}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.43864669604226947, "strings_per_s": 2279.7390451645774, "ms_per_string": 0.43864669604226947}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.4450607309117913, "strings_per_s": 2246.8843700303782, "ms_per_string": 0.4450607309117913}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.459609417244792, "strings_per_s": 2175.760466342645, "ms_per_string": 0.459609417244792}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.46824489580467343, "strings_per_s": 2135.63459839004, "ms_per_string": 0.46824489580467343}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.46885037468746305, "strings_per_s": 2132.8766147763085, "ms_per_string": 0.46885037468746305}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.443357618059963, "strings_per_s": 2255.515546063658, "ms_per_string": 0.443357618059963}
+{"parser": "duckdb-try_cast", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.4648623359389603, "strings_per_s": 2151.1744933693813, "ms_per_string": 0.4648623359389603}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 3.4575665020383894, "strings_per_s": 289.22075668261346, "ms_per_string": 3.4575665020383894}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 3.466310580726713, "strings_per_s": 288.4911714374855, "ms_per_string": 3.466310580726713}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 3.520553574897349, "strings_per_s": 284.0462383899832, "ms_per_string": 3.520553574897349}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 3.45071882288903, "strings_per_s": 289.79469244694195, "ms_per_string": 3.45071882288903}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 3.4960944950580597, "strings_per_s": 286.0334585960306, "ms_per_string": 3.4960944950580597}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 3.5288944840431213, "strings_per_s": 283.3748655625093, "ms_per_string": 3.5288944840431213}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 3.5018149837851524, "strings_per_s": 285.56620056468216, "ms_per_string": 3.5018149837851524}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 3.6067177960649133, "strings_per_s": 277.2603947808292, "ms_per_string": 3.6067177960649133}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 3.6326954192481935, "strings_per_s": 275.2776890408708, "ms_per_string": 3.6326954192481935}
+{"parser": "duckdb-strptime", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 3.629434504080564, "strings_per_s": 275.5250160529699, "ms_per_string": 3.629434504080564}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":1,"strings":1000,"total_s":0.05319992099999996,"strings_per_s":18797.020394071653,"ms_per_string":0.05319992099999996}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":2,"strings":1000,"total_s":0.054658636999999996,"strings_per_s":18295.370226667015,"ms_per_string":0.054658636999999996}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":3,"strings":1000,"total_s":0.05320472099999995,"strings_per_s":18795.324572794976,"ms_per_string":0.05320472099999995}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":4,"strings":1000,"total_s":0.05074020099999996,"strings_per_s":19708.23883807636,"ms_per_string":0.05074020099999996}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":5,"strings":1000,"total_s":0.04671110299999998,"strings_per_s":21408.186400565202,"ms_per_string":0.04671110299999998}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":6,"strings":1000,"total_s":0.04721300999999994,"strings_per_s":21180.60255001749,"ms_per_string":0.04721300999999994}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":7,"strings":1000,"total_s":0.05041360300000008,"strings_per_s":19835.916111768453,"ms_per_string":0.05041360300000008}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":8,"strings":1000,"total_s":0.048018136000000024,"strings_per_s":20825.464778557824,"ms_per_string":0.048018136000000024}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":9,"strings":1000,"total_s":0.04853468899999996,"strings_per_s":20603.820084228846,"ms_per_string":0.04853468899999996}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":10,"strings":1000,"total_s":0.049062849000000026,"strings_per_s":20382.020620123374,"ms_per_string":0.049062849000000026}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":1,"strings":1000,"total_s":0.004421545999999992,"strings_per_s":226165.23722697937,"ms_per_string":0.004421545999999992}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":2,"strings":1000,"total_s":0.0009995430000000027,"strings_per_s":1000457.2089444849,"ms_per_string":0.0009995430000000027}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":3,"strings":1000,"total_s":0.001102284999999995,"strings_per_s":907206.393990669,"ms_per_string":0.001102284999999995}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":4,"strings":1000,"total_s":0.0010518430000000052,"strings_per_s":950712.2260641513,"ms_per_string":0.0010518430000000052}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":5,"strings":1000,"total_s":0.0010899820000000063,"strings_per_s":917446.3431506156,"ms_per_string":0.0010899820000000063}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":6,"strings":1000,"total_s":0.0012269890000000032,"strings_per_s":815003.2314878107,"ms_per_string":0.0012269890000000032}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":7,"strings":1000,"total_s":0.0010038660000000021,"strings_per_s":996148.8883974534,"ms_per_string":0.0010038660000000021}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":8,"strings":1000,"total_s":0.0012027049999999947,"strings_per_s":831459.0859770305,"ms_per_string":0.0012027049999999947}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":9,"strings":1000,"total_s":0.0013162849999999934,"strings_per_s":759713.8917483713,"ms_per_string":0.0013162849999999934}
+{"parser":"jsdate-null","runtime":"node","workers":1,"batch":"row","rep":10,"strings":1000,"total_s":0.0013999040000000065,"strings_per_s":714334.6972363786,"ms_per_string":0.0013999040000000065}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.011353, "strings_per_s": 88083.089, "ms_per_string": 0.011353}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.011125, "strings_per_s": 89885.443, "ms_per_string": 0.011125}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.010469, "strings_per_s": 95523.392, "ms_per_string": 0.010469}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.009991, "strings_per_s": 100087.456, "ms_per_string": 0.009991}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.010185, "strings_per_s": 98182.167, "ms_per_string": 0.010185}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.009569, "strings_per_s": 104504.871, "ms_per_string": 0.009569}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.009434, "strings_per_s": 106000.385, "ms_per_string": 0.009434}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.010402, "strings_per_s": 96139.508, "ms_per_string": 0.010402}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.009537, "strings_per_s": 104858.426, "ms_per_string": 0.009537}
+{"parser": "javatime-iso", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.007803, "strings_per_s": 128155.673, "ms_per_string": 0.007803}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.133672, "strings_per_s": 7481.013, "ms_per_string": 0.133672}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.128922, "strings_per_s": 7756.625, "ms_per_string": 0.128922}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.095644, "strings_per_s": 10455.394, "ms_per_string": 0.095644}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.122505, "strings_per_s": 8162.903, "ms_per_string": 0.122505}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.150144, "strings_per_s": 6660.280, "ms_per_string": 0.150144}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.128541, "strings_per_s": 7779.597, "ms_per_string": 0.128541}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.125436, "strings_per_s": 7972.190, "ms_per_string": 0.125436}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.122455, "strings_per_s": 8166.289, "ms_per_string": 0.122455}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.122321, "strings_per_s": 8175.238, "ms_per_string": 0.122321}
+{"parser": "javatime-formats", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.122265, "strings_per_s": 8178.962, "ms_per_string": 0.122265}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.571603, "strings_per_s": 1749.465, "ms_per_string": 0.571603}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.497858, "strings_per_s": 2008.604, "ms_per_string": 0.497858}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.442038, "strings_per_s": 2262.251, "ms_per_string": 0.442038}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.413272, "strings_per_s": 2419.712, "ms_per_string": 0.413272}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.292251, "strings_per_s": 3421.718, "ms_per_string": 0.292251}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.301096, "strings_per_s": 3321.198, "ms_per_string": 0.301096}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.282219, "strings_per_s": 3543.344, "ms_per_string": 0.282219}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.272046, "strings_per_s": 3675.855, "ms_per_string": 0.272046}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.256469, "strings_per_s": 3899.109, "ms_per_string": 0.256469}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.247724, "strings_per_s": 4036.747, "ms_per_string": 0.247724}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 4.167774, "strings_per_s": 239.936, "ms_per_string": 4.167774}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 4.024331, "strings_per_s": 248.489, "ms_per_string": 4.024331}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 3.734734, "strings_per_s": 267.757, "ms_per_string": 3.734734}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 3.883049, "strings_per_s": 257.530, "ms_per_string": 3.883049}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 3.366571, "strings_per_s": 297.038, "ms_per_string": 3.366571}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 3.503389, "strings_per_s": 285.438, "ms_per_string": 3.503389}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 3.212837, "strings_per_s": 311.251, "ms_per_string": 3.212837}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 4.672931, "strings_per_s": 213.998, "ms_per_string": 4.672931}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 3.460338, "strings_per_s": 288.989, "ms_per_string": 3.460338}
+{"parser": "sutime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 5.262203, "strings_per_s": 190.034, "ms_per_string": 5.262203}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 3.872494, "strings_per_s": 258.232, "ms_per_string": 3.872494}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 3.718557, "strings_per_s": 268.922, "ms_per_string": 3.718557}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 3.603252, "strings_per_s": 277.527, "ms_per_string": 3.603252}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 3.657547, "strings_per_s": 273.407, "ms_per_string": 3.657547}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 3.335372, "strings_per_s": 299.817, "ms_per_string": 3.335372}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 3.454181, "strings_per_s": 289.504, "ms_per_string": 3.454181}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 3.310698, "strings_per_s": 302.051, "ms_per_string": 3.310698}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 3.520635, "strings_per_s": 284.040, "ms_per_string": 3.520635}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 3.379621, "strings_per_s": 295.891, "ms_per_string": 3.379621}
+{"parser": "sutime-dct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 3.456304, "strings_per_s": 289.326, "ms_per_string": 3.456304}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 3.373090, "strings_per_s": 296.464, "ms_per_string": 3.373090}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 3.362777, "strings_per_s": 297.373, "ms_per_string": 3.362777}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 3.112575, "strings_per_s": 321.277, "ms_per_string": 3.112575}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 2.954464, "strings_per_s": 338.471, "ms_per_string": 2.954464}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 2.907623, "strings_per_s": 343.924, "ms_per_string": 2.907623}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 3.121476, "strings_per_s": 320.361, "ms_per_string": 3.121476}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 2.876813, "strings_per_s": 347.607, "ms_per_string": 2.876813}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 2.906249, "strings_per_s": 344.086, "ms_per_string": 2.906249}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 3.077824, "strings_per_s": 324.905, "ms_per_string": 3.077824}
+{"parser": "heideltime-nodct", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 3.174892, "strings_per_s": 314.971, "ms_per_string": 3.174892}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 39.50562654202804, "strings_per_s": 25.31285003001156, "ms_per_string": 39.50562654202804, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 38.91319207288325, "strings_per_s": 25.698225890259266, "ms_per_string": 38.91319207288325, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 38.322841168381274, "strings_per_s": 26.094098702291994, "ms_per_string": 38.322841168381274, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 37.9000578019768, "strings_per_s": 26.385184033884027, "ms_per_string": 37.9000578019768, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 38.91138137597591, "strings_per_s": 25.69942172799358, "ms_per_string": 38.91138137597591, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 39.07933890959248, "strings_per_s": 25.588969207320403, "ms_per_string": 39.07933890959248, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 38.91486231191084, "strings_per_s": 25.697122913728663, "ms_per_string": 38.91486231191084, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 38.36793011520058, "strings_per_s": 26.06343362796683, "ms_per_string": 38.36793011520058, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 38.81312118470669, "strings_per_s": 25.764482975773262, "ms_per_string": 38.81312118470669, "batch_failed": false}
+{"parser": "dataprep-null", "runtime": "python3.10", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 38.01839453307912, "strings_per_s": 26.303057040715334, "ms_per_string": 38.01839453307912, "batch_failed": false}

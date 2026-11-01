@@ -1,0 +1,78 @@
+# MESSY DATETIMES: the benchmark container (paper Table 6), every verb and every parser of the paper.
+#
+#   docker run --rm ghcr.io/edgaere/messydatetimes compare 2024-10-30 "2024-10-30 00:00"
+#   docker run --rm -v $PWD/data:/data -v $PWD/out:/out ghcr.io/edgaere/messydatetimes \
+#       run --system dateparser --tier silver --out /out/answers_dateparser.jsonl
+#   docker run --rm -e ANTHROPIC_API_KEY -v $PWD/data:/data ghcr.io/edgaere/messydatetimes run --system ...
+#
+# The release files (the tiers) are read from /data (MESSY_DATETIMES_DATA) and downloaded there when missing; mount a
+# directory to keep them. API keys come from the environment only (-e ANTHROPIC_API_KEY -e OPENAI_API_KEY).
+#
+# Time zone: the paper ran every parser with TZ=Europe/Zurich and a fixed reference time, 2026-10-18T09:00:00+02:00;
+# `run` sets both by default (--timezone, --now) for the Python process and every runtime it starts (Node, Java,
+# DataPrep), so the image's own TZ (UTC) does not change an answer. The Node and JVM parsers answer in that local time,
+# and `score` re-attaches the zone (local_zone in the answers' meta).
+#
+# Every third-party artifact is fetched from its upstream in this build, pinned to the paper's version: the Python
+# parsers from PyPI (docker/parsers-requirements.txt), DataPrep 0.4.4 with its environment (docker/dataprep-requirements.txt)
+# in CPython 3.10.12, chrono-node 2.10.1 from npm, Natty 0.13 and Stanford CoreNLP 4.5.7 / 3.9.2 from Maven Central
+# (docker/jvm/*.xml), HeidelTime 2.2.1 from its GitHub release (SHA-256 pinned).
+
+# ---- the JVM parsers: jars from Maven Central and the HeidelTime release, the runners compiled ----
+FROM maven:3.9.11-eclipse-temurin-21 AS jars
+WORKDIR /build
+COPY docker/jvm/pom-parsers.xml docker/jvm/pom-heideltime.xml ./
+RUN mvn -q -B -f pom-parsers.xml dependency:copy-dependencies -DoutputDirectory=/opt/jvm/lib \
+ && mvn -q -B -f pom-heideltime.xml dependency:copy-dependencies -DoutputDirectory=/opt/jvm/lib-heideltime
+ADD --checksum=sha256:f5786fb5a50c8ec0e345e25c8606dd0a7ed07007af9efb5e7f0cd6d095c8fc32 \
+    https://github.com/HeidelTime/heideltime/releases/download/VERSION2.2.1/heideltime-standalone-2.2.1.tar.gz /tmp/heideltime.tar.gz
+RUN tar xzf /tmp/heideltime.tar.gz -C /tmp \
+ && cp /tmp/heideltime-standalone/de.unihd.dbs.heideltime.standalone.jar /opt/jvm/lib/ \
+ && cp /tmp/heideltime-standalone/de.unihd.dbs.heideltime.standalone.jar /opt/jvm/lib-heideltime/ \
+ && cp /tmp/heideltime-standalone/config.props /opt/jvm/heideltime.props
+FROM eclipse-temurin:21.0.12.1_1-jdk-noble AS javac
+COPY --from=jars /opt/jvm /opt/jvm
+COPY src/messy_datetimes/runners/*.java /build/java/
+RUN javac -nowarn -encoding UTF-8 -d /opt/jvm/classes -cp "$(ls /opt/jvm/lib/*.jar | tr '\n' ':')" /build/java/*.java
+
+# ---- the Node parsers: Node 24.19.0 and chrono-node 2.10.1 ----
+FROM node:24.19.0-bookworm-slim AS node
+RUN mkdir -p /opt/node && cd /opt/node && npm init -y > /dev/null && npm install --no-audit --no-fund chrono-node@2.10.1
+
+# ---- DataPrep 0.4.4: its own CPython 3.10.12 environment ----
+FROM python:3.12.15-slim-bookworm AS dataprep
+COPY docker/dataprep-requirements.txt /tmp/
+ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_LINK_MODE=copy
+RUN pip install --no-cache-dir uv==0.12.20 \
+ && uv python install 3.10.12 \
+ && uv venv --python 3.10.12 /opt/dataprep \
+ && uv pip install --no-cache --python /opt/dataprep/bin/python -r /tmp/dataprep-requirements.txt
+
+# ---- the container ----
+FROM python:3.12.15-slim-bookworm
+COPY --from=eclipse-temurin:21.0.12.1_1-jre-noble /opt/java/openjdk /opt/java/openjdk
+COPY --from=javac /opt/jvm /opt/jvm
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /opt/node/node_modules /opt/node/node_modules
+COPY --from=dataprep /opt/python /opt/python
+COPY --from=dataprep /opt/dataprep /opt/dataprep
+COPY docker/parsers-requirements.txt /tmp/
+COPY pyproject.toml README.md /src/
+COPY src /src/src
+RUN pip install --no-cache-dir -r /tmp/parsers-requirements.txt \
+ && pip install --no-cache-dir "/src[rebuild,models,parsers]" \
+ && rm -rf /src /tmp/*.txt
+ENV MESSY_DATETIMES_DATA=/data \
+    MESSY_DATETIMES_JAVA=/opt/java/openjdk/bin/java \
+    MESSY_DATETIMES_JAVA_OPTS=-Xmx8g \
+    MESSY_DATETIMES_JVM_CLASSPATH=/opt/jvm/classes:/opt/jvm/lib/* \
+    MESSY_DATETIMES_HEIDELTIME_CLASSPATH=/opt/jvm/classes:/opt/jvm/lib-heideltime/* \
+    MESSY_DATETIMES_HEIDELTIME_CONFIG=/opt/jvm/heideltime.props \
+    MESSY_DATETIMES_NODE=/usr/local/bin/node \
+    NODE_PATH=/opt/node/node_modules \
+    MESSY_DATETIMES_DATAPREP_PYTHON=/opt/dataprep/bin/python \
+    PYTHONUNBUFFERED=1
+VOLUME /data
+WORKDIR /work
+ENTRYPOINT ["messy-datetimes"]
+CMD ["--help"]

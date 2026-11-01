@@ -1,0 +1,29 @@
+<!-- pom-parsers.xml: the jars of the JVM parsers that run on CoreNLP 4.5.7 (natty-null, sutime-*, javatime-*), copied
+     by `mvn dependency:copy-dependencies` in the Docker build. The paper's environment (~/opt/datetime-parsers/lib)
+     held the same artifacts from Maven Central. -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>messydatetimes</groupId>
+  <artifactId>parsers</artifactId>
+  <version>1.0</version>
+  <dependencies>
+    <!-- Natty: natural-language date parser, MIT -->
+    <dependency>
+      <groupId>com.joestelmach</groupId>
+      <artifactId>natty</artifactId>
+      <version>0.13</version>
+    </dependency>
+    <!-- SUTime ships inside Stanford CoreNLP, GPL-3; the models jar holds the POS tagger and SUTime's rules -->
+    <dependency>
+      <groupId>edu.stanford.nlp</groupId>
+      <artifactId>stanford-corenlp</artifactId>
+      <version>4.5.7</version>
+    </dependency>
+    <dependency>
+      <groupId>edu.stanford.nlp</groupId>
+      <artifactId>stanford-corenlp</artifactId>
+      <version>4.5.7</version>
+      <classifier>models</classifier>
+    </dependency>
+  </dependencies>
+</project>

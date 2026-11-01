@@ -1,0 +1,16 @@
+<!-- pom-heideltime.xml: HeidelTime 2.2.1's own classpath. Its Stanford wrapper targets the 3.x CoreNLP API and 4.5.7
+     rejects the tokenizer options it passes, so HeidelTime runs on CoreNLP 3.9.2, apart from SUTime's 4.5.7. The
+     HeidelTime standalone jar itself comes from the HeidelTime 2.2.1 release (Dockerfile). -->
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>messydatetimes</groupId>
+  <artifactId>heideltime-deps</artifactId>
+  <version>1.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>edu.stanford.nlp</groupId>
+      <artifactId>stanford-corenlp</artifactId>
+      <version>3.9.2</version>
+    </dependency>
+  </dependencies>
+</project>

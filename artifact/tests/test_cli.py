@@ -1,0 +1,39 @@
+"""
+Tests of the command line: the ten verbs of the paper's Table 6, in its three groups and order, each a module with its
+arguments and an entry point, and compare end to end.
+
+    pytest tests/test_cli.py
+"""
+import importlib
+
+from pytest import mark
+
+from messy_datetimes.cli import GROUPS, main
+
+TABLE_6 = ["parsers", "models", "prompts", "compare", "run", "score", "sample", "scan", "pool", "label"]
+
+
+def test_the_verbs_of_table_6():
+    assert [g for g, _ in GROUPS] == ["Inspect", "Reproduce", "Rebuild"]
+    assert [v for _, verbs in GROUPS for v, _ in verbs] == TABLE_6
+
+
+@mark.parametrize("verb", TABLE_6)
+def test_each_verb_is_a_module(verb):
+    m = importlib.import_module(f"messy_datetimes.verbs.{verb}")
+    assert callable(m.add_arguments) and callable(m.main)
+    assert m.__doc__ and m.__doc__.startswith(f"\n{verb}:")
+
+
+def test_compare_end_to_end(capsys):
+    assert main(["compare", "2024-10-30", "2024-10-30 00:00"]) == 0
+    assert main(["compare", "2022-01-11T23:21:22+05:30", "2022-01-11T23:21:22"]) == 1
+    assert main(["compare", "NONE"]) == 0
+    assert main(["compare", "May 6th", "2026-05-06"]) == 2
+    assert capsys.readouterr().out.split() == ["correct", "wrong", "correct"]
+
+
+def test_help_lists_every_verb(capsys):
+    assert main([]) == 0
+    out = capsys.readouterr().out
+    assert all(v in out for v in TABLE_6)

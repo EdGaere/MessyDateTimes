@@ -1,0 +1,8 @@
+dateparser==1.4.1
+duckdb==1.4.4
+fuzzy-date==0.7.0
+python-dateutil==2.9.0.post0
+pytz==2025.1
+regex==2024.11.6
+six==1.17.0
+tzlocal==5.4.4

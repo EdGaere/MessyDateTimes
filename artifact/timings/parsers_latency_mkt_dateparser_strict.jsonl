@@ -1,0 +1,10 @@
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 13.498090686043724, "strings_per_s": 74.08455190139924, "ms_per_string": 13.498090686043724}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 17.204614954069257, "strings_per_s": 58.12393957491497, "ms_per_string": 17.204614954069257}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 15.962574189063162, "strings_per_s": 62.646537341399174, "ms_per_string": 15.962574189063162}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 15.600024180021137, "strings_per_s": 64.1024647436569, "ms_per_string": 15.600024180021137}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 17.43202915112488, "strings_per_s": 57.3656681807161, "ms_per_string": 17.43202915112488}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 19.47714444878511, "strings_per_s": 51.34222845805177, "ms_per_string": 19.47714444878511}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 17.135701678926125, "strings_per_s": 58.357691954326135, "ms_per_string": 17.135701678926125}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 16.59103377093561, "strings_per_s": 60.27351964962021, "ms_per_string": 16.59103377093561}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 16.347349025076255, "strings_per_s": 61.17199788577557, "ms_per_string": 16.347349025076255}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 17.601395050995052, "strings_per_s": 56.81367852393424, "ms_per_string": 17.601395050995052}
