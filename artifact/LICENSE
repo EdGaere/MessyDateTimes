@@ -26,4 +26,6 @@ This licence covers the software only: everything under artifact/ (src/,
 tests/, tools/, timings/ harness scripts and the container files).
 
 The released data under benchmark/ and the paper's answers attached to the
-GitHub releases are covered separately. See LICENSE-DATA.
+GitHub releases are covered separately, as is the schema.org-derived
+list of date properties under src/messy_datetimes/rebuild/data/. See
+LICENSE-DATA.

@@ -59,7 +59,9 @@ COPY --from=dataprep /opt/dataprep /opt/dataprep
 COPY docker/parsers-requirements.txt /tmp/
 COPY pyproject.toml README.md /src/
 COPY src /src/src
-RUN pip install --no-cache-dir -r /tmp/parsers-requirements.txt \
+# curl: `scan` streams the WDC parts through it
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+ && pip install --no-cache-dir -r /tmp/parsers-requirements.txt \
  && pip install --no-cache-dir "/src[rebuild,models,parsers]" \
  && rm -rf /src /tmp/*.txt
 ENV MESSY_DATETIMES_DATA=/data \

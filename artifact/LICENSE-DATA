@@ -40,3 +40,14 @@ The answers files of the GitHub releases hold the outputs of the rule-based
 parsers and language models evaluated in the paper, on the silver tier and its
 second-stage subsample, as recorded in the paper's runs. They are released so
 that the paper's scores can be reproduced without running the systems again.
+
+
+4. The schema.org vocabulary
+----------------------------
+
+  https://schema.org/docs/terms.html
+
+The list of date-typed properties the scan reads
+(src/messy_datetimes/rebuild/data/date_properties.txt) is derived from the
+schema.org vocabulary (schemaorg-current-https-properties.csv), which is
+released under the Creative Commons Attribution-ShareAlike 3.0 licence.

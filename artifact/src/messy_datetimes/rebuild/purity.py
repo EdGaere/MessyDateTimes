@@ -19,6 +19,7 @@ import re
 import unicodedata
 from collections import Counter
 from os import path
+from pathlib import Path
 
 from messy_datetimes.rebuild.dtlex import GMT_UTC, TZ_ABBREV, Featurizer, classify
 
@@ -109,6 +110,30 @@ def validate(labels: dict) -> None:
 
 
 # ---------------------------------------------------------------------------------------------------- skeleton_v2.py
+_WARM = False
+
+
+def warm_babel() -> None:
+    """load Babel's locale data in the order of the paper's machine, once per process, before any other use of it"""
+    global _WARM
+    if _WARM:
+        return
+    from babel import Locale
+    from babel.localedata import locale_identifiers
+    known = set(locale_identifiers())
+    order = [i for i in (Path(__file__).parent / "data" / "babel_load_order.txt").read_text().split() if i in known]
+    for ident in order + sorted(known - set(order)):
+        try:
+            loc = Locale.parse(ident)
+            for ctx in ("format", "stand-alone"):
+                for w in ("wide", "abbreviated", "short", "narrow"):
+                    loc.months.get(ctx, {}).get(w, {}); loc.days.get(ctx, {}).get(w, {})
+                    loc.day_periods.get(ctx, {}).get(w, {})
+        except Exception:
+            continue
+    _WARM = True
+
+
 def lexicon() -> dict:
     """
     :return: {casefolded phrase: token}, token in MMMM MMM EEEE EEE a (month/weekday clash marked "M|E")
@@ -140,8 +165,11 @@ def lexicon() -> dict:
         elif prev.startswith("MMM") and tok == "MMMM":   # wide wins over abbreviated for the same spelling
             lex[k] = "MMMM"
 
-    # in name order: where two locales spell a name with different widths, the first one's token stands, and Babel
-    # lists the locales in the file system's order (sorted, the paper's field skeletons on 40,000 of 40,000 forms)
+    # Babel's locale data depends on the order the locales are first loaded in (a locale's inherited names are merged
+    # into a shallow copy of its parent's cached data), and Babel lists them in the file system's order. So the data
+    # is loaded first in the order of the paper's machine (data/babel_load_order.txt, Babel 2.18.0), then read in name
+    # order: the paper's field skeletons on 60,000 of 60,000 forms, on any machine
+    warm_babel()
     for ident in sorted(locale_identifiers()):
         try:
             loc = Locale.parse(ident)

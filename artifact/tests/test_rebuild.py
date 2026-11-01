@@ -176,3 +176,15 @@ def test_questionnaire_validation():
         purity.parse_questionnaire(json.dumps({**ok, "date": "full"}))
     with pytest.raises(ValueError):
         purity.parse_questionnaire(json.dumps({k: v for k, v in ok.items() if k != "language"}))
+
+
+def test_field_skeleton_weekday_width_as_in_the_paper():
+    """'Mon' is a wide weekday name in locales that inherit CLDR root's names; the paper's skeletons read it as
+    abbreviated, which a fresh process reproduces by loading Babel's data in the paper machine's order first"""
+    pytest.importorskip("babel")
+    import subprocess
+    import sys
+    code = ("from messy_datetimes.rebuild.purity import field_skeleton; "
+            "print(field_skeleton('Mon, 30 Sep 2024')); print(field_skeleton('Tue Sep 21st'))")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.split("\n")
+    assert out[:2] == ["EEE, 99 MMM 9999", "EEE MMM 99o"]
