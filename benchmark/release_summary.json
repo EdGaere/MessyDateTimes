@@ -1,0 +1,82 @@
+{
+ "gold": {
+  "rows": 1000,
+  "verdicts": {
+   "confirmed": 996,
+   "corrected": 4
+  }
+ },
+ "silver": {
+  "rows": 10763,
+  "label_source": {
+   "claude": 1848,
+   "gemma": 8863,
+   "rule:hour_twice": 2,
+   "null": 5,
+   "hand": 8,
+   "rule:z_offset": 4,
+   "rule:midnight_offset": 11,
+   "rule:month_for_minutes": 22
+  },
+  "excluded": {
+   "null": 10424,
+   "clean_iso": 116,
+   "unlabelled": 5,
+   "sentinel": 5,
+   "placeholder": 12,
+   "order_ambiguous": 201
+  },
+  "conflicts_with_bronze_rules": [],
+  "not_in_bronze": {
+   "excluded=clean_iso, clean_iso_family=True": 116,
+   "excluded=sentinel, clean_iso_family=False": 5
+  }
+ },
+ "bronze": {
+  "label_source": {
+   "gemma": 2702469,
+   "claude": 3411,
+   "hand": 8,
+   "rule:hyphen": 7,
+   "rule:hour_twice": 19491,
+   "rule:z_offset": 21,
+   "rule:month_for_minutes": 155,
+   "claude_broken_template": 3371,
+   "rule:midnight_offset": 186,
+   "None": 21,
+   "rule:czech_month": 27,
+   "rule:greek_ampm": 616,
+   "rule:doubled_sign": 49
+  },
+  "label_source_records": {
+   "gemma": 216359124.6,
+   "claude": 1850594.6,
+   "hand": 35545.9,
+   "rule:hyphen": 93052.6,
+   "rule:hour_twice": 1734284.1,
+   "rule:z_offset": 127813.5,
+   "rule:month_for_minutes": 16410.7,
+   "claude_broken_template": 47783.3,
+   "rule:midnight_offset": 2426.9,
+   "None": 154.1,
+   "rule:czech_month": 51.0,
+   "rule:greek_ampm": 1725.9,
+   "rule:doubled_sign": 98.8
+  },
+  "excluded": {
+   "None": 2716474,
+   "placeholder": 289,
+   "order_ambiguous": 13048,
+   "unlabelled": 21
+  },
+  "excluded_records": {
+   "None": 219377171.1,
+   "placeholder": 173883.5,
+   "order_ambiguous": 717857.3,
+   "unlabelled": 154.1
+  },
+  "in_silver": {
+   "strings": 10637
+  }
+ }
+}

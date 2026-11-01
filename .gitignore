@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.hypothesis/
+# run outputs; the benchmark's own files live in benchmark/
+/answers/
+/out/

@@ -1,0 +1,42 @@
+Licensing and attribution for the released data
+===============================================
+
+This file covers everything under benchmark/ — the three benchmark tiers, the
+forms table and the sampling state — and the paper's answers attached to the
+GitHub releases. The software is under the MIT licence; see LICENSE.
+
+
+1. The datetime values — Web Data Commons
+-----------------------------------------
+
+  http://webdatacommons.org/structureddata/
+
+The values (fields `value` and `input`) are extracted verbatim from the
+schema.org date properties of the December 2024 Web Data Commons corpus, which
+is itself derived from Common Crawl (https://commoncrawl.org/terms-of-use).
+They are published here for research use, in the form in which they appeared
+on the web.
+
+Only the value strings are released, with the language tag of their page and
+the estimated number of records that hold them; no page URL, site, subject or
+other property of the page is part of the release.
+
+
+2. The labels and the other fields — the authors
+------------------------------------------------
+
+The labels (`label`, `first_reading`, `label_certain`, `label_source`) were
+produced by the authors' pipeline described in the paper: a first reading by
+Gemma 4 31B, a second reading by Claude Opus 5.5 of the strings flagged as
+suspect, the rules of Section 3.2, and the authors' hand check of the gold
+tier. The families, patterns, forms, weights and exclusions are the authors'
+own. They are released with the values, for research use.
+
+
+3. The paper's answers — the systems evaluated
+----------------------------------------------
+
+The answers files of the GitHub releases hold the outputs of the rule-based
+parsers and language models evaluated in the paper, on the silver tier and its
+second-stage subsample, as recorded in the paper's runs. They are released so
+that the paper's scores can be reproduced without running the systems again.
