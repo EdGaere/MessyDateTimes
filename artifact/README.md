@@ -16,10 +16,12 @@ pip install "messy-datetimes[models,rebuild] @ git+https://github.com/EdGaere/Me
 messy-datetimes --help
 ```
 
-The Docker image carries every parser runtime of the paper (Python, Node, Java, the DataPrep environment):
+The Docker image carries every parser runtime of the paper (Python, Node, Java, the DataPrep environment). Build it
+from a clone of this repository (every runtime is downloaded from upstream at build time):
 
 ```bash
-docker run --rm -v ~/.cache/messy-datetimes:/data ghcr.io/edgaere/messydatetimes score --tier silver --answers paper
+docker build -t messydatetimes artifact
+docker run --rm -v ~/.cache/messy-datetimes:/data messydatetimes score --tier silver --answers paper
 ```
 
 API keys are read from `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` (environment, never arguments); the reader and the open
