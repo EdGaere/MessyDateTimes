@@ -12,7 +12,9 @@ against the SHA-256 this package ships (SHA256SUMS), so a package version always
                                                               in four parts (GitHub keeps files under 50 MB); the
                                                               parts concatenated are one gzip file of the whole tier
 
-The paper's own answers (`score --answers paper`) are assets of the GitHub release `paper-answers`.
+The paper's own answers (`score --answers paper`) are assets of the GitHub release `paper-answers`; the files that
+rebuild the 2024-12 pool and bronze tier without the scan (`pool --scan 2024-12`, `label ... 2024-12`) are assets of
+the release `wdc-2024-12-rebuild`.
 
 A tier argument is gold, silver, bronze, or the path of a file in the tiers' layout (a sample drawn by `sample`).
 """
@@ -33,8 +35,15 @@ from messy_datetimes import __version__
 REPOSITORY = "EdGaere/MessyDateTimes"
 REF = os.environ.get("MESSY_DATETIMES_REF", "main")
 BENCHMARK_URL = f"https://raw.githubusercontent.com/{REPOSITORY}/{REF}/benchmark/{{name}}"
-RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/download/paper-answers/{{name}}"
-RELEASE_ASSETS = {"messy_datetimes_answers_silver.jsonl.gz", "messy_datetimes_answers_subsample.jsonl.gz"}
+RELEASE_URL = f"https://github.com/{REPOSITORY}/releases/download/{{tag}}/{{name}}"
+REBUILD_2024 = ["wdc_2024-12_known_forms.jsonl.gz", "wdc_2024-12_form_ids.tsv.gz", "wdc_2024-12_form_judgments.jsonl.gz",
+                "wdc_2024-12_scan_aggregates.tar.gz", "wdc_2024-12_extraction_purity.tar.gz",
+                "wdc_2024-12_extraction_strings.parquet", "wdc_2024-12_sample_readings_by_input.jsonl.gz",
+                "wdc_2024-12_bronze_first_readings.jsonl.gz", "wdc_2024-12_bronze_raw_readings.jsonl.gz",
+                "wdc_2024-12_bronze_second_readings.jsonl.gz"]
+RELEASE_ASSETS = {**{name: "paper-answers" for name in ("messy_datetimes_answers_silver.jsonl.gz",
+                                                        "messy_datetimes_answers_subsample.jsonl.gz")},
+                  **{name: "wdc-2024-12-rebuild" for name in REBUILD_2024}}     # {asset: release tag}
 BRONZE_PARTS = [f"messy_datetimes_bronze-{i:05d}-of-00004.jsonl.gz" for i in range(1, 5)]
 TIERS = {"gold": ["messy_datetimes_gold.jsonl.gz"], "silver": ["messy_datetimes_silver.jsonl.gz"], "bronze": BRONZE_PARTS}
 
@@ -86,7 +95,8 @@ def fetch(name: str, data: str = None) -> Path:
     if path.exists():
         return checked(path, want)
     path.parent.mkdir(parents=True, exist_ok=True)
-    url = (RELEASE_URL if name in RELEASE_ASSETS else BENCHMARK_URL).format(name=name)
+    url = (RELEASE_URL.format(tag=RELEASE_ASSETS[name], name=name) if name in RELEASE_ASSETS
+           else BENCHMARK_URL.format(name=name))
     print(f"downloading {url}", file=sys.stderr)
     tmp = path.with_suffix(path.suffix + ".part")
     try:

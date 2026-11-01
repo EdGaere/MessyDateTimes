@@ -6,14 +6,14 @@ Section 3.2 and the exclusions at scoring. Writes the tier in the release's layo
     messy-datetimes label --tier pool/ --reader-url http://127.0.0.1:8000/v1        a new pool's bronze tier
     messy-datetimes label --tier bronze --reader-url URL --keep-labels-from silver   relabel, keeping the checked labels
     messy-datetimes label --tier my_sample.jsonl.gz --reader-url URL --second-reader none
-    messy-datetimes label --tier pool/ --out label/ --first-readings tpu-1.jsonl,... --raw-readings raw_out.jsonl \\
-        --second-readings bronze_reference_claude.jsonl --keep-labels-from silver --labels-by-input 2024-12
+    messy-datetimes label --tier pool/ --out label/ --first-readings 2024-12 --raw-readings 2024-12 \\
+        --second-readings 2024-12 --keep-labels-from silver --labels-by-input 2024-12
                                                        the paper's bronze, replayed from its recorded readings
 
 The reader is any OpenAI-compatible endpoint serving the paper's reader (Gemma 4 31B, vLLM, temperature 0); the second
 reader (Claude Opus 5.5, effort low) needs ANTHROPIC_API_KEY. Every stage keeps its file in --out and a run resumes
 where it stopped; recorded readings can be given instead of an endpoint (--first-readings, --raw-readings,
---second-readings: the JSONL the stages write, e.g. the paper's bronze reader outputs).
+--second-readings: the JSONL the stages write; 2024-12 = the paper's bronze reader outputs, files of the release).
 
 A tier is a pool directory (pool --out: its bronze/bronze_manifest.jsonl), a manifest, gold, silver, bronze, or a file
 in the tiers' layout. The reader reads the value verbatim for a pool and for bronze (as the paper's bronze readers did)
@@ -25,6 +25,9 @@ from pathlib import Path
 
 EPILOG = __doc__.split("\n\n", 1)[1]
 BY_INPUT_2024 = "wdc_2024-12_sample_readings_by_input.jsonl.gz"     # release file: the sample rounds' readings
+READINGS_2024 = {"first": "wdc_2024-12_bronze_first_readings.jsonl.gz",  # release files: the paper's bronze readings
+                 "raw": "wdc_2024-12_bronze_raw_readings.jsonl.gz",
+                 "second": "wdc_2024-12_bronze_second_readings.jsonl.gz"}
 
 
 def add_arguments(p):
@@ -46,9 +49,10 @@ def add_arguments(p):
     p.add_argument("--read", choices=["value", "input"], help="what the reader reads (default: see above)")
     p.add_argument("--workers", type=int, default=48, help="concurrent reader requests (default 48)")
     p.add_argument("--passes", type=int, default=8, help="passes of the reader over its failures (default 8)")
-    p.add_argument("--first-readings", help="comma-separated recorded first readings to start from")
-    p.add_argument("--raw-readings", help="recorded verbatim re-readings to start from")
-    p.add_argument("--second-readings", help="recorded second readings to start from")
+    p.add_argument("--first-readings", help="comma-separated recorded first readings to start from (2024-12: the "
+                                            "paper's bronze readings)")
+    p.add_argument("--raw-readings", help="recorded verbatim re-readings to start from (2024-12: the paper's)")
+    p.add_argument("--second-readings", help="recorded second readings to start from (2024-12: the paper's)")
     add_data_argument(p)
 
 
@@ -89,9 +93,11 @@ def main(a) -> int:
     name = a.name or name
     log(f"label {a.tier}: {len(rows)} strings -> {out}")
     work = label.Work(str(out))
-    for files, dest in ((a.first_readings, work.first), (a.raw_readings, work.raw), (a.second_readings, work.second)):
+    for stage, files, dest in (("first", a.first_readings, work.first), ("raw", a.raw_readings, work.raw),
+                               ("second", a.second_readings, work.second)):
         if files:
-            log(f"seeded {label.seed(files.split(','), dest)} recorded rows into {Path(dest).name}")
+            files = [fetch(READINGS_2024[stage], a.data) if f == "2024-12" else Path(f) for f in files.split(",")]
+            log(f"seeded {label.seed(files, dest)} recorded rows into {Path(dest).name}")
     reader = Reader(a.reader_url, a.reader_model) if a.reader_url else None
     first = label.first_reading(rows, work, reader, a.workers, a.passes, log)
     if work.conflicts:

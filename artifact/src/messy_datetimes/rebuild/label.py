@@ -195,7 +195,8 @@ def seed(src_files, dest: str) -> int:
     n = 0
     with open(dest, "a", encoding="utf-8") as fo:
         for f in src_files:
-            for line in open(f, encoding="utf-8"):
+            src = gzip.open(f, "rt", encoding="utf-8") if str(f).endswith(".gz") else open(f, encoding="utf-8")
+            for line in src:
                 fo.write(line if line.endswith("\n") else line + "\n"); n += 1
     return n
 

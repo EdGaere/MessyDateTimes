@@ -69,6 +69,34 @@ replacement, each keeping its strings).
 `--subsample --answers paper-subsample` the proprietary models' prompts on the second-stage subsample (marked †
 in the language-model table), and `--tier gold --answers paper` the gold-tier scores of Section 3.2.
 
+## Rebuilding the benchmark
+
+From a newer WDC release, the three verbs run in turn (the reader on any OpenAI-compatible endpoint; the forms the
+paper's reader already judged are not asked again):
+
+```bash
+messy-datetimes scan --release 2025-12 --out scan_2025/
+messy-datetimes pool --scan scan_2025/ --out pool_2025/ --judgments 2024-12 --reader-url URL
+messy-datetimes label --tier pool_2025/ --out label_2025/ --reader-url URL
+```
+
+The 2024-12 pool and bronze tier rebuild without the 1.7 TB scan, from the files of the release
+[`wdc-2024-12-rebuild`](https://github.com/EdGaere/MessyDateTimes/releases/tag/wdc-2024-12-rebuild) (downloaded and
+checked on first use): the scan's aggregates, the extraction's forms and strings, the reader's judgments of the forms,
+and the recorded readings of the bronze labelling.
+
+```bash
+messy-datetimes pool --scan 2024-12 --out pool/        # the paper's families, clean ISO forms and bronze input
+messy-datetimes label --tier pool/ --out label/ --first-readings 2024-12 --raw-readings 2024-12 \
+    --second-readings 2024-12 --keep-labels-from silver --labels-by-input 2024-12   # the released bronze tier
+```
+
+`label` then writes the released bronze tier, every row and field; only strings of equal records may come in another
+order. The files hold only the 144,718 forms that reach the pool and their strings. The forms the filters discard
+(surrounding text, several dates, placeholders, canonical ISO 8601, ...) are left out with their strings, which carry
+text such as bylines; `pool/build/pool_full.parquet` therefore holds the 9,711,642 strings of the retained forms, not
+the paper's 10,877,603.
+
 ## Latency
 
 `timings/` (this directory) holds the per-value timings behind Figure 1 (parsers on one core, open models on one GPU, API round trips),

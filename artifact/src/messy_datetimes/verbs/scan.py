@@ -13,6 +13,10 @@ counts and exemplar rows (the 2024-12 release: 10,488 parts, 1.7 TB read, 383 MB
 The WDC server allows one connection: one downloader, --workers parser processes. Outputs: OUT/counts/, OUT/occ/
 (scan.py's layout), OUT/agg/ (known_full.json, new_forms.jsonl, new_units.jsonl, new_strings.tsv.gz, new_form_ids.tsv,
 agg_summary.json, props_full.json). `pool --scan OUT` reads them.
+
+The released 2024-12 known forms and registry hold only the forms that reach the pool (40,342 of the extraction's
+109,488 forms, 104,376 of the scan's 296,838 sk_ids), so a scan of 2024-12 keeps every retained form's sk_id and
+counts, and meets the discarded forms again as new forms, which have no judgment and leave the pool.
 """
 import gzip
 import random
@@ -21,8 +25,8 @@ import sys
 from pathlib import Path
 
 EPILOG = __doc__.split("\n\n", 1)[1]
-KNOWN_2024 = "wdc_2024-12_known_forms.jsonl.gz"      # release file: the extraction harvest's 109,488 forms
-REGISTRY_2024 = "wdc_2024-12_form_ids.tsv.gz"        # release file: the sk_ids of the 2024-12 scan's new forms
+KNOWN_2024 = "wdc_2024-12_known_forms.jsonl.gz"      # release file: the extraction harvest's forms in the pool
+REGISTRY_2024 = "wdc_2024-12_form_ids.tsv.gz"        # release file: the sk_ids of the 2024-12 scan's forms in the pool
 
 
 def add_arguments(p):

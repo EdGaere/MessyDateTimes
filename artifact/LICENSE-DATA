@@ -2,8 +2,10 @@ Licensing and attribution for the released data
 ===============================================
 
 This file covers everything under benchmark/ — the three benchmark tiers, the
-forms table and the sampling state — and the paper's answers attached to the
-GitHub releases. The software is under the MIT licence; see LICENSE.
+forms table and the sampling state — and the files attached to the GitHub
+releases: the paper's answers (paper-answers) and the files that rebuild the
+2024-12 pool and bronze tier without the scan (wdc-2024-12-rebuild). The
+software is under the MIT licence; see LICENSE.
 
 
 1. The datetime values — Web Data Commons
@@ -42,7 +44,18 @@ second-stage subsample, as recorded in the paper's runs. They are released so
 that the paper's scores can be reproduced without running the systems again.
 
 
-4. The schema.org vocabulary
+4. The rebuild files — the 2024-12 scan, extraction and readings
+-----------------------------------------------------------------
+
+The files of the release wdc-2024-12-rebuild hold the scan's record counts by
+form and property, and, for the 144,718 forms that reach the pool only, the
+forms, their example values and their strings (values as in 1) and the reader's
+answers to the filter questionnaire; and the recorded readings of the bronze
+tier's strings (as in 2). The forms the filters discard and their strings, which
+carry surrounding text such as bylines, are not released.
+
+
+5. The schema.org vocabulary
 ----------------------------
 
   https://schema.org/docs/terms.html

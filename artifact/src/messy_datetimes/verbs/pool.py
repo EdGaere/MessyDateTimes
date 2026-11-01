@@ -11,11 +11,14 @@ the families, and the bronze reader input (`label --tier POOL`).
         --reader-url http://127.0.0.1:8000/v1 --reader-model gemma-4-31B-it
 
 A form already judged (--judgments: rows with sk_id or skeleton and the questionnaire's answers; 2024-12 = the
-paper's judgments of the 378,973 forms of its pool) is not asked again; every other form goes to the reader, and a form the reader
+paper's judgments of the 144,718 forms that reach its pool) is not asked again; every other form goes to the reader, and a form the reader
 cannot judge leaves the pool. The 2024-12 scan counted the extraction harvest's forms only, so its pool also needs the
 extraction (--extraction 2024-12, or a directory with distinct_strings.parquet, skeletons.jsonl, skeletons_v2.jsonl,
 gemma_purity.jsonl, rules_purity.jsonl); a scan with no known forms needs none. --scan 2024-12 reads the released
-aggregates of the paper's scan, so the pool is rebuilt without the 1.7 TB scan.
+aggregates of the paper's scan, so the pool is rebuilt without the 1.7 TB scan. The released 2024-12 files hold only
+the 144,718 forms that reach the pool and their strings: the forms the filters discard, whose strings carry surrounding
+text such as bylines, are left out. OUT/build/pool_full.parquet then holds the strings of the retained forms; the
+families, the clean ISO forms and the bronze input are the paper's.
 
 Outputs: OUT/newp/ (new_units, new_rules_purity, new_skeletons_v2, new_gemma_purity), OUT/build/ (pool_full.parquet,
 purity/, families_full.jsonl, clean_iso_full.jsonl, pool_summary.json), OUT/bronze/bronze_manifest.jsonl.
