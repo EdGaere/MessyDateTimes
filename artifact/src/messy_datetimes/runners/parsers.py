@@ -21,7 +21,9 @@ import base64
 import json
 import os
 import subprocess
+import sys
 import time
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from importlib import resources
 from pathlib import Path
@@ -58,17 +60,40 @@ def set_local_zone(tz: str):
         time.tzset()
 
 
+@contextmanager
+def stderr_to_devnull():
+    """file descriptor 2 to /dev/null for the block: native code (fuzzydate's Rust panic hook) writes there directly"""
+    sys.stderr.flush()
+    saved, devnull = os.dup(2), os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(devnull, 2)
+        yield
+    finally:
+        sys.stderr.flush()
+        os.dup2(saved, 2)
+        os.close(saved)
+        os.close(devnull)
+
+
 def _python(config, inputs, now_ms, tz, warmup):
     set_local_zone(tz)
     now = None if now_ms is None else datetime.fromtimestamp(now_ms / 1000, ZoneInfo(tz)).replace(tzinfo=None)
     f = python_parsers.make(config, now)
-    for s in inputs[:warmup]:
-        f(s)
-    out = []
-    for s in inputs:
-        t0 = perf_counter()
-        a = f(s)
-        out.append((a, 1000 * (perf_counter() - t0)))
+    panics = getattr(f, "rust_panics", None)                 # fuzzydate: one summary line instead of a panic per value
+    with stderr_to_devnull() if panics is not None else nullcontext():
+        for s in inputs[:warmup]:
+            f(s)
+        if panics is not None:
+            panics.clear()
+        out = []
+        for s in inputs:
+            t0 = perf_counter()
+            a = f(s)
+            out.append((a, 1000 * (perf_counter() - t0)))
+    if panics:
+        value, message = panics[0]
+        print(f"{config}: {len(panics)} of {len(inputs)} values made fuzzydate's Rust core panic, no answer (as in the "
+              f"paper's runs); the first, {value!r}: {message}", file=sys.stderr)
     return out
 
 

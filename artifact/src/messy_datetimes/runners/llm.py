@@ -21,6 +21,7 @@ other model as <backend>:<model> -- vllm:<served model> (any OpenAI-compatible c
 openai:<model>, anthropic:<model>. Keys only from the environment: ANTHROPIC_API_KEY (anthropic), OPENAI_API_KEY
 (openai); an OpenAI-compatible endpoint gets a key only when --api-key-env names the variable that holds it.
 """
+import ipaddress
 import json
 import os
 import random
@@ -32,6 +33,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from urllib.parse import urlsplit
 
 from messy_datetimes.registry import load
 
@@ -274,6 +276,23 @@ def with_token_cap(request: Dict, cap: int) -> Dict:
     return {**request, key: cap}
 
 
+def is_loopback(url: str) -> bool:
+    """True for an endpoint on this machine (localhost, 127.0.0.0/8, ::1), which no proxy of the environment reaches"""
+    host = urlsplit(url).hostname or ""
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def proxy_variables() -> List[str]:
+    """the proxy variables set in the environment (httpx sends the requests through them)"""
+    return [v for v in ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY")
+            if os.environ.get(v)]
+
+
 class Client:
     """one backend's chat endpoint over httpx; thread-safe, retried on rate limits, server errors and timeouts"""
 
@@ -298,7 +317,11 @@ class Client:
             if key:
                 headers["authorization"] = f"Bearer {key}"
         self.retries = retries
-        self.http = httpx.Client(headers=headers, timeout=timeout, transport=transport)
+        self.key_hint = {"anthropic": "check ANTHROPIC_API_KEY", "openai": "check OPENAI_API_KEY"}.get(
+            backend, f"check {api_key_env}" if api_key_env else "does the endpoint need a key? (--api-key-env)")
+        # a server on this machine is reached directly: a proxy of the environment answers 403 for 127.0.0.1
+        self.trust_env = not is_loopback(self.base_url)
+        self.http = httpx.Client(headers=headers, timeout=timeout, transport=transport, trust_env=self.trust_env)
 
     def payload(self, model: str, system: str, user: str, request: Dict) -> Tuple[str, Dict]:
         """:return: (endpoint, JSON body) of one request"""
@@ -348,6 +371,35 @@ class Client:
             if attempt < self.retries:
                 time.sleep(min(60.0, 2.0 * 2 ** attempt))
         raise RuntimeError(last)
+
+    def probe(self, model: str):
+        """
+        one GET of the endpoint's model list before the pass, so that an endpoint that cannot answer stops the run
+        before it writes a row: an unreachable endpoint or a refused request ends the run; a vLLM list without the
+        model warns (vLLM serves a model under the name it was started with: --model-name); any other reply lets the
+        run go on (not every OpenAI-compatible server lists its models)
+        """
+        import httpx
+        try:
+            r = self.http.get(f"{self.base_url}/models", timeout=30.0)
+        except httpx.HTTPError as e:
+            raise SystemExit(f"cannot reach {self.base_url} ({type(e).__name__}: {e}): start the server, or pass "
+                             "--base-url")
+        if r.status_code in (401, 403, 407):
+            proxies = proxy_variables() if self.trust_env and r.status_code != 401 else []     # a proxy denies: 403, 407
+            hint = self.key_hint + (f"; or a proxy answered ({', '.join(proxies)} set; no_proxy names the hosts that "
+                                    "bypass it)" if proxies else "")
+            raise SystemExit(f"{self.base_url} refused the request (HTTP {r.status_code}: "
+                             f"{' '.join(r.text.split())[:200]}): {hint}")
+        if r.status_code != 200 or self.backend != "vllm":
+            return
+        try:
+            served = [m["id"] for m in r.json()["data"]]
+        except (ValueError, KeyError, TypeError):
+            return
+        if served and model not in served:
+            print(f"warning: {self.base_url} serves {', '.join(served)}, not {model}: pass --model-name with the name "
+                  "it serves", file=sys.stderr)
 
 
 def add_arguments(g):
@@ -409,6 +461,7 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
     request = with_token_cap(spec["request"], cap)
     client = Client(spec["backend"], getattr(a, "base_url", None), getattr(a, "api_key_env", None),
                     getattr(a, "request_timeout", 600.0), getattr(a, "retries", 3), transport)
+    client.probe(spec["model"])
     done = _done_ids(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     lock = threading.Lock()
@@ -423,6 +476,8 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             f.flush()
             counts["errors" if rec.get("error") else "answered"] += 1
+            if rec.get("error"):
+                counts.setdefault("first_error", rec["error"])
 
     def one(row):
         system, user = render(prompt, row["input"])

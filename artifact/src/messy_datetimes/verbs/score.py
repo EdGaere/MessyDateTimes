@@ -18,7 +18,9 @@ its "system" (one file may hold several), else the system is the file's sidecar 
 name. A meta row {"system": ..., "meta": {...}} or the sidecar may give "local_zone": the zone of a parser that answers
 in the machine's local time (the paper's JavaScript parsers and Natty, Europe/Zurich), re-attached to its naive answers
 when the reference has an offset, so it is judged on the instant it found. `--answers paper` reads the paper's own
-answers on silver (a release file), `--answers paper-subsample` those of the subsample runs.
+answers on silver (a release file), `--answers paper-subsample` those of the subsample runs. A row that holds an
+"error" (a request run could not complete) has no answer, which abstention would count as correct: score refuses it,
+as it refuses a missing row, unless --allow-missing.
 
     messy-datetimes score --tier silver --answers a.jsonl
     messy-datetimes score --tier silver --answers paper --system dateparser-null --boot 2000
@@ -55,7 +57,8 @@ def add_arguments(p):
     p.add_argument("--subsample", action="store_true", help="score silver's second-stage subsample (the proprietary models' prompts)")
     p.add_argument("--cluster", choices=["form", "row"], default="form",
                    help="bootstrap unit inside a family: the drawn form (the paper's design) or the row")
-    p.add_argument("--allow-missing", action="store_true", help="count a scored row with no answer row as no answer")
+    p.add_argument("--allow-missing", action="store_true",
+                   help="count a scored row with no answer row, or with a failed request, as no answer")
     p.add_argument("--families", action="store_true", help="also print the score of each family")
     p.add_argument("--json", help="write every score (tasks, families, intervals) to this JSON file")
     p.add_argument("--dump-rows", help="write one JSON line per scored row and system: label, answer, correct, weight")
@@ -64,10 +67,16 @@ def add_arguments(p):
 
 # ---- answers
 def load_answers(sources: List[str], data: Optional[str]) -> Dict[str, Dict]:
-    """{system: {"answers": {id: answer}, "meta": {...}}} from answers files or the paper's release files"""
-    out = defaultdict(lambda: {"answers": {}, "meta": {}})
+    """
+    {system: {"answers": {id: answer}, "meta": {...}, "errors": {id: error}}} from answers files or the paper's release
+    files; errors are the rows of a request that failed (run's "error"), which hold no answer
+    """
+    out = defaultdict(lambda: {"answers": {}, "meta": {}, "errors": {}})
     for src in sources:
         path = fetch(PAPER_ANSWERS[src], data) if src in PAPER_ANSWERS else Path(src)
+        if not path.exists():
+            raise SystemExit(f"no answers file {src}: an answers file of run, or paper / paper-subsample for the "
+                             "paper's own answers")
         side = Path(str(path) + ".meta.json")
         side_meta = json.loads(side.read_text()) if side.exists() else {}
         default = side_meta.get("system") or re.sub(r"\.jsonl(\.gz)?$", "", path.name)
@@ -78,6 +87,8 @@ def load_answers(sources: List[str], data: Optional[str]) -> Dict[str, Dict]:
                 continue
             a = r.get("answer")
             out[system]["answers"][r["id"]] = None if a is None else str(a)
+            if r.get("error"):
+                out[system]["errors"][r["id"]] = r["error"]
         if side_meta:
             out[default]["meta"] = {**side_meta, **out[default]["meta"]}
     return dict(out)
@@ -174,6 +185,13 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
         if missing and not allow_missing:
             raise SystemExit(f"{s}: no answer for {len(missing)} of {len(scored)} scored rows (e.g. {missing[0]}); "
                              "pass --allow-missing to count them as no answer")
+        # a failed request is no answer, which abstention would count as correct: refused like a missing row
+        errors = systems[s].get("errors") or {}
+        failed = [r["id"] for r in scored if r["id"] in errors]
+        if failed and not allow_missing:
+            raise SystemExit(f"{s}: {len(failed)} of {len(scored)} scored rows hold a failed request, not an answer "
+                             f"(first: {errors[failed[0]]}); run the same run command again to retry them, or pass "
+                             "--allow-missing to count them as no answer")
         ok[s], oknz[s] = {}, {}
         for r in scored:
             a = prepare(answers.get(r["id"]), r["label"], zone)
@@ -248,17 +266,18 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
 
 def report(result: Dict, show_families: bool, out=sys.stdout):
     names = result["systems"]
+    width = max([len("system")] + [len(s) for s in names])         # the system column: every name whole
     print(f"{result['rows_scored']} rows scored{' (second-stage subsample)' if result['subsample'] else ''}, "
           f"{len(result['families'])} families, {len(names)} systems", file=out)
     for t, by in result["tasks"].items():
         share = sum(v["weight"] for v in result["families"].values() if v["task"] == t)
         n_fam = sum(v["task"] == t for v in result["families"].values())
         print(f"\n{t.upper()}: {n_fam} families", file=out)
-        print(f"{'system':52s} {'weighted':>8s} {'95% CI':>13s} {'macro':>6s} {'no-zone':>8s}", file=out)
+        print(f"{'system':{width}s} {'weighted':>8s} {'95% CI':>13s} {'macro':>6s} {'no-zone':>8s}", file=out)
         for s in sorted(names, key=lambda s: -by[s]["weighted"]):
             x = by[s]
             c = x.get("weighted_ci")
-            print(f"{s[:52]:52s} {100 * x['weighted']:8.1f} " + (f"[{100 * c[0]:5.1f},{100 * c[1]:5.1f}]" if c else " " * 13)
+            print(f"{s:{width}s} {100 * x['weighted']:8.1f} " + (f"[{100 * c[0]:5.1f},{100 * c[1]:5.1f}]" if c else " " * 13)
                   + f" {100 * x['macro']:6.1f} {100 * x['weighted_nozone']:8.1f}", file=out)
     if show_families:
         print(f"\n{'family':52s} {'task':10s} {'n':>4s} " + " ".join(f"{s[:10]:>10s}" for s in names), file=out)

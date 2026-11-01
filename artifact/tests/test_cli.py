@@ -37,3 +37,13 @@ def test_help_lists_every_verb(capsys):
     assert main([]) == 0
     out = capsys.readouterr().out
     assert all(v in out for v in TABLE_6)
+
+
+def test_a_missing_file_is_one_line(monkeypatch, capsys):
+    compare = importlib.import_module("messy_datetimes.verbs.compare")
+
+    def missing(a):
+        raise FileNotFoundError(2, "No such file or directory", "frame.parquet")
+    monkeypatch.setattr(compare, "main", missing)
+    assert main(["compare", "2024-10-30", "2024-10-30"]) == 2
+    assert capsys.readouterr().err.strip() == "messy-datetimes compare: No such file or directory: frame.parquet"

@@ -99,6 +99,16 @@ def test_align_missing_and_unparseable_lines_are_wrong():
 
 ROWS = [{"id": "b1", "input": "13-10-2025"}, {"id": "b2", "input": "11:57 AM"}]
 REPLIES = {"13-10-2025": "2025-10-13.", "11:57 AM": "NONE"}
+SERVED = ["microsoft/Phi-4-mini-instruct"]
+
+
+def mock(handler, served=SERVED):
+    """a transport that answers the runner's probe (GET .../models) with the served models, the rest with handler"""
+    def h(request):
+        if request.method == "GET" and request.url.path.endswith("/models"):
+            return httpx.Response(200, json={"object": "list", "data": [{"id": m} for m in served]})
+        return handler(request)
+    return httpx.MockTransport(h)
 
 
 def args(**kw):
@@ -111,14 +121,18 @@ def value_of(user: str) -> str:
     return next(v for v in REPLIES if f'"{v}"' in user)
 
 
-def openai_transport(seen):
+def openai_handler(seen):
     def handler(request):
         body = json.loads(request.content)
         seen.append((str(request.url), dict(request.headers), body))
         text = REPLIES[value_of(body["messages"][1]["content"])]
         return httpx.Response(200, json={"choices": [{"message": {"content": text}, "finish_reason": "stop"}],
                                          "usage": {"prompt_tokens": 50, "completion_tokens": 9}})
-    return httpx.MockTransport(handler)
+    return handler
+
+
+def openai_transport(seen, served=SERVED):
+    return mock(openai_handler(seen), served)
 
 
 def test_vllm_request_is_the_papers(tmp_path):
@@ -159,7 +173,7 @@ def test_anthropic_request_and_text_blocks(tmp_path, monkeypatch):
                                                      {"type": "text", "text": REPLIES[v]}],
                                          "stop_reason": "end_turn", "usage": {"input_tokens": 80, "output_tokens": 30}})
     llm.run(args(system="claude-haiku-5.5", base_url=None), ROWS, tmp_path / "a.jsonl",
-            transport=httpx.MockTransport(handler))
+            transport=mock(handler))
     url, headers, body = seen[0]
     assert url == "https://api.anthropic.com/v1/messages"
     assert headers["x-api-key"] == "test-key" and headers["anthropic-version"] == llm.ANTHROPIC_VERSION
@@ -193,7 +207,7 @@ def test_retry_then_error_and_resume(tmp_path, monkeypatch):
             return httpx.Response(503, text="overloaded")
         return httpx.Response(200, json={"choices": [{"message": {"content": "2025-10-13"}}]})
     out = tmp_path / "a.jsonl"
-    meta = llm.run(args(retries=2), ROWS, out, transport=httpx.MockTransport(flaky))
+    meta = llm.run(args(retries=2), ROWS, out, transport=mock(flaky))
     rows = {json.loads(l)["id"]: json.loads(l) for l in open(out)}
     assert rows["b2"]["answer"] is None and "HTTP 503" in rows["b2"]["error"]
     assert calls["n"] == 1 + 3 and meta["errors"] == 1
@@ -211,7 +225,7 @@ def test_rejected_request_is_not_retried(tmp_path):
     def reject(request):
         calls["n"] += 1
         return httpx.Response(400, text="maximum context length")
-    llm.run(args(retries=3), ROWS[:1], tmp_path / "a.jsonl", transport=httpx.MockTransport(reject))
+    llm.run(args(retries=3), ROWS[:1], tmp_path / "a.jsonl", transport=mock(reject))
     assert calls["n"] == 1
 
 
@@ -226,12 +240,72 @@ def test_batched_run(tmp_path):
         values = [l.split(". ", 1)[1] for l in lines]
         text = "\n".join(f"{i}. {REPLIES[v]}" for i, v in enumerate(values, start=1))
         return httpx.Response(200, json={"choices": [{"message": {"content": text}}]})
-    meta = llm.run(args(values_per_prompt=2), ROWS, tmp_path / "a.jsonl", transport=httpx.MockTransport(handler))
+    meta = llm.run(args(values_per_prompt=2), ROWS, tmp_path / "a.jsonl", transport=mock(handler))
     assert len(seen) == 1 and seen[0]["max_tokens"] == 40 * 2 + 50
     assert seen[0]["messages"][1]["content"].startswith("Here are 2 datetimes, numbered 1 to 2, one per line:")
     out = {json.loads(l)["id"]: json.loads(l) for l in open(tmp_path / "a.jsonl")}
     assert out["b1"]["answer"] == "2025-10-13" and out["b2"]["answer"] == "NONE"
     assert out["b1"]["call"] == out["b2"]["call"] == 0 and meta["prompt"] == "batched"
+
+
+def test_unreachable_endpoint_stops_the_run_before_a_row(tmp_path):
+    def refuse(request):
+        raise httpx.ConnectError("[Errno 111] Connection refused", request=request)
+    out = tmp_path / "a.jsonl"
+    with pytest.raises(SystemExit, match=r"cannot reach http://vllm.test/v1 \(ConnectError"):
+        llm.run(args(), ROWS, out, transport=httpx.MockTransport(refuse))
+    assert not out.exists()
+
+
+def test_refused_probe_names_the_key(tmp_path, monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "bad-key")
+
+    def refuse(request):
+        return httpx.Response(401, json={"type": "error", "error": {"type": "authentication_error"}})
+    with pytest.raises(SystemExit, match="HTTP 401.*check ANTHROPIC_API_KEY"):
+        llm.run(args(system="claude-haiku-5.5", base_url=None), ROWS, tmp_path / "a.jsonl",
+                transport=httpx.MockTransport(refuse))
+
+
+def test_refused_probe_through_a_proxy_says_so(tmp_path, monkeypatch):
+    for v in ("http_proxy", "https_proxy", "all_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
+        monkeypatch.delenv(v, raising=False)
+    monkeypatch.setenv("http_proxy", "http://proxy.test:3128")
+
+    def squid(request):
+        return httpx.Response(403, text="<html>Access Denied</html>")
+    with pytest.raises(SystemExit, match=r"HTTP 403.*a proxy answered \(http_proxy set"):
+        llm.run(args(), ROWS, tmp_path / "a.jsonl", transport=httpx.MockTransport(squid))
+
+
+def test_loopback_endpoint_bypasses_the_proxy(monkeypatch):
+    monkeypatch.setenv("http_proxy", "http://proxy.test:3128")
+    assert llm.is_loopback("http://127.0.0.1:8000/v1") and llm.is_loopback("http://localhost:8000/v1")
+    assert llm.is_loopback("http://[::1]:8000/v1") and not llm.is_loopback("http://gpu01:8000/v1")
+    assert not llm.Client("vllm", "http://127.0.0.1:8000/v1").trust_env
+    assert llm.Client("vllm", "http://gpu01:8000/v1").trust_env
+
+
+def test_probe_warns_when_vllm_serves_another_name(tmp_path, capsys):
+    llm.run(args(), ROWS[:1], tmp_path / "a.jsonl", transport=openai_transport([], served=["phi4"]))
+    assert "serves phi4, not microsoft/Phi-4-mini-instruct: pass --model-name" in capsys.readouterr().err
+
+
+def test_server_without_a_model_list_runs(tmp_path):
+    chat = openai_handler([])
+
+    def no_list(request):
+        return httpx.Response(404, text="not found") if request.method == "GET" else chat(request)
+    meta = llm.run(args(), ROWS, tmp_path / "a.jsonl", transport=httpx.MockTransport(no_list))
+    assert meta["answered"] == 2 and meta["errors"] == 0
+
+
+def test_failed_rows_are_counted_with_the_first_error(tmp_path):
+    def reject(request):
+        return httpx.Response(400, text="maximum context length")
+    meta = llm.run(args(retries=0), ROWS, tmp_path / "a.jsonl", transport=mock(reject))
+    assert meta["errors"] == 2 and meta["answered"] == 0
+    assert meta["first_error"] == "HTTP 400: maximum context length"
 
 
 def test_generic_systems():
@@ -241,3 +315,21 @@ def test_generic_systems():
     assert spec["backend"] == "anthropic" and spec["model"] == "claude-x" and spec["request"] == {"max_tokens": 3000}
     with pytest.raises(SystemExit):
         llm.resolve("nonsense")
+
+
+def test_run_verb_exits_1_when_rows_failed(tmp_path, monkeypatch, capsys):
+    from messy_datetimes.cli import main
+
+    class Rejected(llm.Client):                               # the verb's client, behind a mocked endpoint
+        def __init__(self, backend, base_url=None, api_key_env=None, timeout=600.0, retries=3, transport=None):
+            super().__init__(backend, base_url, api_key_env, timeout, retries,
+                             mock(lambda request: httpx.Response(400, text="maximum context length")))
+    monkeypatch.setattr(llm, "Client", Rejected)
+    tier = tmp_path / "tier.jsonl"
+    tier.write_text("".join(json.dumps(r) + "\n" for r in ROWS))
+    out = tmp_path / "a.jsonl"
+    assert main(["run", "--system", "phi-4-mini", "--tier", str(tier), "--out", str(out),
+                 "--base-url", "http://vllm.test/v1", "--retries", "0"]) == 1
+    assert ("2 of 2 rows failed after their retries (first: HTTP 400: maximum context length); score refuses them"
+            in capsys.readouterr().err)
+    assert json.load(open(str(out) + ".meta.json"))["errors"] == 2

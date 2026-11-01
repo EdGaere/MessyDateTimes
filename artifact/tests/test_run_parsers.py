@@ -9,7 +9,7 @@ import importlib.util
 import json
 import os
 
-from pytest import mark, skip
+from pytest import mark, raises, skip
 
 from messy_datetimes.cli import main
 from messy_datetimes.runners.parsers import classpath, run_parser
@@ -91,3 +91,25 @@ def test_jvm_natty_answers_in_local_time():
 def test_node_jsdate():
     out = run_parser("jsdate-null", ["2024-01-01T10:00:00Z", "nonsense"], PAPER_NOW_MS, "Europe/Zurich")
     assert out[0][0] == "2024-01-01T11:00:00" and out[1][0] is None   # the instant read back in Zurich time (CET)
+
+
+def test_unknown_system_names_the_closest(tmp_path):
+    with raises(SystemExit, match=r"unknown system 'dateparsr' \(did you mean dateparser.*messy-datetimes parsers: .*"
+                                  r"messy-datetimes models: "):
+        main(["run", "--system", "dateparsr", "--tier", str(tier(tmp_path, ["13-10-2025"]))])
+
+
+def test_missing_tier_file_is_one_line(tmp_path):
+    with raises(SystemExit, match="no tier .*none.jsonl: gold, silver, bronze, or a file in the tiers' layout"):
+        main(["run", "--system", "dateutil", "--tier", str(tmp_path / "none.jsonl")])
+
+
+@mark.skipif(not have("fuzzydate"), reason="fuzzy-date not installed")
+def test_fuzzydate_panics_are_one_summary_line(tmp_path, capfd):
+    answers, meta = run(tmp_path, "fuzzydate", ["2019년 1월 5일 7:56 오전", "3月 4, 2024 4 午前", "2024-10-30"],
+                        "--warmup", "1")
+    err = capfd.readouterr().err
+    assert [a["answer"] is None for a in answers] == [True, True, False]
+    assert "panicked" not in err and "RUST_BACKTRACE" not in err
+    assert ("fuzzydate-null: 2 of 3 values made fuzzydate's Rust core panic, no answer (as in the paper's runs); "
+            "the first, '2019년 1월 5일 7:56 오전': end byte index 7 is not a char boundary") in err

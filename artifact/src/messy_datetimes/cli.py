@@ -63,7 +63,11 @@ def main(argv=None) -> int:
         p.epilog = module.EPILOG
     module.add_arguments(p)
     args = ap.parse_args(argv)
-    return int(module.main(args) or 0)
+    try:
+        return int(module.main(args) or 0)
+    except FileNotFoundError as e:           # a path that names no file: one line, not a traceback
+        print(f"messy-datetimes {verb}: {e.strerror}: {e.filename}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

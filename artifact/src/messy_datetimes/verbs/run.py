@@ -12,6 +12,10 @@ milliseconds, measured inside the parser's runtime (Python, Node, JVM) around th
 <out>.meta.json records the system, its settings and versions, the tier, the reference time, the time zone and the
 machine; for the parsers that answer in local time it holds local_zone, which score re-attaches.
 
+A language model's endpoint is probed before the pass: one that cannot be reached, or that refuses the request, stops
+the run before it writes a row. A request that still fails after its retries leaves its row without an answer and
+with the error; run then exits 1, score refuses such rows, and the same command again retries them (the run resumes).
+
 The parsers resolve partial and relative values against a reference time: --now, by default the paper's
 (2026-10-18T09:00:00+02:00), with the machine's local zone --timezone (default Europe/Zurich, the paper's), so the
 defaults reproduce the paper's answers. --now clock uses the clock instead.
@@ -80,6 +84,19 @@ def parser_config(name: str):
     return next((c for c in r["configurations"] if c["name"] == key), None)
 
 
+def unknown_system(name: str, backends) -> str:
+    """the message for a --system that is neither a parser nor a language model, with the names closest to it"""
+    from difflib import get_close_matches
+    from messy_datetimes.registry import load
+    parsers, models = load("parsers"), list(load("models")["models"])
+    configurations = [c["name"] for c in parsers["configurations"]]
+    near = get_close_matches(name.strip().lower(), configurations + list(parsers["defaults"]) + models, n=3)
+    return (f"unknown system '{name}'" + (f" (did you mean {' or '.join(near)}?)" if near else "")
+            + f": not a parser configuration or library (messy-datetimes parsers: {', '.join(configurations)}), nor "
+              f"a language model (messy-datetimes models: {', '.join(models)}; or <backend>:<model> with backend "
+              f"{', '.join(backends)})")
+
+
 def default_out(system: str, tier: str) -> Path:
     t = tier if tier in TIERS else Path(tier).name.split(".")[0]
     return Path(f"answers_{system}_{t}.jsonl")
@@ -130,6 +147,8 @@ def main(a) -> int:
         if llm is None:
             raise SystemExit(f"'{a.system}' is no parser configuration (messy-datetimes parsers), and the language-model "
                              "runner (messy_datetimes.runners.llm) is not installed")
+        if not llm.is_model_system(a.system):
+            raise SystemExit(unknown_system(a.system, llm.BACKENDS))
         meta = dict(llm.run(a, rows, out) or {})
         meta.setdefault("system", a.system)
         meta.setdefault("kind", "model")
@@ -138,4 +157,8 @@ def main(a) -> int:
             "messy_datetimes": __version__}
     Path(str(out) + ".meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(rows)} rows -> {out} (median {meta.get('median_ms') or 0:.3f} ms per value)", file=sys.stderr)
+    if meta.get("errors"):
+        print(f"{meta['errors']} of {len(rows)} rows failed after their retries (first: {meta.get('first_error')}); "
+              "score refuses them: run the same command again to retry them", file=sys.stderr)
+        return 1
     return 0

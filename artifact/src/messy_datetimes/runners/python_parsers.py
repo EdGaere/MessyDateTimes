@@ -69,7 +69,8 @@ def make(config: str, now: datetime = None):
         import fuzzydate as fd
 
         def f(s):
-            # fuzzydate's now is UTC; its Rust core panics (a BaseException) on some non-ASCII spaces: no answer
+            # fuzzydate's now is UTC; its Rust core panics (a BaseException) on some non-ASCII strings (CJK, non-ASCII
+            # spaces): no answer, the value and the panic kept in f.rust_panics
             try:
                 d = fd.to_datetime(s) if now is None else fd.to_datetime(s, now=now.astimezone(timezone.utc))
                 return d.isoformat()
@@ -78,7 +79,9 @@ def make(config: str, now: datetime = None):
             except BaseException as e:
                 if isinstance(e, (KeyboardInterrupt, SystemExit)):
                     raise
+                f.rust_panics.append((s, str(e)))
                 return None
+        f.rust_panics = []
         return f
 
     if config.startswith("duckdb"):

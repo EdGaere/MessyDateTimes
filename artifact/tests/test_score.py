@@ -5,11 +5,12 @@ answers files and the bootstrap.
     pytest tests/test_score.py
 """
 import gzip
+import io
 import json
 
 from pytest import approx, raises
 
-from messy_datetimes.verbs.score import load_answers, prepare, score
+from messy_datetimes.verbs.score import load_answers, prepare, report, score
 
 
 def row(i, family, task, label, weight, pattern=None, excluded=None, s=None):
@@ -77,3 +78,27 @@ def test_bootstrap_intervals_hold_the_estimate():
     lo, hi = r["tasks"]["parsing"]["s"]["weighted_ci"]
     assert lo <= r["tasks"]["parsing"]["s"]["weighted"] <= hi
     assert r["boot"]["B"] == 200
+
+
+def test_failed_request_is_refused_unless_allowed(tmp_path):
+    f = tmp_path / "failed.jsonl"
+    f.write_text("".join(json.dumps({"id": r["id"], "answer": None, "error": "ConnectError: [Errno 111] Connection refused"})
+                         + "\n" for r in TIER))
+    s = load_answers([str(f)], None)
+    assert s["failed"]["errors"]["b5"].startswith("ConnectError")
+    with raises(SystemExit, match="4 of 4 scored rows hold a failed request, not an answer \\(first: ConnectError"):
+        score(TIER, s)
+    r = score(TIER, s, allow_missing=True)
+    assert r["tasks"]["abstention"]["failed"]["weighted"] == approx(1.0)     # what the refusal guards against
+
+
+def test_missing_answers_file_is_one_line(tmp_path):
+    with raises(SystemExit, match="no answers file .*none.jsonl: an answers file of run, or paper"):
+        load_answers([str(tmp_path / "none.jsonl")], None)
+
+
+def test_report_prints_each_system_name_whole():
+    name = "openai-gpt-5.4-mini__direct1_conv_full__lenient_" + "x" * 20
+    out = io.StringIO()
+    report(score(TIER, {name: {"answers": {"b1": None, "b2": None, "b3": None, "b5": None}, "meta": {}}}), False, out)
+    assert f"{name} " in out.getvalue()

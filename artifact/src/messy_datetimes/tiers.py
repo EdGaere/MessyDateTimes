@@ -112,7 +112,11 @@ def fetch(name: str, data: str = None) -> Path:
 
 def tier_paths(tier: str, data: str = None) -> List[Path]:
     """:param tier: gold, silver, bronze or a path; :return: the files to read, in order"""
-    return [fetch(n, data) for n in TIERS[tier]] if tier in TIERS else [Path(tier)]
+    if tier in TIERS:
+        return [fetch(n, data) for n in TIERS[tier]]
+    if not Path(tier).exists():
+        raise SystemExit(f"no tier {tier}: gold, silver, bronze, or a file in the tiers' layout (e.g. from sample)")
+    return [Path(tier)]
 
 
 def tier_path(tier: str, data: str = None) -> Path:
