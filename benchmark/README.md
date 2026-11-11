@@ -59,7 +59,7 @@ form weighs its records over its inclusion probability (Horvitz-Thompson), share
 paper's comparator (`messy-datetimes compare`; artifact/src/messy_datetimes/comparator.py): wall clock on a label without a zone, the instant on a label with one (an answer
 that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Where a string names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST: `artifact/src/messy_datetimes/data/zone_abbrev.json`, from the IANA database) and no numeric offset, the label's time under any of these offsets is correct. Gold weights
 reproduce the gold-tier scores of Section 3.2 (the second-stage design restricted to the gold rows).
-`messy-datetimes score --tier silver --answers <file>` does all of this (artifact/README.md).
+`messy-datetimes score --tier silver --answers <file>` does all of this (artifact/README.md). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.0%, abstention 16.0%: `artifact/src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's Section 4.4: a wrong answer takes the first class that applies).
 
 The gold tier is a subsample of 1,000 strings, so its weights rest on few strings: on gold abstention, the bare time
 `14:14` carries 45% of the weight and the four heaviest strings 79%; on gold parsing, `01/01/2025` carries 14%. A

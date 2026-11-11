@@ -10,7 +10,7 @@ import json
 
 from pytest import approx, raises
 
-from messy_datetimes.verbs.score import load_answers, prepare, report, score, zone_alternatives
+from messy_datetimes.verbs.score import error_class, load_answers, prepare, report, score, task_share, zone_alternatives
 
 
 def row(i, family, task, label, weight, pattern=None, excluded=None, s=None):
@@ -68,6 +68,29 @@ def test_ambiguous_zone_abbreviation_accepts_any_of_its_offsets():
     for answer, want in (("2017-01-02T14:31:24+08:00", 1.0), ("2017-01-02T14:31:24-06:00", 1.0),
                          ("2017-01-02T14:31:24+01:00", 0.0), ("2017-01-02T15:31:24+08:00", 0.0), (None, 0.0)):
         assert score(tier, systems({"b1": answer}))["tasks"]["parsing"]["s"]["weighted"] == approx(want), answer
+
+
+def test_error_classes_and_both_tasks():
+    label = "2024-03-04T10:00:00+01:00"
+    for answer, want in ((None, "no answer"), ("no date here", "no answer"), ("2024-04-03T10:00:00+01:00", "day/month swap"),
+                         ("2023-03-04T10:00:00+01:00", "wrong year"), ("2024-03-05T10:00:00+01:00", "other date"),
+                         ("2024-03-04T11:00:00+01:00", "time lost"), ("2024-03-04", "time lost"),
+                         ("2024-03-04T10:00:00", "zone lost"), ("The date is 2024-03-04 10:00 +02:00.", "zone wrong")):
+        assert error_class(label, answer) == want, answer
+    assert error_class("2024-03-04", "2024-03-04T12:00:00") == "time invented"
+    assert error_class("NONE", "2024-03-04") == "answered NONE"
+    answers = {"b1": "2024-10-30", "b2": "2024-10-31T10:00:00", "b3": None, "b5": "2024-01-01"}
+    r = score(TIER, systems(answers), boot=50)
+    c = r["classes"]["s"]
+    assert c["zone lost"] == approx(0.2) and c["no answer"] == approx(0.2) and sum(c.values()) == approx(0.4)
+    share = task_share()
+    assert sum(share.values()) == approx(1.0)
+    assert r["both"]["s"]["weighted"] == approx(share["parsing"] * 0.6 + share["abstention"] * 0.0)
+    lo, hi = r["both"]["s"]["weighted_ci"]
+    assert lo <= r["both"]["s"]["weighted"] <= hi
+    out = io.StringIO()
+    report(r, False, out, show_classes=True)
+    assert "BOTH TASKS" in out.getvalue() and "by error class" in out.getvalue()
 
 
 def test_answers_files(tmp_path):

@@ -61,6 +61,7 @@ def add_arguments(p):
     p.add_argument("--allow-missing", action="store_true",
                    help="count a scored row with no answer row, or with a failed request, as no answer")
     p.add_argument("--families", action="store_true", help="also print the score of each family")
+    p.add_argument("--classes", action="store_true", help="also print the parsing task's lost records by error class")
     p.add_argument("--json", help="write every score (tasks, families, intervals) to this JSON file")
     p.add_argument("--dump-rows", help="write one JSON line per scored row and system: label, answer, correct, weight")
     add_data_argument(p)
@@ -150,6 +151,56 @@ def zone_alternatives(value: str, label: str) -> tuple:
     return tuple(m.group(1) + o for o in amb[z.group(1)] if o != m.group(2))
 
 
+CLASSES = ("answered NONE", "no answer", "day/month swap", "wrong year", "other date", "time invented", "time lost",
+           "zone lost", "zone wrong")
+ISO_DATE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?(?:[.,]\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?")
+
+
+def _fields(s: str):
+    """(year, month, day, time or None, zone or None) of the first ISO 8601 date in s, or None"""
+    m = ISO_DATE.search(s)
+    if not m:
+        return None
+    y, mo, d, h, mi, sec, z = m.groups()
+    return y, f"{int(mo):02d}", f"{int(d):02d}", None if h is None else f"{int(h):02d}:{mi}:{sec or '00'}", z
+
+
+def error_class(label: str, answer: Optional[str]) -> str:
+    """
+    The error class of a wrong answer, the first that applies (the paper, Section 4.4): a datetime answered to a NONE
+    label; no answer (nothing, or no ISO 8601 date in it); day and month swapped; wrong year; another date; a time
+    invented for a date alone; a time lost or wrong; a zone lost; a zone wrong.
+
+    :param label: the row's label
+    :param answer: the system's answer after prepare(), known to be wrong
+    :return: one of CLASSES
+    """
+    if label == "NONE":
+        return "answered NONE"
+    q = _fields(answer) if answer is not None else None
+    if q is None:
+        return "no answer"
+    t = _fields(label)
+    if t is None:
+        return "other date"
+    (ty, tm, td, tt, tz), (qy, qm, qd, qt, qz) = t, q
+    if (qy, qm, qd) == (ty, td, tm) and tm != td:
+        return "day/month swap"
+    if (qm, qd) == (tm, td) and qy != ty:
+        return "wrong year"
+    if (qy, qm, qd) != (ty, tm, td):
+        return "other date"
+    if (qt or "00:00:00") != (tt or "00:00:00"):
+        return "time invented" if tt is None else "time lost"
+    return "zone lost" if tz and not qz else "zone wrong"
+
+
+def task_share() -> Dict[str, float]:
+    """each task's share of the pool's records (data/task_share.json), the weights of the score over both tasks"""
+    d = json.loads(resources.files("messy_datetimes").joinpath("data", "task_share.json").read_text())
+    return {t: d[t] for t in TASKS}
+
+
 # ---- the design
 def subsample_design():
     """the second-stage subsample of silver: {"sub_rows": [sample_row_id], "sub_pi2": {pattern_id: probability}}"""
@@ -207,6 +258,8 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
     :param rows: the tier's rows
     :param systems: load_answers()
     :return: {"systems", "tasks": {task: {system: {weighted, macro, weighted_nozone, [weighted_ci, macro_ci]}}},
+        "both": {system: {weighted, [weighted_ci]}} (both tasks together, each at its share of the pool's records;
+        when the tier holds both), "classes": {system: {error class: share of the parsing task's records lost}},
         "families": {family: {task, n, weight, acc: {system: ...}}}, "boot", "next"}
     """
     import numpy as np
@@ -216,6 +269,7 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
     scored, weight, groups = design(rows, subsample)
     names = sorted(systems)
     ok, oknz = {}, {}
+    classes = {s: dict.fromkeys(CLASSES, 0.0) for s in names}
     for s in names:
         answers, zone = systems[s]["answers"], systems[s]["meta"].get("local_zone")
         missing = [r["id"] for r in scored if r["id"] not in answers]
@@ -237,6 +291,8 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
                 ok[s][r["_k"]] = any(correct(t, prepare(answers.get(r["id"]), t, zone))
                                      for t in zone_alternatives(r["input"], r["label"]))
             oknz[s][r["_k"]] = ok[s][r["_k"]] or correct(r["label"], a, ignore_zone=True)
+            if not ok[s][r["_k"]] and r["task"] == "parsing":
+                classes[s][error_class(r["label"], a)] += weight[r["_k"]]
             if dump:
                 dump.write(json.dumps({"system": s, "id": r["id"], "input": r["input"], "label": r["label"],
                                        "answer": answers.get(r["id"]), "correct": ok[s][r["_k"]], "task": r["task"],
@@ -262,7 +318,11 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
                         "weighted_nozone": sum(families[f]["acc_nozone"][s] * families[f]["weight"] for f in fs) / tw}
                     for s in names}
     result = {"systems": names, "subsample": subsample, "rows_scored": len(scored), "tasks": tasks, "families": families,
-              "boot": None}
+              "classes": classes, "boot": None}
+    share = task_share()
+    if all(t in tasks for t in TASKS):
+        result["both"] = {s: {"weighted": sum(share[t] * tasks[t][s]["weighted"] for t in TASKS)} for s in names}
+    by_task_reps = {}
     if boot:
         rng = np.random.default_rng(SEED)
         sw = {r["_k"]: weight.get(r["_k"], 0.0) for g in groups.values() for r in g}
@@ -293,6 +353,7 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
             fw = np.array([families[g]["weight"] for g in fs], dtype=float)
             fw /= fw.sum()
             W = sum(reps[g] * x for g, x in zip(fs, fw))
+            by_task_reps[t] = W
             Mc = sum(reps[g] for g in fs) / len(fs)
             for k, s in enumerate(names):
                 tasks[t][s]["weighted_ci"] = ci(W[:, k])
@@ -301,10 +362,14 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
             tasks[t]["_next"] = [{"a": names[a], "b": names[b], "diff": float(W[:, a].mean() - W[:, b].mean()),
                                   "ci": ci(W[:, a] - W[:, b]), "p_a_beats_b": float((W[:, a] > W[:, b]).mean())}
                                  for a, b in zip(rank, rank[1:])]
+        if "both" in result:
+            both = sum(share[t] * by_task_reps[t] for t in TASKS)
+            for k, s in enumerate(names):
+                result["both"][s]["weighted_ci"] = ci(both[:, k])
     return result
 
 
-def report(result: Dict, show_families: bool, out=sys.stdout):
+def report(result: Dict, show_families: bool, out=sys.stdout, show_classes: bool = False):
     names = result["systems"]
     width = max([len("system")] + [len(s) for s in names])         # the system column: every name whole
     print(f"{result['rows_scored']} rows scored{' (second-stage subsample)' if result['subsample'] else ''}, "
@@ -319,6 +384,19 @@ def report(result: Dict, show_families: bool, out=sys.stdout):
             c = x.get("weighted_ci")
             print(f"{s:{width}s} {100 * x['weighted']:8.1f} " + (f"[{100 * c[0]:5.1f},{100 * c[1]:5.1f}]" if c else " " * 13)
                   + f" {100 * x['macro']:6.1f} {100 * x['weighted_nozone']:8.1f}", file=out)
+    if "both" in result:
+        share = task_share()
+        print("\nBOTH TASKS: " + ", ".join(f"{t} {100 * share[t]:.1f}%" for t in TASKS) + " of the pool's records", file=out)
+        print(f"{'system':{width}s} {'weighted':>8s} {'95% CI':>13s}", file=out)
+        for s in sorted(names, key=lambda s: -result["both"][s]["weighted"]):
+            x = result["both"][s]
+            c = x.get("weighted_ci")
+            print(f"{s:{width}s} {100 * x['weighted']:8.1f} " + (f"[{100 * c[0]:5.1f},{100 * c[1]:5.1f}]" if c else ""), file=out)
+    if show_classes and "parsing" in result["tasks"]:
+        print("\nPARSING, records lost by error class (% of the task's records)", file=out)
+        print(f"{'system':{width}s} " + " ".join(f"{c.replace('answered NONE', 'NONE answ.').replace('day/month swap', 'd/m swap')[:10]:>10s}" for c in CLASSES), file=out)
+        for s in sorted(names, key=lambda s: -result["tasks"]["parsing"][s]["weighted"]):
+            print(f"{s:{width}s} " + " ".join(f"{100 * result['classes'][s][c]:10.2f}" for c in CLASSES), file=out)
     if show_families:
         print(f"\n{'family':52s} {'task':10s} {'n':>4s} " + " ".join(f"{s[:10]:>10s}" for s in names), file=out)
         for f, v in sorted(result["families"].items(), key=lambda kv: -kv[1]["weight"]):
@@ -337,7 +415,7 @@ def main(a) -> int:
     result = score(rows, systems, a.boot, a.subsample, a.cluster, a.allow_missing, dump)
     if dump:
         dump.close()
-    report(result, a.families)
+    report(result, a.families, show_classes=a.classes)
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump(result, f, ensure_ascii=False, indent=1)

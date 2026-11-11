@@ -63,7 +63,7 @@ probability (Horvitz-Thompson), shared by its strings. `correct` is the paper's 
 every ISO 8601 sequence in the answer is a candidate; wall clock on a label without a zone, the instant on a label with
 one (an answer that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Where a string names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST: `src/messy_datetimes/data/zone_abbrev.json`, from the IANA database) and no numeric offset, the label's time under any of these offsets is correct.
 The intervals come from a bootstrap that repeats the sample's design inside each family (forms resampled with
-replacement, each keeping its strings).
+replacement, each keeping its strings). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.0%, abstention 16.0%: `src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's Section 4.4: a wrong answer takes the first class that applies).
 
 **Reproducing the paper.** The paper's own answers are release files too:
 `messy-datetimes score --tier silver --answers paper --boot 2000` scores every system of the paper on silver,

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "messy-datetimes"
-version = "1.0.4"
+version = "1.0.5"
 description = "MESSY DATETIMES: a benchmark of datetime parsing on the values of the Web, in three tiers, with the container that scores, samples and rebuilds it"
 readme = "README.md"
 requires-python = ">=3.10"

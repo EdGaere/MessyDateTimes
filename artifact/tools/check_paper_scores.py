@@ -1,6 +1,7 @@
 """
 check_paper_scores.py: `score` on the released tiers against the paper's own score files, system by system: the
-weighted, macro and no-zone scores of each task and, with --boot, their intervals.
+weighted, macro and no-zone scores of each task and, with --boot, their intervals; against the paper's
+error_classes.json, the score over both tasks, its interval and the error classes.
 
     python tools/check_paper_scores.py <tier .jsonl.gz> <answers .jsonl.gz> <paper scores .json> [--subsample] [--boot 2000]
 
@@ -22,6 +23,20 @@ ap.add_argument("--boot", type=int, default=0)
 a = ap.parse_args()
 TASK = {"date": "parsing", "abstain": "abstention"}
 paper = json.load(open(a.paper))
+if "passes" in paper:                 # error_classes.json: the score over both tasks and the error classes
+    systems = load_answers([a.answers], None)
+    theirs = {s: v for by in paper["passes"].values() for s, v in by.items() if s in systems}
+    res = score(list(read_jsonl(a.tier)), {s: systems[s] for s in theirs}, a.boot, a.subsample)
+    worst = {"both": 0.0, "both_ci": 0.0, "classes": 0.0}
+    for s, v in theirs.items():
+        worst["both"] = max(worst["both"], abs(res["both"][s]["weighted"] - v["both"]))
+        worst["classes"] = max([worst["classes"]] + [abs(res["classes"][s][c] - x) for c, x in v["classes"].items()])
+        if a.boot:
+            worst["both_ci"] = max([worst["both_ci"]] + [abs(x - y) for x, y in zip(res["both"][s]["weighted_ci"], v["both_ci"])])
+    print(f"{len(theirs)} systems compared")
+    for k, d in worst.items():
+        print(f"{k:16s} max |difference| {d:.3g}")
+    sys.exit(1 if any(d > 1e-9 for d in worst.values()) else 0)
 if "gold_scores" in paper:            # label_quality.json: {task: {system: [accuracy, low, high]}}, the gold tier
     g = paper["gold_scores"]
     names = sorted(set().union(*[set(v) for v in g.values()]))
