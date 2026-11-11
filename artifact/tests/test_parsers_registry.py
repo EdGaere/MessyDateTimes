@@ -1,5 +1,5 @@
 """
-Tests of the parser registry (registry/parsers.json) behind `messy-datetimes parsers` and `run`: the 18 configurations
+Tests of the parser registry (registry/parsers.json) behind `messy-datetimes parsers` and `run`: the 23 configurations
 of the paper's scorer, the defaults of the library names, and the 25-format list, the same in the registry, the
 Python runner and the Java server.
 
@@ -18,11 +18,11 @@ from messy_datetimes.verbs.parsers import resolve
 PAPER = ["dateparser-null", "dateparser-strict", "dateutil-null", "dateutil-fuzzy", "dateutil-best_effort",
          "dateutil-best_effort_fuzzy", "chrononode-null", "jsdate-null", "fuzzydate-null", "dataprep-null", "natty-null",
          "sutime-nodct", "sutime-dct", "heideltime-nodct", "javatime-iso", "javatime-formats", "duckdb-try_cast",
-         "duckdb-strptime"]
+         "duckdb-strptime", "postgres-mdy", "postgres-dmy", "pandas-null", "pandas-dayfirst", "polars-null"]
 R = load("parsers")
 
 
-def test_the_eighteen_configurations():
+def test_the_configurations():
     assert [c["name"] for c in R["configurations"]] == PAPER
     assert set(runners.ALL) == set(PAPER)
     for c in R["configurations"]:
@@ -36,7 +36,8 @@ def test_local_time_parsers():
 
 @mark.parametrize("name, config", [("dateparser", "dateparser-null"), ("DuckDB", "duckdb-try_cast"),
                                    ("sutime", "sutime-nodct"), ("dateparser-strict", "dateparser-strict"),
-                                   ("chrono-node", "chrononode-null"), ("java.time", "javatime-iso")])
+                                   ("chrono-node", "chrononode-null"), ("java.time", "javatime-iso"),
+                                   ("PostgreSQL", "postgres-mdy"), ("pandas", "pandas-null"), ("polars", "polars-null")])
 def test_library_names_resolve_to_their_default(name, config):
     assert resolve(name)["name"] == config
 
@@ -54,3 +55,14 @@ def test_the_25_formats_are_one_list():
     patterns = re.findall(r'"((?:[^"\\]|\\.)*)"', body)
     assert len(patterns) == 25
     assert by["javatime-formats"]["options"]["formats"] == [p.replace("\\'", "'") for p in patterns]
+
+
+def test_step2_python_systems():
+    # pandas and Polars one value at a time (PostgreSQL needs a server: tests/test_run_parsers.py covers the others)
+    importorskip = __import__("pytest").importorskip
+    importorskip("pandas"), importorskip("polars")
+    assert python_parsers.make("pandas-null")("2024-03-05 10:00") == "2024-03-05T10:00:00"
+    assert python_parsers.make("pandas-dayfirst")("03/04/2024") == "2024-04-03T00:00:00"
+    assert python_parsers.make("pandas-null")("no date here") is None
+    assert python_parsers.make("polars-null")("2024-03-05") == "2024-03-05T00:00:00"
+    assert python_parsers.make("polars-null")("March 5, 2024") is None

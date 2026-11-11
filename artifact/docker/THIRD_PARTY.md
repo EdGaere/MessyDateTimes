@@ -15,6 +15,10 @@ and its source is public at the upstream named here.
 | python-dateutil | 2.9.0.post0 | Apache-2.0 / BSD-3-Clause | PyPI | dateutil-* (and the sentinel rule) |
 | fuzzy-date | 0.7.0 | MIT | PyPI | fuzzydate-null |
 | duckdb | 1.4.4 | MIT | PyPI | duckdb-* |
+| PostgreSQL | 18 (the apt repository's current 18.x; the paper ran 18.6) | PostgreSQL Licence | apt.postgresql.org | postgres-* |
+| psycopg | 3.3.8 | LGPL-3.0 | PyPI | postgres-* |
+| pandas | 3.1.1 | BSD-3-Clause | PyPI | pandas-* |
+| polars | 2.1.0 | MIT | PyPI | polars-null |
 | pytz 2025.1, regex 2024.11.6, six 1.17.0, tzlocal 5.4.4 | | MIT, Apache-2.0, MIT, MIT | PyPI | dateparser's dependencies |
 | DataPrep | 0.4.4 | MIT | PyPI | dataprep-null, in its own CPython 3.10.12 environment: 146 packages, every one listed with its licence in `dataprep-licences.tsv` (permissive except certifi, fqdn, tqdm: MPL-2.0; python-stdnum: LGPL-2.1+) |
 | chrono-node | 2.10.1 | MIT | npm | chrononode-null |

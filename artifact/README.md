@@ -33,7 +33,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | Verb | Description | Arguments | Example |
 |---|---|---|---|
 | *Inspect* | | | |
-| `parsers` | List the 18 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
+| `parsers` | List the 23 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
 | `models` | List the language models and their settings | `--show` | `models --show phi-4-mini` |
 | `prompts` | Print the eight prompts verbatim | `--show` | `prompts --show direct2` |
 | `compare` | Compare one answer with one reference (the regex comparator) | reference, answer | `compare 2024-10-30 "2024-10-30 00:00"` |

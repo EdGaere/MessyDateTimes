@@ -1,5 +1,5 @@
 """
-parsers: the 18 parser configurations of the paper (Section 4.2) and their settings, as run.
+parsers: the 23 parser configurations of the paper (Section 4.2) and their settings, as run.
 
     messy-datetimes parsers                              one line per configuration
     messy-datetimes parsers --show dateparser-strict     the call, options, version and setup notes of one

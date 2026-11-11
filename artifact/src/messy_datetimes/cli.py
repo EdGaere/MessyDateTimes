@@ -15,7 +15,7 @@ import sys
 from messy_datetimes import __version__
 
 GROUPS = [
-    ("Inspect", [("parsers", "List the 18 parser configurations and their settings"),
+    ("Inspect", [("parsers", "List the 23 parser configurations and their settings"),
                  ("models", "List the language models and their settings"),
                  ("prompts", "Print the eight prompts verbatim"),
                  ("compare", "Compare one answer with one reference (the regex comparator)")]),

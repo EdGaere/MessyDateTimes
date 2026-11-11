@@ -1,11 +1,12 @@
 {
- "about": "The 18 parser configurations of the paper (11 parsers; Section 4.2), as the paper ran them. Every configuration receives the trimmed benchmark string (the tier's input); no cleaning, format hint or normalization is applied first. A parser that raises or declines gives no answer.",
+ "about": "The 23 parser configurations of the paper (14 systems; Section 4.2), as the paper ran them. Every configuration receives the trimmed benchmark string (the tier's input); no cleaning, format hint or normalization is applied first. A parser that raises or declines gives no answer.",
  "paper_run": {
   "reference_time": "2026-10-18T07:00:00Z (1792306800000 ms; 09:00 in Europe/Zurich), the same for every value",
   "timezone": "Europe/Zurich (TZ), the machine's local time for every runtime",
   "host": "mtec-mis-gpu01, 2x Intel Xeon E5-2620 v4 (accuracy runs, 2026-10-21; dateparser-strict 2026-10-24)",
   "latency_host": "mtec-mkt-gpu01, AMD EPYC 7313P, one core (timings/)",
-  "scripts": "timings/harness/run_wild.sh with wild_py.py and wild_node.js (accuracy), run_timing_wdc_mkt.sh (latency)"
+  "scripts": "timings/harness/run_wild.sh with wild_py.py and wild_node.js (accuracy), run_timing_wdc_mkt.sh (latency)",
+  "step2_systems": "postgres-*, pandas-*, polars-null: evertables-1 (aarch64), 2026-11-11, CPython 3.12.14, process and session time zone UTC, the process clock as now"
  },
  "defaults": {
   "dateparser": "dateparser-null",
@@ -23,7 +24,11 @@
   "heideltime": "heideltime-nodct",
   "javatime": "javatime-iso",
   "java.time": "javatime-iso",
-  "duckdb": "duckdb-try_cast"
+  "duckdb": "duckdb-try_cast",
+  "postgres": "postgres-mdy",
+  "postgresql": "postgres-mdy",
+  "pandas": "pandas-null",
+  "polars": "polars-null"
  },
  "configurations": [
   {
@@ -362,6 +367,88 @@
    "notes": [
     "DuckDB 1.4.4 (Python package duckdb==1.4.4), SET threads TO 1, one value per query",
     "the format list holds ISO 8601 variants and month-name dates with the day, the month or the year first, with space, hyphen or slash separators and 24-hour times: a list a practitioner might write for clean data"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "postgres-mdy",
+   "label": "PostgreSQL 18.6, MDY",
+   "library": "postgresql",
+   "version": "18.6",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT (%s::text)::timestamptz::text",
+   "options": {
+    "datestyle": "ISO, MDY",
+    "timezone": "UTC"
+   },
+   "notes": [
+    "PostgreSQL 18.6 server, psycopg 3.3.8; one statement per value on an autocommit connection; SET timezone = 'UTC', so every answer carries +00:00",
+    "the server's text of the timestamptz, the space turned into T and the offset written +00:00"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "postgres-dmy",
+   "label": "PostgreSQL 18.6, DMY",
+   "library": "postgresql",
+   "version": "18.6",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT (%s::text)::timestamptz::text",
+   "options": {
+    "datestyle": "ISO, DMY",
+    "timezone": "UTC"
+   },
+   "notes": [
+    "PostgreSQL 18.6 server, psycopg 3.3.8; one statement per value on an autocommit connection; SET timezone = 'UTC', so every answer carries +00:00",
+    "the server's text of the timestamptz, the space turned into T and the offset written +00:00"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "pandas-null",
+   "label": "pandas 3.1.1",
+   "library": "pandas",
+   "version": "3.1.1",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "pandas.to_datetime(s, errors='coerce')",
+   "options": {},
+   "notes": [
+    "one value per call; NaT is no answer; a missing date part is taken from the process clock, not from the run's reference time"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "pandas-dayfirst",
+   "label": "pandas 3.1.1, dayfirst",
+   "library": "pandas",
+   "version": "3.1.1",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "pandas.to_datetime(s, dayfirst=True, errors='coerce')",
+   "options": {
+    "dayfirst": true
+   },
+   "notes": [
+    "as pandas-null, with dayfirst=True"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "polars-null",
+   "label": "Polars 2.1.0",
+   "library": "polars",
+   "version": "2.1.0",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "polars.Series([s]).str.to_datetime(strict=False)",
+   "options": {
+    "strict": false
+   },
+   "notes": [
+    "one value per call (a Series of one string), format inferred; null is no answer"
    ],
    "answers_in_local_time": false
   }

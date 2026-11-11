@@ -60,7 +60,12 @@ COPY docker/parsers-requirements.txt /tmp/
 COPY pyproject.toml README.md /src/
 COPY src /src/src
 # curl: `scan` streams the WDC parts through it
-RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+# PostgreSQL 18 (postgres-mdy, postgres-dmy) from the PostgreSQL apt repository; the runner starts a throwaway cluster
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+ && install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update && apt-get install -y --no-install-recommends postgresql-18 && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir -r /tmp/parsers-requirements.txt \
  && pip install --no-cache-dir "/src[rebuild,models,parsers]" \
  && rm -rf /src /tmp/*.txt
@@ -73,6 +78,7 @@ ENV MESSY_DATETIMES_DATA=/data \
     MESSY_DATETIMES_NODE=/usr/local/bin/node \
     NODE_PATH=/opt/node/node_modules \
     MESSY_DATETIMES_DATAPREP_PYTHON=/opt/dataprep/bin/python \
+    MESSY_DATETIMES_PG_BIN=/usr/lib/postgresql/18/bin \
     PYTHONUNBUFFERED=1
 VOLUME /data
 WORKDIR /work
