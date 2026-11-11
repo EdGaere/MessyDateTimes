@@ -4,7 +4,8 @@ score: score a system's answers on a tier as the paper does (Section 4.4).
 A tier row is scored unless `excluded` is set; a task's score is sum(score_weight * correct) over its rows (the weights
 of a task sum to 1: each family weighs its share of the task's records, and inside a family each sampled form weighs
 its records over its inclusion probability, shared by its strings). `correct` is the paper's comparator
-(messy_datetimes.comparator). Also reported, as in the paper: the macro average over families, the score that ignores
+(messy_datetimes.comparator); for a string that names a zone abbreviation with more than one UTC offset (CDT, CST, IST,
+PST) and no numeric offset, the label's time under any of these offsets is accepted. Also reported, as in the paper: the macro average over families, the score that ignores
 zones (a naive answer whose wall clock equals the reference's also counts) and, with --boot, percentile intervals from a
 bootstrap that repeats the sample's design inside each family (forms resampled with replacement, each keeping its
 strings; seed 20261018, as the paper).
@@ -113,6 +114,42 @@ def correct(label: str, answer: Optional[str], ignore_zone: bool = False) -> boo
     return ok
 
 
+def _zone_rule():
+    """the abbreviations with more than one UTC offset (data/zone_abbrev.json: the IANA database, 2024) and the patterns"""
+    global _ZONE
+    if _ZONE is None:
+        amb = json.loads(resources.files("messy_datetimes").joinpath("data", "zone_abbrev.json").read_text())["ambiguous"]
+        name = re.compile(r"(?<![A-Za-z])(?:[AP]M)?(" + "|".join(sorted(amb, key=len, reverse=True)) + r")(?![A-Za-z])")
+        # a numeric offset: after a clock time (and AM/PM), after GMT or UTC, or at the end of the string
+        numeric = re.compile(r"(?:\d{1,2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?\s*(?:[AaPp]\.?[Mm]\.?)?\s*|GMT\s*|UTC\s*)[+-]\d{1,2}(?::?\d{2})?(?!\d)"
+                             r"|[+-]\d{2}:?\d{2}\)?\s*$|\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?Z")
+        _ZONE = (amb, name, numeric)
+    return _ZONE
+
+
+_ZONE = None
+
+
+def zone_alternatives(value: str, label: str) -> tuple:
+    """
+    A zone abbreviation with more than one UTC offset (CST: -06:00, -05:00, +08:00) does not fix the instant: for a
+    string that names one and writes no numeric offset, the label's wall-clock time with any of the abbreviation's
+    offsets is accepted (the paper, Section 4.4).
+
+    :param value: the string as a system reads it (a tier row's input)
+    :param label: the row's label
+    :return: the label under each other offset of the abbreviation, () when the rule does not apply
+    """
+    m = re.search(r"^(.*T\d{2}:\d{2}.*?)([+-]\d{2}:\d{2})$", label) if label != "NONE" else None
+    if not m:
+        return ()
+    amb, name, numeric = _zone_rule()
+    z = name.search(value)
+    if not z or numeric.search(name.sub(" ", value)):
+        return ()
+    return tuple(m.group(1) + o for o in amb[z.group(1)] if o != m.group(2))
+
+
 # ---- the design
 def subsample_design():
     """the second-stage subsample of silver: {"sub_rows": [sample_row_id], "sub_pi2": {pattern_id: probability}}"""
@@ -196,7 +233,10 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
         for r in scored:
             a = prepare(answers.get(r["id"]), r["label"], zone)
             ok[s][r["_k"]] = correct(r["label"], a)
-            oknz[s][r["_k"]] = correct(r["label"], a, ignore_zone=True)
+            if not ok[s][r["_k"]] and a is not None:    # an ambiguous zone abbreviation: any of its offsets
+                ok[s][r["_k"]] = any(correct(t, prepare(answers.get(r["id"]), t, zone))
+                                     for t in zone_alternatives(r["input"], r["label"]))
+            oknz[s][r["_k"]] = ok[s][r["_k"]] or correct(r["label"], a, ignore_zone=True)
             if dump:
                 dump.write(json.dumps({"system": s, "id": r["id"], "input": r["input"], "label": r["label"],
                                        "answer": answers.get(r["id"]), "correct": ok[s][r["_k"]], "task": r["task"],

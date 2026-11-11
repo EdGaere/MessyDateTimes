@@ -61,7 +61,7 @@ then `messy-datetimes score --tier silver --answers answers.jsonl --boot 2000`. 
 its share of the task's records, and inside a family each sampled form weighs its records over its inclusion
 probability (Horvitz-Thompson), shared by its strings. `correct` is the paper's comparator (`messy-datetimes compare`):
 every ISO 8601 sequence in the answer is a candidate; wall clock on a label without a zone, the instant on a label with
-one (an answer that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer.
+one (an answer that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Where a string names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST: `src/messy_datetimes/data/zone_abbrev.json`, from the IANA database) and no numeric offset, the label's time under any of these offsets is correct.
 The intervals come from a bootstrap that repeats the sample's design inside each family (forms resampled with
 replacement, each keeping its strings).
 

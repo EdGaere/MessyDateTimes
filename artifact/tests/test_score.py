@@ -10,7 +10,7 @@ import json
 
 from pytest import approx, raises
 
-from messy_datetimes.verbs.score import load_answers, prepare, report, score
+from messy_datetimes.verbs.score import load_answers, prepare, report, score, zone_alternatives
 
 
 def row(i, family, task, label, weight, pattern=None, excluded=None, s=None):
@@ -55,6 +55,19 @@ def test_local_zone():
     answers = {"b1": None, "b2": "2024-10-31T10:00:00", "b3": None, "b5": None}
     r = score(TIER, systems(answers, {"local_zone": "Europe/Zurich"}))
     assert r["tasks"]["parsing"]["s"]["weighted"] == approx(0.2)
+
+
+def test_ambiguous_zone_abbreviation_accepts_any_of_its_offsets():
+    label = "2017-01-02T14:31:24-06:00"
+    assert set(zone_alternatives("2017-01-02T14:31:24CST", label)) == {"2017-01-02T14:31:24-05:00", "2017-01-02T14:31:24+08:00"}
+    assert zone_alternatives("2017-01-02T14:31:24 CET", "2017-01-02T14:31:24+01:00") == ()      # one offset
+    assert zone_alternatives("2024-04-19T20:30:00+05:30 IST", "2024-04-19T20:30:00+05:30") == ()  # the offset is written
+    assert zone_alternatives("March 22, 2023 IST", "2023-03-22") == ()                           # no time, no offset
+    assert zone_alternatives("02 October 2024, 02:45 PMIST", "2024-10-02T14:45:00+05:30")
+    tier = [row(1, "A", "parsing", label, 1.0, s="2017-01-02T14:31:24CST")]
+    for answer, want in (("2017-01-02T14:31:24+08:00", 1.0), ("2017-01-02T14:31:24-06:00", 1.0),
+                         ("2017-01-02T14:31:24+01:00", 0.0), ("2017-01-02T15:31:24+08:00", 0.0), (None, 0.0)):
+        assert score(tier, systems({"b1": answer}))["tasks"]["parsing"]["s"]["weighted"] == approx(want), answer
 
 
 def test_answers_files(tmp_path):

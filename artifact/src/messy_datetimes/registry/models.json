@@ -157,7 +157,7 @@
    "paper_prompt": "cot_fs1",
    "paper_reasoning": "on",
    "paper_scores_silver": {
-    "parsing": 98.2,
+    "parsing": 98.3,
     "abstention": 3.4,
     "prompt": "cot_fs1",
     "reasoning": "on"
@@ -205,7 +205,7 @@
    "paper_prompt": "direct2",
    "paper_reasoning": "off",
    "paper_scores_silver": {
-    "parsing": 98.5,
+    "parsing": 98.7,
     "abstention": 91.9,
     "prompt": "direct2",
     "reasoning": "off"
@@ -315,7 +315,7 @@
    "paper_prompt": "direct2",
    "paper_reasoning": "on",
    "paper_scores_silver": {
-    "parsing": 91.9,
+    "parsing": 92.0,
     "abstention": 67.7,
     "prompt": "direct2",
     "reasoning": "on"
@@ -665,7 +665,7 @@
    "paper_prompt": "fs1",
    "paper_reasoning": "on",
    "paper_scores_silver": {
-    "parsing": 83.5,
+    "parsing": 83.6,
     "abstention": 25.7,
     "prompt": "fs1",
     "reasoning": "on"

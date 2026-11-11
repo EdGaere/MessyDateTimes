@@ -57,7 +57,7 @@ Drop the rows with `excluded` set. A system's score on a task is `sum(score_weig
 (the weights of a task sum to 1, so the weights of a tier sum to 2: score each task on its own): each family weighs its share of the task's records, and inside a family each sampled
 form weighs its records over its inclusion probability (Horvitz-Thompson), shared by its strings. `correct` is the
 paper's comparator (`messy-datetimes compare`; artifact/src/messy_datetimes/comparator.py): wall clock on a label without a zone, the instant on a label with one (an answer
-that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Gold weights
+that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Where a string names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST: `artifact/src/messy_datetimes/data/zone_abbrev.json`, from the IANA database) and no numeric offset, the label's time under any of these offsets is correct. Gold weights
 reproduce the gold-tier scores of Section 3.2 (the second-stage design restricted to the gold rows).
 `messy-datetimes score --tier silver --answers <file>` does all of this (artifact/README.md).
 
