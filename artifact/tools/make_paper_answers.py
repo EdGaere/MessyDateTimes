@@ -7,6 +7,8 @@ without rerunning a system. Run where the benchmark directory is (the authors' g
     messy_datetimes_answers_silver.jsonl.gz      every system the paper scored on silver (run/ and llm/run_fam/)
     messy_datetimes_answers_subsample.jsonl.gz   every system of the second-stage subsample (llm/run_sub/)
     src/messy_datetimes/data/subsample.json      the subsample's design (sub_rows, sub_pi2) from llm/wdcfull_map.json
+    src/messy_datetimes/data/task_share.json     each task's share of the pool's records (error_classes.json), the weights
+                                                 of the score over both tasks; the pool's records from pool_distinct.json
 
 A row is {"system", "id", "answer"}; a system whose answers are the machine's local time (the JavaScript parsers and
 Natty, run in Europe/Zurich) has one meta row {"system", "meta": {"local_zone": "Europe/Zurich"}}. A system enters a file
@@ -25,6 +27,12 @@ silver = [json.loads(l) for l in gzip.open(SILVER, "rt", encoding="utf-8")]
 id_of = {r["sample_row_id"]: r["id"] for r in silver}
 order = [r["row_id"] for r in map(json.loads, open(path.join(BENCH, "family_sample.jsonl"), encoding="utf-8"))]
 assert set(order) == set(id_of), "the sample and the silver tier hold different rows"
+# rows that left the sample after the systems ran (canonical once trimmed, 1.0.9) keep their line in the out_*.txt
+# answer files: family_sample_order.json holds the sample as drawn, and their answers are not written
+ORDER = path.join(BENCH, "family_sample_order.json")
+drawn = json.load(open(ORDER)) if path.exists(ORDER) else order
+gone = set(drawn) - set(order)
+assert set(order) <= set(drawn), "the sample holds a row that was not drawn"
 
 
 def folder(run, rows):
@@ -32,10 +40,13 @@ def folder(run, rows):
     pred = defaultdict(dict)
     for f in sorted(glob(path.join(BENCH, run, "pred_*.jsonl"))):
         for o in map(json.loads, open(f, encoding="utf-8")):
-            pred[o["parser"]][o["row_id"]] = o["prediction"]
+            if o["row_id"] not in gone:
+                pred[o["parser"]][o["row_id"]] = o["prediction"]
     for f in sorted(glob(path.join(BENCH, run, "out_*.txt"))):
         name = path.basename(f)[4:-4]
-        for rid, l in zip(order, open(f, encoding="utf-8")):
+        for rid, l in zip(drawn, open(f, encoding="utf-8")):
+            if rid in gone:
+                continue
             v = l.rstrip("\n")
             pred[name][rid] = None if v in ("None", "") else v
     complete = {s: p for s, p in pred.items() if len(p) == len(rows)}
@@ -69,3 +80,10 @@ write("messy_datetimes_answers_subsample.jsonl.gz", folder("llm/run_sub", order)
 json.dump({"sub_rows": sub["sub_rows"], "sub_pi2": sub["sub_pi2"], "seed": sub.get("seed"),
            "sub_per_family": sub.get("sub_per_family")}, open(path.join(OUT, "subsample.json"), "w"))
 print("written", path.join(OUT, "subsample.json"))
+ec = json.load(open(path.join(BENCH, "error_classes.json")))["task_share"]
+pool = json.load(open(path.join(BENCH, "pool_distinct.json")))["records"]
+with open(path.join(OUT, "task_share.json"), "w") as f:
+    f.write(json.dumps({"parsing": ec["date"], "abstention": ec["abstain"],
+                        "source": f"the paper's pool (WDC 2024-12, {round(pool):,} records): each task's share of the records "
+                                  "of the scored families (error_classes.py)"}, indent=1))
+print("written", path.join(OUT, "task_share.json"))

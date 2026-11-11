@@ -23,10 +23,18 @@ weighted sum of its correct strings and the weights of a task sum to 1.
 
 Strings that leave the benchmark at scoring (excluded) are drawn like any other and carry no weight; they leave the
 count of their unit's strings, as in the paper.
+After the draw (the sampling state's after_draw; the paper's trim_canonical.py and inclusion_full.py). The canonical
+filter was later applied to the string a system reads, so strings that are canonical once trimmed left the pool: a whole
+form (the year alone) and some strings of another. The paper did not draw again. Its draw is replayed on the records the
+forms had when it ran, the rows of a form that left since are dropped and their row ids stay unused, so the family holds
+fewer than 40 forms. The inclusion probabilities of the other families stand as simulated then; the family that changed
+is simulated again on its present records, for the number of forms it keeps, from its own random stream (seed 7 and
+the CRC-32 of its name).
 """
 import hashlib
 import json
 import re
+import zlib
 from collections import defaultdict
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -52,7 +60,7 @@ def es_top(u: np.ndarray, w: np.ndarray, k: int) -> np.ndarray:
 
 
 def inclusion_probabilities(strata: Sequence[np.ndarray], k: int = FORMS, sims: int = SIMS,
-                            seed: int = PI_SEED) -> List[np.ndarray]:
+                            seed=PI_SEED) -> List[np.ndarray]:
     """
     :param strata: the weights of each stratum's units, in the order the generator passes through them
     :param k: units drawn per stratum
@@ -73,6 +81,51 @@ def inclusion_probabilities(strata: Sequence[np.ndarray], k: int = FORMS, sims: 
             np.add.at(hits, top.ravel(), 1)
         out.append(hits / sims)
     return out
+
+
+def after_draw(state: dict) -> Tuple[Dict[int, dict], Dict[int, float], Dict[str, int]]:
+    """
+    :param state: the sampling state
+    :return: what changed in the frame after the paper's draw: the forms that left ({pattern_id: {"family", "records",
+        "u", "rows"}}: its records, its replayed uniform (None: hashed) and its rows of the sample when drawn), the
+        records other forms had when drawn, and the forms each changed family keeps of those drawn
+    """
+    a = state.get("after_draw") or {}
+    return ({int(k): v for k, v in a.get("forms_gone", {}).items()},
+            {int(k): v for k, v in a.get("records_at_draw", {}).items()}, dict(a.get("forms_drawn", {})))
+
+
+def strata_at_draw(frame: "Frame") -> Dict[str, Tuple[List[int], np.ndarray]]:
+    """
+    :return: {family: (its forms by pattern_id, their records)} as the paper's draw met them: the forms that left since
+        included, every form with the records it had then; families in sorted order
+    """
+    gone, at_draw, _ = after_draw(frame.state)
+    out = {}
+    for family, ids in frame.sampled_forms().items():
+        ids = sorted(ids + [sk for sk, g in gone.items() if g["family"] == family])
+        out[family] = (ids, np.array([gone[sk]["records"] if sk in gone else at_draw.get(sk, frame.forms[sk]["records"])
+                                      for sk in ids], dtype=float))
+    return out
+
+
+def paper_inclusion(frame: "Frame", sims: int = SIMS, seed: int = PI_SEED) -> Dict[int, float]:
+    """
+    :return: {pattern_id: pi} of the paper's draw (FORMS per family) for the forms of the frame: simulated on the
+        records at the draw (one stream through the families), then, for a family that changed after the draw, again
+        on its present records, for the forms it keeps, from its own stream (inclusion_full.py)
+    """
+    _, _, kept = after_draw(frame.state)
+    strata = strata_at_draw(frame)
+    pis = inclusion_probabilities([w for _, w in strata.values()], sims=sims, seed=seed)
+    pi = {sk: float(p) for (ids, _), ps in zip(strata.values(), pis) for sk, p in zip(ids, ps)}
+    now = frame.sampled_forms()
+    for family, k in kept.items():
+        ids = now[family]
+        w = np.array([frame.forms[sk]["records"] for sk in ids], dtype=float)
+        ps = inclusion_probabilities([w], k=k, sims=sims, seed=[seed, zlib.crc32(family.encode())])[0]
+        pi.update({sk: float(p) for sk, p in zip(ids, ps)})
+    return {sk: p for sk, p in pi.items() if sk in frame.forms and frame.forms[sk]["records"] > 0}
 
 
 def floor_unseen(pi: Dict, drawn_units, sims: int = SIMS) -> int:
@@ -159,19 +212,27 @@ def draw_paper(frame: Frame, per_stratum: int = FORMS, per_form: int = PER_FORM)
     """
     The paper's family sample (make_samples_full.py), the control stratum included when the frame holds its strings.
 
-    :return: the drawn strings in sample order: (family, pattern_id, string)
+    :return: the drawn strings in sample order: (family, pattern_id, string). The paper's draw in full (per_stratum =
+        FORMS) is replayed on the frame as it was drawn (strata_at_draw); a row of a form that left the pool since has
+        the string None: it is not part of the sample and keeps its place in the order
     """
     form_u = {int(k): u for k, u in frame.state["form_u_replayed"].items()}
     wdc1 = {int(k): v for k, v in frame.state["wdc1_strings"].items()}
+    gone = after_draw(frame.state)[0] if per_stratum == FORMS else {}
+    strata = strata_at_draw(frame) if per_stratum == FORMS else {
+        family: (ids, np.array([frame.forms[sk]["records"] for sk in ids], dtype=float))
+        for family, ids in frame.sampled_forms().items()}
     out = []
-    for family, ids in frame.sampled_forms().items():
+    for family, (ids, w) in strata.items():
         if family == CLEAN_ISO_FAMILY and not frame.control:
             continue                                       # the control strings are shipped for the paper's draw
-        w = np.array([frame.forms[sk]["records"] for sk in ids], dtype=float)
-        u = np.array([form_u.get(sk, None) or hash_u("form", sk) for sk in ids])
+        u = np.array([form_u.get(sk, None) or gone.get(sk, {}).get("u") or hash_u("form", sk) for sk in ids])
         source = frame.control if family == CLEAN_ISO_FAMILY else frame.strings
         for j in es_top(u, w, per_stratum):
             sk = ids[j]
+            if sk in gone:                                 # drawn, and out of the pool since: its rows stay unused
+                out.extend((family, sk, None) for _ in range(gone[sk]["rows"]))
+                continue
             strings = source.get(sk, [])
             if sk in wdc1 and sk < 1_000_001:              # drawn by wdc.1 too: its strings stand
                 by_value = {s[0]: s for s in strings}

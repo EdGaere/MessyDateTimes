@@ -7,8 +7,8 @@ $MESSY_DATETIMES_DATA), else in the benchmark/ directory of the clone the packag
 against the SHA-256 this package ships (SHA256SUMS), so a package version always reads the files it was built with.
 
     gold    messy_datetimes_gold.jsonl.gz                     1,000 strings whose label the authors checked by hand
-    silver  messy_datetimes_silver.jsonl.gz                   10,763 strings, the scored sample of every score
-    bronze  messy_datetimes_bronze-0000{1..4}-of-00004.jsonl.gz  2,729,832 strings, every distinct string of the pool,
+    silver  messy_datetimes_silver.jsonl.gz                   10,760 strings, the scored sample of every score
+    bronze  messy_datetimes_bronze-0000{1..4}-of-00004.jsonl.gz  2,729,795 strings, every distinct string of the pool,
                                                               in four parts (GitHub keeps files under 50 MB); the
                                                               parts concatenated are one gzip file of the whole tier
 

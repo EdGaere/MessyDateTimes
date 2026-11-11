@@ -207,4 +207,31 @@ def test_bronze_input_by_records_ties_by_value(tmp_path):
     manifest = [json.loads(line) for line in open(tmp_path / "bronze" / "bronze_manifest.jsonl")]
     assert [r["input"] for r in manifest] == ["2024-10-30 10:00", "29/10/2024", "30/10/2024", "31/10/2024"]
     assert manifest[0]["row_id"] == pool.string_id("2024-10-30 10:00") and manifest[0]["family"] == "iso"
-    assert summary == {"distinct_kept": 4, "sentinel_strings": 1, "ambiguous_rows": 1, "rows_not_retained_form": 1}
+    assert summary == {"distinct_kept": 4, "sentinel_strings": 1, "ambiguous_rows": 1, "rows_not_retained_form": 1,
+                       "canonical_once_trimmed": 0}
+
+
+def test_canonical_once_trimmed_leaves_the_pool(tmp_path):
+    """a canonical value with padding is canonical for the system that reads it trimmed: the year-alone form leaves the
+    families, and the other such strings leave the pool file and the bronze input with their records"""
+    pq = pytest.importorskip("pyarrow.parquet")
+    import pyarrow as pa
+    assert pool.is_trimmed_canonical(" 2019") and pool.is_trimmed_canonical("\\n2018\\t") and pool.is_trimmed_canonical("2024-07 ")
+    assert not pool.is_trimmed_canonical("2019-20 ") and not pool.is_trimmed_canonical("2019 AD")
+    assert pool.canonical_form("9999") and not pool.canonical_form("9999-99")
+    rows = [(" 2019", 1, 5.0, False), ("2024-07 ", 2, 2.5, False), ("2024-13 ", 2, 4.0, False), ("2024-07-01 ", 3, 9.0, False)]
+    pq.write_table(pa.table({"value": [r[0] for r in rows], "sk_id": [r[1] for r in rows],
+                             "n_occ": [r[2] for r in rows], "n_src": [1] * len(rows), "lang": [""] * len(rows),
+                             "dm_ambiguous": [r[3] for r in rows], "source": ["ext"] * len(rows)}),
+                   tmp_path / "pool_full.parquet")
+    (tmp_path / "purity").mkdir()
+    with open(tmp_path / "purity" / "skeletons.jsonl", "w") as f:
+        for sk, form in ((1, "9999"), (2, "9999-99"), (3, "9999-99-99")):
+            f.write(json.dumps({"sk_id": sk, "skeleton": form}) + "\n")
+    with open(tmp_path / "families_full.jsonl", "w") as f:       # form 1 left the families, form 3 is a control form
+        f.write(json.dumps({"sk_id": 2, "family": "partial date | no time"}) + "\n")
+    assert pool.trim_canonical(str(tmp_path)) == {"strings": 2, "records": 7.5, "outside_ambiguous": 7.5}
+    assert pq.read_table(tmp_path / "pool_full.parquet")["value"].to_pylist() == ["2024-13 ", "2024-07-01 "]
+    summary = pool.bronze_input(str(tmp_path), str(tmp_path / "bronze"))
+    assert [json.loads(line)["input"] for line in open(tmp_path / "bronze" / "bronze_manifest.jsonl")] == ["2024-13 "]
+    assert summary["canonical_once_trimmed"] == 0 and summary["rows_not_retained_form"] == 1

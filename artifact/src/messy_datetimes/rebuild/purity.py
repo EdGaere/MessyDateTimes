@@ -12,7 +12,8 @@ The paper's purity/ scripts, unchanged in what they compute:
 
 A form leaves the pool when the reader finds context, a URL or code, several dates, a relative expression or a
 non-Gregorian calendar; when the rules call it a placeholder or an epoch; when it holds neither a date nor a time; or
-when it is canonical or near-canonical ISO 8601 of class A (clean_iso: a control) or strict ISO.
+when it is canonical or near-canonical ISO 8601 of class A (clean_iso: a control) or strict ISO; or when it is
+canonical ISO 8601 once trimmed, whatever its digits: the year alone (pool.canonical_form).
 """
 import json
 import re
@@ -22,6 +23,7 @@ from os import path
 from pathlib import Path
 
 from messy_datetimes.rebuild.dtlex import GMT_UTC, TZ_ABBREV, Featurizer, classify
+from messy_datetimes.rebuild.pool import canonical_form
 
 # ---------------------------------------------------------------------------------------------------- rules_purity.py
 _F = None
@@ -367,6 +369,8 @@ def families(d: str) -> dict:
             continue
         iso = iso_class(units[i]["skeleton"]) if (g["canonical"] or g["near_canonical"]) else None
         if iso in ("strict", "A"):
+            continue
+        if canonical_form(units[i]["skeleton"]):                 # the year alone: canonical ISO 8601 once trimmed
             continue
         fs = fsk[i]["field_skeleton"]
         out[i] = {"sk_id": i, "form": units[i]["skeleton"], "field_skeleton": fs, "example": units[i]["example"],

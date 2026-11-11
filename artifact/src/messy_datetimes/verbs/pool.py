@@ -170,6 +170,8 @@ def main(a) -> int:
     with open(build / "families_full.jsonl", "w", encoding="utf-8") as f:
         for r in fam.values():
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    tc = pool.trim_canonical(str(build))
+    log(f"canonical once trimmed: {tc['strings']} strings ({tc['records']:,.1f} records) leave the pool")
     clean = purity.clean_iso(str(build / "purity"))
     with open(build / "clean_iso_full.jsonl", "w", encoding="utf-8") as f:
         for r in clean:

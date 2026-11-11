@@ -1,7 +1,7 @@
 """
 sample: draw a stratified sample of the benchmark, weighted as the paper weighs silver (Sections 3.1 and 4.4).
 
-    messy-datetimes sample                             the paper's draw: redraws silver, 10,763 strings, with its weights
+    messy-datetimes sample                             the paper's draw: redraws silver, 10,760 strings, with its weights
     messy-datetimes sample --check                     the same, compared with the silver tier string by string
     messy-datetimes sample --by language --seed 7      up to 40 forms per language, 3 strings per form, fresh uniforms
     messy-datetimes sample --by zone --per-stratum 20  strata by the label's UTC offset (naive, NONE, +01:00, ...)
@@ -65,13 +65,19 @@ def paper_sample(a, frame):
     exact = a.per_stratum == sampling.FORMS
     if not exact:                                       # the control strings are shipped for the paper's draw alone
         frame.control = {}
-    drawn = sampling.draw_paper(frame, a.per_stratum)
+    # a row of a form that left the pool after the draw is not part of the sample; its row id stays unused
+    drawn = [(k, fam, sk, s) for k, (fam, sk, s) in enumerate(sampling.draw_paper(frame, a.per_stratum), start=1)
+             if s is not None]
+    row_ids, drawn = [k for k, _, _, _ in drawn], [d[1:] for d in drawn]
     families = {f: ids for f, ids in frame.sampled_forms().items() if exact or f != CLEAN_ISO_FAMILY}
     t = time.time()
-    pis = sampling.inclusion_probabilities([[frame.forms[sk]["records"] for sk in ids] for ids in families.values()],
-                                           k=a.per_stratum)
-    log(f"inclusion probabilities: {sum(map(len, pis)):,} forms in {len(pis)} families ({time.time() - t:.0f} s)")
-    pi = {sk: p for ids, ps in zip(families.values(), pis) for sk, p in zip(ids, ps)}
+    if exact:
+        pi = sampling.paper_inclusion(frame)
+    else:
+        pis = sampling.inclusion_probabilities([[frame.forms[sk]["records"] for sk in ids] for ids in families.values()],
+                                               k=a.per_stratum)
+        pi = {sk: p for ids, ps in zip(families.values(), pis) for sk, p in zip(ids, ps)}
+    log(f"inclusion probabilities: {len(pi):,} forms in {len(families)} families ({time.time() - t:.0f} s)")
     floored = sampling.floor_unseen(pi, [sk for _, sk, _ in drawn])
     if floored:
         log(f"{floored} drawn forms the simulation never drew: pi = 1/{sampling.SIMS + 1}")
@@ -92,7 +98,7 @@ def paper_sample(a, frame):
         rows = frame.rows([s for _, _, s in drawn], read_tier("bronze", a.data))
     meta = [{"unit": sk, "cell": fam, "excluded": r["excluded"], "label": r["label"]} for (fam, sk, _), r in zip(drawn, rows)]
     weights = sampling.ht_weights(meta, unit_occ, pi, cell_occ, cell_task)
-    for k, (r, w) in enumerate(zip(rows, weights), start=1):
+    for k, r, w in zip(row_ids, rows, weights):
         r["sample_row_id"], r["score_weight"] = k, w
         r["task"] = cell_task[r["family"]] if r["family"] != CLEAN_ISO_FAMILY else r.get("task")
     tasks = sampling.paper_tasks(meta, unit_occ, pi)

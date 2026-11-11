@@ -17,6 +17,12 @@ flag from dtlex, as the extraction's features stage gave the extraction's.
     bronze_input(...)   bronze_manifest.jsonl: every distinct string of the retained forms outside dm_ambiguous and the
                         sentinels, by records (ties by value): row_id (b + BLAKE2b-64 of the value), input, lang,
                         sk_id, n_occ, family, source
+
+The canonical filter on the string a system reads (the paper's purity/bench/trimmed_canonical.py and
+full/trim_canonical.py): the scan's canonical filter reads the value as published, so a canonical value with padding
+(" 2019", "2024-07 ") passes it and would reach the systems, trimmed, as a canonical string. purity.families leaves out
+the form that is canonical whatever its digits, the year alone (canonical_form); trim_canonical(...) takes the other
+such strings out of pool_full.parquet, and bronze_input never lists one.
 """
 import gzip
 import hashlib
@@ -25,6 +31,7 @@ import re
 from multiprocessing import Pool
 from os import makedirs, path
 
+from messy_datetimes.rebuild.dtlex import CANON, _valid
 from messy_datetimes.rules import is_sentinel, system_input
 
 SPACE = r"[\s\x{00A0}\x{2000}-\x{200B}\x{202F}\x{3000}\x{FEFF}]"
@@ -32,6 +39,50 @@ PAD = rf"^({SPACE}|\\[nrt])+|({SPACE}|\\[nrt])+$"            # RE2 (DuckDB) synt
 UNESC = re.compile(r"\\(.)")
 UNESC_MAP = {"t": "\t", "n": "\n", "r": "\r", "\\": "\\"}
 _F = None
+
+
+def is_trimmed_canonical(value: str) -> bool:
+    """
+    :param value: a value as published, or already trimmed
+    :return: True when the string a system reads (the value without its padding) is canonical ISO 8601, by the scan's
+        own test (dtlex.classify)
+    """
+    m = CANON.fullmatch(system_input(value))
+    return m is not None and _valid(m)
+
+
+def canonical_form(form: str) -> bool:
+    """
+    :param form: a digit-masked form (of trimmed values)
+    :return: True when every string of the form is canonical ISO 8601: the year alone (any four digits are a year; a
+        month, a day or a time can be out of range, so no longer form qualifies as a whole)
+    """
+    return form == "9999"
+
+
+def trim_canonical(build: str) -> dict:
+    """
+    Takes the strings that are canonical once trimmed out of pool_full.parquet: those of the retained forms
+    (families_full.jsonl) and of the year-alone form. The other strings keep their records, so a form that loses
+    strings loses their records.
+
+    :param build: the build directory (pool_full.parquet, families_full.jsonl, purity/skeletons.jsonl)
+    :return: {"strings", "records", "outside_ambiguous"} of what left (also trimmed_canonical.json)
+    """
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    forms = {r["sk_id"] for r in map(json.loads, open(path.join(build, "families_full.jsonl"), encoding="utf-8"))}
+    forms |= {r["sk_id"] for r in _jsonl(path.join(build, "purity"), "skeletons.jsonl") if canonical_form(r["skeleton"])}
+    f = path.join(build, "pool_full.parquet")
+    t = pq.read_table(f)
+    gone = [sk in forms and is_trimmed_canonical(v) for v, sk in zip(t["value"].to_pylist(), t["sk_id"].to_pylist())]
+    out = t.filter(pa.array([not g for g in gone]))
+    left = t.filter(pa.array(gone)).to_pylist()
+    summary = {"strings": len(left), "records": sum(r["n_occ"] for r in left),
+               "outside_ambiguous": sum(r["n_occ"] for r in left if not r["dm_ambiguous"])}
+    pq.write_table(out, f)
+    json.dump(summary, open(path.join(build, "trimmed_canonical.json"), "w"), indent=1)
+    return summary
 
 
 def unescape(v: str) -> str:
@@ -174,10 +225,12 @@ def bronze_input(build: str, out: str) -> dict:
     makedirs(out, exist_ok=True)
     fam = {r["sk_id"]: r["family"] for r in map(json.loads, open(path.join(build, "families_full.jsonl"), encoding="utf-8"))}
     t = pq.read_table(path.join(build, "pool_full.parquet")).to_pylist()
-    keep, sent, n_amb, n_form = [], 0, 0, 0
+    keep, sent, n_amb, n_form, n_canon = [], 0, 0, 0, 0
     for r in t:
         if r["sk_id"] not in fam:
             n_form += 1; continue
+        if is_trimmed_canonical(r["value"]):                    # canonical once trimmed: not a messy string
+            n_canon += 1; continue
         if r["dm_ambiguous"]:
             n_amb += 1; continue
         if is_sentinel(system_input(r["value"])):
@@ -196,6 +249,7 @@ def bronze_input(build: str, out: str) -> dict:
             m.write(json.dumps({"row_id": string_id(r["value"]), "input": r["value"], "lang": r["lang"] or "",
                                 "sk_id": r["sk_id"], "n_occ": r["n_occ"], "family": fam[r["sk_id"]], "source": r["source"]},
                                ensure_ascii=False) + "\n")
-    summary = {"distinct_kept": len(vals), "sentinel_strings": sent, "ambiguous_rows": n_amb, "rows_not_retained_form": n_form}
+    summary = {"distinct_kept": len(vals), "sentinel_strings": sent, "ambiguous_rows": n_amb, "rows_not_retained_form": n_form,
+               "canonical_once_trimmed": n_canon}
     json.dump(summary, open(path.join(out, "bronze_summary.json"), "w"), indent=1)
     return summary

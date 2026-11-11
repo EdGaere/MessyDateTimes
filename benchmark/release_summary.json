@@ -7,10 +7,10 @@
   }
  },
  "silver": {
-  "rows": 10763,
+  "rows": 10760,
   "label_source": {
    "claude": 1848,
-   "gemma": 8863,
+   "gemma": 8860,
    "rule:hour_twice": 2,
    "null": 5,
    "hand": 8,
@@ -19,7 +19,7 @@
    "rule:month_for_minutes": 22
   },
   "excluded": {
-   "null": 10424,
+   "null": 10421,
    "clean_iso": 116,
    "unlabelled": 5,
    "sentinel": 5,
@@ -34,7 +34,7 @@
  },
  "bronze": {
   "label_source": {
-   "gemma": 2702469,
+   "gemma": 2702432,
    "claude": 3411,
    "hand": 8,
    "rule:hyphen": 7,
@@ -49,7 +49,7 @@
    "rule:doubled_sign": 49
   },
   "label_source_records": {
-   "gemma": 216359124.6,
+   "gemma": 216160789.3,
    "claude": 1850594.6,
    "hand": 35545.9,
    "rule:hyphen": 93052.6,
@@ -64,19 +64,19 @@
    "rule:doubled_sign": 98.8
   },
   "excluded": {
-   "None": 2716474,
+   "None": 2716437,
    "placeholder": 289,
    "order_ambiguous": 13048,
    "unlabelled": 21
   },
   "excluded_records": {
-   "None": 219377171.1,
+   "None": 219178835.7,
    "placeholder": 173883.5,
    "order_ambiguous": 717857.3,
    "unlabelled": 154.1
   },
   "in_silver": {
-   "strings": 10637
+   "strings": 10634
   }
  }
 }

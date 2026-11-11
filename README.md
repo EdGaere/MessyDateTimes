@@ -25,8 +25,8 @@ samples, and rebuilds the benchmark from a newer WDC release. See the paper for 
 | Tier | Strings | Label |
 |---|---|---|
 | gold | 1,000 | checked by hand by the authors |
-| silver | 10,763 | the scored sample: every score in the paper is computed on these rows; Gemma 4 31B, re-read by Claude Opus 5.5 where suspect, the conventions of Section 3.2, the hand check |
-| bronze | 2,729,832 | every distinct string of the pool; Gemma 4 31B and the conventions |
+| silver | 10,760 | the scored sample: every score in the paper is computed on these rows; Gemma 4 31B, re-read by Claude Opus 5.5 where suspect, the conventions of Section 3.2, the hand check |
+| bronze | 2,729,795 | every distinct string of the pool; Gemma 4 31B and the conventions |
 
 Every gold value is a silver value and every silver value a bronze value, and a value carries the same label in every
 tier that holds it. The label is the datetime in ISO 8601, or `NONE` when the value holds no complete date (the correct

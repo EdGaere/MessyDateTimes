@@ -40,6 +40,25 @@ def synthetic_frame(with_control=True):
     return Frame(forms, state, BRONZE)
 
 
+def test_forms_that_left_after_the_draw_keep_their_place():
+    """the paper's draw is replayed on the frame as drawn: a form that left the pool since yields rows without a
+    string (their row ids stay unused), the other forms meet the draw with the records they had then, and only the
+    family that changed is simulated again"""
+    frame = synthetic_frame()
+    before = draw_paper(frame, per_stratum=sampling.FORMS)
+    frame.state["after_draw"] = {"forms_gone": {"6": {"family": "A", "records": 7.0, "rows": 2}},
+                                 "records_at_draw": {"1": 12.0}, "forms_drawn": {"A": 3}}
+    ids, w = sampling.strata_at_draw(frame)["A"]
+    assert ids == [1, 2, 3, 6] and w.tolist() == [12.0, 30.0, 5.0, 7.0]
+    assert sampling.strata_at_draw(frame)["B"][1].tolist() == [8.0]
+    after = draw_paper(frame, per_stratum=sampling.FORMS)
+    assert [d for d in after if d[2] is not None] == before
+    assert [d[:2] for d in after if d[2] is None] == [("A", 6), ("A", 6)]
+    assert draw_paper(frame, per_stratum=2, per_form=1) == draw_paper(synthetic_frame(), per_stratum=2, per_form=1)
+    pi = sampling.paper_inclusion(frame, sims=200)
+    assert set(pi) == {1, 2, 3, 4, 5} and all(p == 1.0 for p in pi.values())
+
+
 def test_hash_u_is_fixed_and_uniform():
     assert hash_u("form", 1) == hash_u("form", 1)
     assert hash_u("form", 1) != hash_u("form", 2)

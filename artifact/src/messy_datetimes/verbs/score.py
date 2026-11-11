@@ -10,7 +10,7 @@ zones (a naive answer whose wall clock equals the reference's also counts) and, 
 bootstrap that repeats the sample's design inside each family (forms resampled with replacement, each keeping its
 strings; seed 20261018, as the paper).
 
---subsample scores the second-stage subsample of silver (2,414 strings, the prompt comparison of the proprietary models
+--subsample scores the second-stage subsample of silver (2,413 strings, the prompt comparison of the proprietary models
 marked with a dagger in the paper's language-model table): its rows only, each form's weight divided by its second-stage inclusion probability, each family keeping
 its silver task. The gold tier's weights are that design restricted to the 1,000 gold strings.
 

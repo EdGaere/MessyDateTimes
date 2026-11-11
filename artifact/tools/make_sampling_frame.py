@@ -1,7 +1,7 @@
 """
 make_sampling_frame.py: the two support files of `messy-datetimes sample`, built from the paper's own draw inputs.
 
-    messy_datetimes_forms.jsonl.gz           one row per form of the benchmark (the 144,501 forms of the families and
+    messy_datetimes_forms.jsonl.gz           one row per form of the benchmark (the 144,500 forms of the families and
                                              the 217 canonical ISO forms of the control stratum): its family, field
                                              skeleton, records, sentinel records, strings and the records by
                                              schema.org property
@@ -19,6 +19,13 @@ Two steps, each where its data lives:
     # gpu02: the two files
     python make_sampling_frame.py build --bench <bench_full> --pool <pool_full.parquet> --wdc1-sample <wdc.1 family_sample.jsonl>
         --known <known_full.json> --new-props <new_form_props.json> --tiers <release dir> --out <dir>
+        [--bench-at-draw <the bench directory as the draw left it>]
+
+--bench-at-draw: the canonical filter was applied to the trimmed string after the paper's draw (trim_canonical.py), and
+the paper did not draw again. <bench_full> then holds the frame as it is now (trimmed_canonical.json, forms_drawn.json),
+the other directory inclusion.json, prn_forms.json and family_sample.jsonl as the draw left them; the state gains
+"after_draw": the forms that left, with their records, uniform and rows of the sample when drawn, the records the forms
+that lost strings had then, and the forms each changed family keeps of those drawn.
 
 The forms' records are the Horvitz-Thompson inputs of the paper (inclusion.json: the records of a form's strings outside
 the dm_ambiguous filter, sentinel strings included; sentinel_occ.json: their sentinel share), so the draw and the
@@ -176,6 +183,29 @@ def build(a):
     # strings the draw can use: every string of a hash-drawn control form, the carried ones of the others
     carried_control = {sk for sk in control_forms if str(sk) in wdc1}
     control = [c for c in control if c[1] not in carried_control or c[0] in set(wdc1[str(c[1])])]
+    after = None
+    if a.bench_at_draw:
+        tc = json.load(open(path.join(B, "trimmed_canonical.json")))
+        inc0 = json.load(open(path.join(a.bench_at_draw, "inclusion.json")))
+        prn0 = json.load(open(path.join(a.bench_at_draw, "prn_forms.json")))
+        rows0 = Counter(json.loads(l)["sk_id"] for l in open(path.join(a.bench_at_draw, "family_sample.jsonl"), encoding="utf-8"))
+        now = {r["pattern_id"]: r["records"] for r in rows}
+        gone = {}
+        for sk, w in sorted(tc["whole_forms"].items(), key=lambda kv: int(kv[0])):
+            assert int(sk) not in now and inc0[sk]["family"] == w["family"], sk
+            u, origin = prn0[sk]
+            gone[sk] = {"form": w["form"], "family": w["family"], "records": inc0[sk]["occ"],
+                        "u": u if origin == "replay" else None, "rows": rows0.get(int(sk), 0)}
+        at_draw = {sk: inc0[sk]["occ"] for sk in sorted(tc["part_forms"], key=int)}
+        for sk, n in at_draw.items():                      # a form that lost strings lost their records, no others
+            assert abs(n - now[int(sk)] - tc["part_forms"][sk]["records"]) <= 1e-6, (sk, n, now[int(sk)])
+        same = [sk for sk, i in inc0.items() if sk not in gone and sk not in at_draw]
+        assert all(inc0[sk]["occ"] == inc[sk]["occ"] for sk in same) and len(same) + len(at_draw) == len(inc)
+        after = {"about": "the canonical filter applied to the trimmed string after the draw (trim_canonical.py): "
+                          "the draw is replayed on the frame as drawn, the rows of the forms that left are dropped",
+                 "rule": tc["rule"], "strings_gone": tc["strings"], "records_gone": tc["all"],
+                 "forms_gone": gone, "records_at_draw": at_draw,
+                 "forms_drawn": json.load(open(path.join(B, "forms_drawn.json")))}
     state = {
         "about": "messy-datetimes sample: the paper's draw beyond the pool (make_samples_full.py, inclusion_full.py)",
         "draw": {"forms_per_family": 40, "strings_per_form": 3, "seed": 20261018, "pi_simulations": 20000, "pi_seed": 7},
@@ -186,6 +216,8 @@ def build(a):
         "control_forms_drawn": control_forms,
         "control_rows": control,
     }
+    if after:
+        state["after_draw"] = after
     out_forms = path.join(a.out, "messy_datetimes_forms.jsonl.gz")
     with gzip.GzipFile(out_forms, "wb", compresslevel=9, mtime=0) as g:
         for r in rows:
@@ -197,6 +229,9 @@ def build(a):
         print(f"{hashlib.sha256(open(f, 'rb').read()).hexdigest()}  {path.basename(f)}  {path.getsize(f):,} bytes")
     print(f"forms {len(rows)} (sampled {len(inc)}), replayed u {len(state['form_u_replayed'])}, wdc.1 forms {len(wdc1)}, "
           f"split values {len(split)}, sentinel rows {len(extras)}, control forms {len(control_forms)}, control rows {len(control)}")
+    if after:
+        print(f"after the draw: forms gone {sorted(after['forms_gone'])}, forms with fewer records "
+              f"{sorted(after['records_at_draw'])}, forms kept of those drawn {after['forms_drawn']}")
 
 
 def hard_case_function(file):
@@ -217,6 +252,7 @@ if __name__ == "__main__":
     b = sub.add_parser("build")
     for k in ("bench", "pool", "wdc1-sample", "known", "new-props", "tiers", "out", "hard-cases"):
         b.add_argument(f"--{k}", required=True)
+    b.add_argument("--bench-at-draw", default=None)
     b.add_argument("--src", default=path.join(path.dirname(path.abspath(__file__)), "..", "src"))
     a = ap.parse_args()
     properties(a) if a.step == "properties" else build(a)

@@ -7,9 +7,9 @@ label in every tier that holds it.
 | File | Rows | What it is |
 |---|---|---|
 | `messy_datetimes_gold.jsonl.gz` | 1,000 | strings of the second-stage subsample whose label the authors checked by hand; 990 are scored (the other 10 are clean ISO controls, checked by hand but `excluded`) |
-| `messy_datetimes_silver.jsonl.gz` | 10,763 | the scored sample: every score in the paper is computed on these rows; 10,424 are scored (339 `excluded`) |
-| `messy_datetimes_bronze-0000{1..4}-of-00004.jsonl.gz` | 2,729,832 | every distinct string of the pool, 220m records of the 2024-12 WDC schema.org release, in four parts |
-| `messy_datetimes_forms.jsonl.gz` | 144,718 | one row per digit-masked form (`pattern_id`): family, field skeleton, task, records, records by property; the frame `sample` draws from |
+| `messy_datetimes_silver.jsonl.gz` | 10,760 | the scored sample: every score in the paper is computed on these rows; 10,421 are scored (339 `excluded`) |
+| `messy_datetimes_bronze-0000{1..4}-of-00004.jsonl.gz` | 2,729,795 | every distinct string of the pool, 220m records of the 2024-12 WDC schema.org release, in four parts |
+| `messy_datetimes_forms.jsonl.gz` | 144,717 | one row per digit-masked form (`pattern_id`): family, field skeleton, task, records, records by property; the frame `sample` draws from |
 | `messy_datetimes_sampling_state.json.gz` | | what `sample` needs beyond bronze to redraw silver exactly (the first release's form uniforms and carried strings, the sentinel strings, the drawn control forms' strings) |
 
 Bronze is split in four parts to keep each file under GitHub's 50 MB; the parts follow each other in bronze's order (by
@@ -20,7 +20,7 @@ cat messy_datetimes_bronze-0000*-of-00004.jsonl.gz > messy_datetimes_bronze.json
 ```
 
 The concatenation decompresses to the bytes of the single-file bronze tier the authors built (SHA-256 of the
-uncompressed JSONL: `f2ef0d1194648f9b644727bb94ec878f132b56b6cdbc278146ff906b1e338f5b`; the single files' checksums as
+uncompressed JSONL: `084ce0b8ad3d46c524536a891c0aa240530deb412fb32385b00efe7550191af8`; the single files' checksums as
 built: `SHA256SUMS.single_file`). Checksums of the files here: `SHA256SUMS`; counts: `release_summary.json`.
 
 Viewing a row (with `jq`):
