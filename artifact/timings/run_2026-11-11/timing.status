@@ -1,0 +1,24 @@
+18:08:13 py dateutil-null
+18:08:13 py dateutil-fuzzy
+18:08:14 py dateutil-best_effort
+18:08:14 py dateutil-best_effort_fuzzy
+18:08:15 py dateparser-null
+18:09:46 py dateparser-strict
+18:12:48 py duckdb-try_cast
+18:12:51 py duckdb-strptime
+18:13:15 node chrononode-null
+18:13:16 node jsdate-null
+18:13:16 jvm javatime-iso
+18:13:16 jvm javatime-formats
+18:13:17 jvm natty-null
+18:13:24 jvm sutime-nodct
+18:14:00 jvm sutime-dct
+18:14:37 jvm heideltime-nodct
+18:15:06 dataprep
+18:18:21 py fuzzydate-null (pool without non-ASCII spaces: its Rust core panics on them)
+17:18:22 step2 postgres-mdy
+17:18:23 step2 postgres-dmy
+17:18:25 step2 pandas-null
+17:18:27 step2 pandas-dayfirst
+17:18:30 step2 polars-null
+17:18:31 DONE

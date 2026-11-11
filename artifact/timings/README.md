@@ -1,18 +1,24 @@
 # Latency: the measurements, the harness and the hardware
 
-The latency of every system in the paper (Figure 1, the latency column of Tables 7 and 8; Section 4.4) comes from the
-files here. Latency is the time one value takes, end to end, from submitting a string to receiving the answer, with
-one value in flight at a time (batch size 1); we report the median.
+The latency of every system in the paper (Figure 2, the latency column of Tables 7 and 8, Table 11; Section 4.4) comes
+from one timing run, in `run_2026-11-11/` (since 1.0.10). Latency is the time one value takes, end to end, from
+submitting a string to receiving the answer, with one value in flight at a time (batch size 1); the paper reports the
+mean, for a language model without the first request of a run (`latency_ms_mean_warm`).
 
 ## Files
 
 | File | What it holds |
 |---|---|
-| `parsers_latency_mkt.jsonl` | **the paper's parser latencies**: 17 configurations, one worker pinned to one core of mtec-mkt-gpu01, 1,000 warm-up strings, then 10 repetitions of 1,000 WDC strings each, one value at a time; one line per repetition (`ms_per_string`); the first line records the machine |
+| `run_2026-11-11/parsers_latency.jsonl` | **the paper's parser latencies**: 23 configurations (the 18 below and PostgreSQL 18.6 under both DateStyles, pandas 3.1.1 default and dayfirst, Polars 2.1.0), one worker pinned to one core of mtec-mkt-gpu01, 1,000 warm-up strings, then 10 repetitions of 1,000 WDC strings each, one value at a time; one line per repetition, `ms_per_string` is its mean, and the paper reports the mean of the ten. `event` lines record the host, its load before the run and the versions; the five new configurations ran with the session time zone UTC, the others with `TZ=Europe/Zurich` |
+| `run_2026-11-11/models_timing.json` | **the paper's model latencies**: 20 realtime runs, 200 strings each, one at a time: every prompt shown in the paper's tables, timed itself. Open models on one RTX 6000 Ada (card 1) under vLLM 0.16, one model loaded at a time; the proprietary models as the API round trip |
+| `run_2026-11-11/network_probe.json` | 20 requests without an API key to each vendor, on a new and on a kept connection |
+| `run_2026-11-11/load_before.txt`, `timing.status`, `models.status` | the host's load and the two cards before the run; start and exit of each timed system |
+| `run_2026-11-11/harness/` | the scripts of that run (the parser harness itself is `harness/`, unchanged) |
+| `parsers_latency_mkt.jsonl` | an earlier run (October 2026), not used in the paper since 1.0.10: 17 configurations, one worker pinned to one core of mtec-mkt-gpu01, 1,000 warm-up strings, then 10 repetitions of 1,000 WDC strings each, one value at a time; one line per repetition (`ms_per_string`); the first line records the machine |
 | `parsers_latency_mkt_dateparser_strict.jsonl` | the 18th configuration, `dateparser-strict`, timed the same way on 2026-10-24 |
 | `parsers_latency_gpu01.jsonl` | the same protocol on mtec-mis-gpu01 (2026-10-19), not used in the paper |
 | `parsers_throughput_gpu01.jsonl` | the October 3 throughput runs on mtec-mis-gpu01 (synthetic pool; 1 and 32 workers; DuckDB also one vectorised query per column), not used in the paper |
-| `models_timing.json` | the language models: `mode: realtime` entries are the latency runs (200 strings each, one at a time, `latency_ms_p50` is the median; open models on one RTX 6000 Ada under vLLM 0.16, the proprietary models as the API round trip); `mode: batch` entries are the accuracy runs (128 requests in flight, throughput only) |
+| `models_timing.json` | the language models, earlier runs: `mode: realtime` entries are latency runs not used in the paper since 1.0.10 (200 strings each, one at a time, `latency_ms_p50` is the median; open models on one RTX 6000 Ada under vLLM 0.16, the proprietary models as the API round trip); `mode: batch` entries are the accuracy runs (128 requests in flight, throughput only) |
 | `harness/` | the scripts that produced them (below) and the timing pool |
 
 `fuzzydate-null` has no latency (`--` in the tables): its Rust core panics on some strings of the pool and the timing
@@ -42,7 +48,7 @@ are the paper's record and are not re-measured by it.
 
 | Role | Machine | Hardware | Software |
 |---|---|---|---|
-| Latency: parsers, open models, API round trips | mtec-mkt-gpu01 (Zurich, Switzerland) | AMD EPYC 7313P, 16 cores, 251 GB; 2x NVIDIA RTX 6000 Ada (48 GB), driver 550.163.01, CUDA 12.4 | Ubuntu 22.04.5, kernel 5.15.0; parsers on one core; open models on card 0, vLLM 0.16, greedy decoding |
+| Latency: parsers, open models, API round trips | mtec-mkt-gpu01 (Zurich, Switzerland) | AMD EPYC 7313P, 16 cores, 251 GB; 2x NVIDIA RTX 6000 Ada (48 GB), driver 550.163.01, CUDA 12.4 | Ubuntu 22.04.5, kernel 5.15.0; parsers on one core; open models on one card (card 1 in the run of 2026-11-11), vLLM 0.16, greedy decoding |
 | Parsers' accuracy runs (the answers scored) | mtec-mis-gpu01 | 2x Intel Xeon E5-2620 v4 (8 cores each), 62 GB | Ubuntu 22.04.5, kernel 6.8.0 |
 | Scoring | mtec-mis-gpu02 | 2x Intel Xeon Gold 6242 (16 cores each), 187 GB | Ubuntu |
 
@@ -51,5 +57,5 @@ Runtimes of the parser runs: CPython 3.12 (dateparser 1.4.1, python-dateutil 2.9
 Stanford CoreNLP 4.5.7 for SUTime, HeidelTime 2.2.1 standalone with CoreNLP 3.9.2). `messy-datetimes parsers --show
 <configuration>` lists each call and its options.
 
-From mtec-mkt-gpu01, a request sent without an API key comes back with an error after a median of 146 ms at Anthropic
-and 154 ms at OpenAI (20 tries, 2026-11-01): roughly the network's share of an API call.
+From mtec-mkt-gpu01, a request sent without an API key comes back with an error after a median of 153 ms at Anthropic
+and 152 ms at OpenAI (20 tries on a kept connection, 2026-11-11; 191 and 193 ms on a new connection): roughly the network's share of an API call.

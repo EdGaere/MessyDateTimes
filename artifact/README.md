@@ -124,7 +124,7 @@ the paper's 10,877,603.
 
 ## Latency
 
-`timings/` (this directory) holds the per-value timings behind Figure 1 (parsers on one core, open models on one GPU, API round trips),
+`timings/` (this directory) holds the per-value timings behind Figure 2 (parsers on one core, open models on one GPU, API round trips),
 the timing harness and the hardware record (Section 4.4).
 
 ## Layout
