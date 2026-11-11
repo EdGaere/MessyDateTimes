@@ -100,5 +100,12 @@ label; every other bronze value goes through the same steps, so the tiers follow
 | `greek_ampm` | ΠΜ (π.μ.) before noon, ΜΜ (μ.μ.) after | `14 Οκτωβρίου 2019 10:58 ΠΜ` -> `T10:58` (Gemma: `T22:58`) |
 | `czech_month` | čen is June, čec July | `čec 04, 2024` -> `2024-07-04` (Gemma: December) |
 
+The gold labels were checked by the authors, who saw each label. `second_annotator/` holds a blind sheet for a second
+person: 300 gold strings drawn uniformly (seed 20261111) with no label, family or verdict (`sheet.html` to fill in a
+browser, `sheet.csv`, `GUIDELINES.md`). `python artifact/tools/second_annotator.py agree --gold
+messy_datetimes_gold.jsonl.gz --answers answers.json` gives the agreement with the gold labels under the comparator
+(share with a Wilson interval, by kind of label, Cohen's kappa on NONE against a datetime) and the disagreements to
+adjudicate; `... sheet` rebuilds the sheet. No annotation has been returned yet.
+
 No second reader checked the remaining bronze labels, and no hand check was made on bronze: on the gold strings,
 Gemma's first reading is wrong on 3.7% (0.24% of the records).
