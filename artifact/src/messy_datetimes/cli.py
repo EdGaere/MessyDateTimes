@@ -22,8 +22,8 @@ GROUPS = [
     ("Reproduce", [("run", "Run a system over a tier, timing each value"),
                    ("score", "Score answers as in Section 4.4"),
                    ("sample", "Draw a stratified sample; the defaults redraw silver")]),
-    ("Rebuild", [("scan", "Read the datetime values of a WDC release"),
-                 ("pool", "Apply the six filters and build the pool (Section 3.1)"),
+    ("Rebuild", [("scan", "Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3)"),
+                 ("pool", "Apply the other six filters of Table 3 and build the pool"),
                  ("label", "Label a tier: reader, second reader, conventions (Section 3.2)")]),
 ]
 

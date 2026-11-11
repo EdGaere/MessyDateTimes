@@ -42,8 +42,8 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | `score` | Score answers as in Section 4.4 | `--tier --answers --boot` | `score --tier silver --answers a.jsonl` |
 | `sample` | Draw a stratified sample; the defaults redraw silver | `--by --per-stratum --seed` | `sample --by language --seed 7` |
 | *Rebuild* | | | |
-| `scan` | Read the datetime values of a WDC release | `--release --out` | `scan --release 2024-12` |
-| `pool` | Apply the six filters and build the pool (Section 3.1) | `--scan --out` | `pool --scan scan/` |
+| `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3) | `--release --out` | `scan --release 2024-12` |
+| `pool` | Apply the other six filters of Table 3 and build the pool | `--scan --out` | `pool --scan scan/` |
 | `label` | Label a tier: reader, second reader, conventions (Section 3.2) | `--tier --reader-url --reader-model` | `label --tier bronze --reader-url URL` |
 
 `messy-datetimes <verb> --help` gives every option and more examples.
