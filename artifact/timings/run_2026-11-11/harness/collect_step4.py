@@ -61,9 +61,17 @@ for k in (1, 2, 3):
         model, style = d.split(os.sep)[-2:]
         meta = json.load(open(res))
         by = {x["input"]: x["prediction"] for x in json.load(open(path.join(d, "all_results.batch.json")))}
+        # a batch in which OpenAI failed some requests: the harness then pairs the answers with the wrong inputs; the
+        # file written by realign_nano.py (answers paired by custom_id) and refill_nano.py (failed requests sent again)
+        # replaces the harness's pairing
+        rp = path.join(OUT, f"repaired_rep{k}__{model}__{style}.json")
+        repaired = json.load(open(rp)) if path.exists(rp) else None
+        if repaired:
+            by = {s: p["prediction"] for s, p in repaired["pairs"].items()}
         miss = sum(r["input"] not in by for r in fam)
         usage[f"rep{k}/{model}/{style}"] = {"batch": meta.get("batch"), "stats": meta.get("stats"), "dt": meta.get("dt"),
-                                            "missing_inputs": miss, "none_predictions": sum(v is None for v in by.values())}
+                                            "missing_inputs": miss, "none_predictions": sum(v is None for v in by.values()),
+                                            "repaired": {x: repaired.get(x) for x in ("batch", "requests", "answers", "errors", "error_codes", "refilled", "refill_tokens")} if repaired else None}
         os.makedirs(path.join(OUT, f"run_rep{k}"), exist_ok=True)
         for name, f in ((f"{model}__{style}_full", final_answer), (f"{model}__{style}_full__lenient", lambda t: t)):
             with open(path.join(OUT, f"run_rep{k}", f"pred_{name}.jsonl"), "w") as o:
