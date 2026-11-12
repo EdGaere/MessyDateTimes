@@ -246,6 +246,8 @@ def test_batched_run(tmp_path):
     out = {json.loads(l)["id"]: json.loads(l) for l in open(tmp_path / "a.jsonl")}
     assert out["b1"]["answer"] == "2025-10-13" and out["b2"]["answer"] == "NONE"
     assert out["b1"]["call"] == out["b2"]["call"] == 0 and meta["prompt"] == "batched"
+    first = min(out.values(), key=lambda r: r["pos"])                 # the call's first value holds the reply
+    assert sorted(r["pos"] for r in out.values()) == [0, 1] and [i for i, r in out.items() if "raw" in r] == [first["id"]]
 
 
 def test_unreachable_endpoint_stops_the_run_before_a_row(tmp_path):

@@ -139,11 +139,28 @@ def render_batched(values: List[str]) -> Tuple[str, str]:
     return p["system"], head.replace("{k}", str(k)) + lines + tail.replace("{k}", str(k))
 
 
-def batched_calls(rows: List[Dict], k: int, seed: int = BATCHED_SEED) -> List[List[Dict]]:
-    """the rows shuffled once with the seed and cut into consecutive calls of k (make_batched_prompts.py)"""
-    order = list(range(len(rows)))
-    random.Random(seed).shuffle(order)
-    return [[rows[i] for i in order[b:b + k]] for b in range(0, len(order), k)]
+def batched_calls(rows: List[Dict], k: int, seed: int = BATCHED_SEED, composition: str = "random") -> List[List[Dict]]:
+    """
+    the calls of k values (make_batched_prompts.py). random: the rows shuffled once with the seed and cut into
+    consecutive calls. family: every call holds values of one family (the families and each family's rows shuffled
+    with the seed); when k exceeds the largest family, the rows grouped by family and cut into consecutive calls
+    """
+    if composition == "random":
+        order = list(range(len(rows)))
+        random.Random(seed).shuffle(order)
+        return [[rows[i] for i in order[b:b + k]] for b in range(0, len(order), k)]
+    if composition != "family":
+        raise SystemExit(f"batch composition '{composition}': random or family")
+    rnd = random.Random(seed)
+    families = sorted({r["family"] for r in rows})
+    rnd.shuffle(families)
+    by = {f: [r for r in rows if r["family"] == f] for f in families}
+    for f in families:
+        rnd.shuffle(by[f])
+    if k > max(len(v) for v in by.values()):
+        grouped = [r for f in families for r in by[f]]
+        return [grouped[b:b + k] for b in range(0, len(grouped), k)]
+    return [by[f][b:b + k] for f in families for b in range(0, len(by[f]), k)]
 
 
 # ---- the answer lines of a batched reply (bench_full/llm/batched/align_lib.py, verbatim in substance)
@@ -416,6 +433,9 @@ def add_arguments(g):
     g.add_argument("--values-per-prompt", type=int, default=0, metavar="K",
                    help="in-prompt batching: K values per prompt, the batched prompt (0, the default: one value per "
                         "request with --prompt)")
+    g.add_argument("--batch-composition", choices=["random", "family"], default="random",
+                   help="in-prompt batching: the values of a prompt drawn at random (default, the paper's main "
+                        "result) or from one family of the tier")
     g.add_argument("--api-key-env", help="for an OpenAI-compatible endpoint (vllm:...): the environment variable "
                                          "holding its key (default: no key sent)")
     g.add_argument("--request-timeout", type=float, default=600.0, help="seconds per request (default 600)")
@@ -456,6 +476,7 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
         prompt = prompt or (registry["paper_prompt"] if registry else "direct2")
         if prompt == "batched":
             k = 1
+    composition = getattr(a, "batch_composition", None) or "random"
     prompt_spec(prompt)
     cap = getattr(a, "max_tokens", None) or (min(32000, 40 * k + 50) if k else MAX_TOKENS)
     request = with_token_cap(spec["request"], cap)
@@ -503,9 +524,13 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
         with lock:
             for kind, n in err.items():
                 counts["alignment_errors"][kind] = counts["alignment_errors"].get(kind, 0) + n
-        for r, ans in zip(batch, answers):
+        for pos, (r, ans) in enumerate(zip(batch, answers)):
             rec = {"id": r["id"], "answer": ans, "ms": info["ms"] / len(batch) if info else None, "call": index,
-                   "call_ms": info.get("ms"), "raw": raw if r is batch[0] else None}
+                   "pos": pos, "k": len(batch), "call_ms": info.get("ms")}
+            if pos == 0:
+                rec["raw"] = raw
+            if pos == 0 and info:
+                rec.update({"tokens_in": info.get("tokens_in"), "tokens_out": info.get("tokens_out"), "stop": info.get("stop")})
             if error:
                 rec["error"] = error
             write(rec)
@@ -515,7 +540,7 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
     workers = max(1, getattr(a, "concurrency", 1) or 1)
     with ThreadPoolExecutor(workers) as pool:
         if k:
-            calls = [(i, c) for i, c in enumerate(batched_calls(rows, k)) if not all(r["id"] in done for r in c)]
+            calls = [(i, c) for i, c in enumerate(batched_calls(rows, k, composition=composition)) if not all(r["id"] in done for r in c)]
             counts["resumed"] = sum(r["id"] in done for r in rows)
             list(pool.map(call, calls))
         else:
@@ -538,6 +563,7 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
     return {"system": a.system, "runtime": "llm", "backend": spec["backend"], "model": spec["model"],
             "registry_model": spec["registry"], "revision": registry.get("revision") if registry else None,
             "endpoint": client.base_url, "prompt": prompt, "values_per_prompt": k or None,
+            "batch_composition": composition if k else None,
             "reasoning": getattr(a, "reasoning", None), "request": request, "concurrency": workers,
             "started": started, "seconds": round(seconds, 3),
             "latency_ms_p50": ms[len(ms) // 2] if ms else None,

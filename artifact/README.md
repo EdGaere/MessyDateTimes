@@ -1,6 +1,6 @@
 # MESSY DATETIMES: the container
 
-`messy-datetimes <verb>`, the ten verbs of the paper's container table: inspect the systems and the comparator,
+`messy-datetimes <verb>`, the twelve verbs of the paper's container table: inspect the systems and the comparator,
 reproduce the paper's scores on the released tiers (gold and silver are fixed files, in ../benchmark), draw stratified
 samples, or rebuild bronze and silver from a WDC release. The tiers, their fields and the rules over the readings are
 described in [../benchmark/README.md](../benchmark/README.md).
@@ -41,6 +41,8 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | `run` | Run a system over a tier, timing each value | `--system --tier --prompt --base-url` | `run --system dateparser --tier silver` |
 | `score` | Score answers as in Section 4.4 | `--tier --answers --boot` | `score --tier silver --answers a.jsonl` |
 | `sample` | Draw a stratified sample; the defaults redraw silver | `--by --per-stratum --seed` | `sample --by language --seed 7` |
+| `cascade` | Compose a parser followed by a language model from their answers (Section 5.4) | `--tier --answers --first --second --boot` | `cascade --tier silver --answers paper` |
+| `batch` | Run and score in-prompt batching, k values per prompt (Section 5.5) | `--tier --answers --system --k --composition` | `batch --tier silver --answers paper` |
 | *Rebuild* | | | |
 | `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3) | `--release --out` | `scan --release 2024-12` |
 | `pool` | Apply the other six filters of Table 3 and build the pool | `--scan --out` | `pool --scan scan/` |

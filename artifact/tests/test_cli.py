@@ -10,7 +10,7 @@ from pytest import mark
 
 from messy_datetimes.cli import GROUPS, main
 
-TABLE_6 = ["parsers", "models", "prompts", "compare", "run", "score", "sample", "scan", "pool", "label"]
+TABLE_6 = ["parsers", "models", "prompts", "compare", "run", "score", "sample", "cascade", "batch", "scan", "pool", "label"]
 
 
 def test_the_verbs_of_table_6():
