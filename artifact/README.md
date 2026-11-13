@@ -80,12 +80,12 @@ Accuracy (%, occurrence-weighted, 95% bootstrap intervals) on the gold tier, who
 | System | Gold tier | Silver: Gemma | Silver: Opus, same | Silver: Opus, changed |
 |---|---|---|---|---|
 | *Parsing* | | | | |
-| Claude Haiku 5.5 | 99.5 [97.1, 100.0] | 99.1 [98.4, 99.8] | 97.3 [96.7, 100.0] | 96.2 [84.9, 97.9] |
-| GPT-5.4 mini | 99.8 [97.8, 99.9] | 99.6 [98.9, 99.9] | 99.7 [98.2, 99.9] | 95.4 [84.4, 98.0] |
-| GPT-5.4 nano | 99.4 [97.2, 99.8] | 99.5 [98.8, 99.7] | 94.5 [86.5, 97.8] | 34.0 [22.4, 37.5] |
-| Qwen3 4B | 98.8 [94.9, 99.3] | 98.8 [98.0, 99.4] | 88.6 [82.5, 96.5] | 43.7 [28.4, 47.2] |
-| dateparser, strict → Claude | 98.8 [94.5, 99.7] | 99.3 [98.4, 99.6] | 96.1 [94.6, 97.6] | 70.4 [67.3, 84.8] |
-| dateparser | 89.3 [83.1, 91.8] | 92.7 [91.2, 93.8] | 69.9 [59.2, 76.8] | 50.4 [48.0, 58.7] |
+| Claude Haiku 5.5 | 99.5 [97.5, 100.0] | 99.2 [98.5, 99.8] | 97.3 [96.7, 100.0] | 96.2 [84.9, 97.9] |
+| GPT-5.4 mini | 99.9 [98.3, 100.0] | 99.6 [99.0, 99.9] | 99.7 [98.2, 99.9] | 95.4 [84.4, 98.0] |
+| GPT-5.4 nano | 99.4 [97.5, 99.8] | 99.5 [98.9, 99.8] | 94.5 [86.5, 97.8] | 34.0 [22.3, 37.5] |
+| Qwen3 4B | 98.8 [95.1, 99.3] | 98.9 [98.1, 99.4] | 88.6 [82.5, 96.5] | 43.7 [28.4, 47.2] |
+| dateparser, strict → Claude | 98.8 [94.6, 99.7] | 99.3 [98.6, 99.7] | 96.1 [94.6, 97.6] | 70.3 [67.3, 84.8] |
+| dateparser | 89.3 [83.1, 91.8] | 92.6 [90.9, 93.8] | 69.9 [59.2, 76.8] | 50.3 [47.8, 57.9] |
 | *Abstention* | | | | |
 | Claude Haiku 5.5 | 99.6 [99.5, 99.7] | 99.5 [99.4, 99.6] | 99.6 [99.5, 99.7] | 33.2 [22.3, 40.0] |
 | GPT-5.4 mini | 92.8 [47.4, 98.2] | 95.7 [80.9, 97.6] | 99.1 [99.0, 99.2] | 22.9 [19.1, 28.9] |
@@ -94,6 +94,121 @@ Accuracy (%, occurrence-weighted, 95% bootstrap intervals) on the gold tier, who
 | dateparser, strict → Claude | 99.9 [99.5, 100.0] | 99.5 [98.3, 99.9] | 99.8 [99.6, 99.9] | 99.0 [92.1, 100.0] |
 | dateparser | 0.4 [0.2, 1.0] | 1.2 [0.6, 2.6] | 2.7 [0.3, 79.1] | 83.0 [66.2, 93.6] |
 <!-- label-origin:end -->
+
+<!-- paper-tables:begin -->
+## Tables moved out of the paper
+
+These tables left the paper for its page limit. Each is converted from the LaTeX file the paper's generators
+write (`make_artifact_tables.py` in the paper's sources), so its numbers are those of the paper's scores.
+
+### The second reading on the silver tier
+
+The second reading on the silver tier, in distinct scored strings and as a share of them. The changed references hold 0.4% of the tier's occurrences.
+
+|  | **Strings** | **%** |
+|---|---|---|
+| Distinct scored strings | 10,504 | 100 |
+| Flagged (uncertain or contested), read by Claude | 1,316 | 12.5 |
+| &nbsp;&nbsp;Claude's reading equals Gemma's | 1,100 | 10.5 |
+| Read by Claude in an earlier round | 498 | 4.7 |
+| &nbsp;&nbsp;Claude's reading equals Gemma's | 479 | 4.6 |
+| Reference changed by the second reading | 234 | 2.2 |
+| &nbsp;&nbsp;to a different day | 72 | 0.7 |
+
+### Label error estimate
+
+Label error estimate: share of the pool's records (%) whose score is in doubt, by tier. Gemma and Claude disagree on the filter's keep-or-drop decision for 1.1% of the records: 1.0% are left out of the benchmark, and of the 0.13% kept against Claude, 0.06% are out of scope by hand. Two rows are errors found by hand; the others rest on a convention, its label in parentheses. *Label wrong* differs by tier because the readers do: of the 1,000 gold values, the silver reference, re-read by Claude Opus 5.5 where suspect, was wrong for 4, and Gemma's own reading, which the bronze tier keeps unchecked, for 37.
+
+|  | **Example** | **Silver** | **Bronze** |
+|---|---|---|---|
+| Hour printed twice (as written) | `2019-10-16T01-01-00-00` | 1.02 | 1.02 |
+| Z before an offset (the written offset) | `2024-10-24T10:00Z-5` | 0.16 | 0.16 |
+| Hyphen missing (the valid date) | `2021-0420` | 0.07 | 0.07 |
+| Kept against Claude, out of scope by hand | `KQ20000101` | 0.06 | 0.06 |
+| Label wrong, by hand on the gold tier |  | 0.02 | 0.24 |
+| Zone with no time (the date alone) | `Sun, 29 Mar 2020GMT` | 0.02 | 0.02 |
+| 6 other cases | `9:18 ΠΜ` | 0.02 | 0.02 |
+| Doubled sign (one minus) | `…22:03:00--700` | 0.01 | 0.01 |
+| **Total label error estimate** |  | 1.39 | 1.61 |
+
+### Descriptives of the sampled strings and of the pool
+
+Descriptives of the sampled strings and of the pool (%).
+
+|  | % |
+|---|---|
+| **Sampled strings, by the year of the reference** |  |
+| &nbsp;&nbsp;2006 to 2026 | 98 |
+| &nbsp;&nbsp;2020 to 2024 | 66 |
+| &nbsp;&nbsp;after 2024 (price validities, event dates) | 3.7 |
+| &nbsp;&nbsp;before 2000 | 0.4 |
+| **Sampled strings** |  |
+| &nbsp;&nbsp;dated, with a clock time | 61 |
+| &nbsp;&nbsp;dated, with a zone | 28 |
+| &nbsp;&nbsp;no complete date (label `NONE`) | 17.8 |
+| **Pool** |  |
+| &nbsp;&nbsp;records in Latin script | 66 |
+| &nbsp;&nbsp;records of digits only | 31 |
+| &nbsp;&nbsp;records in Cyrillic, CJK, Greek, Arabic and Indic scripts | 2.5 |
+| &nbsp;&nbsp;formats in these scripts | 27 |
+| &nbsp;&nbsp;formats in Bengali alone | 12 |
+
+### Abstention by system
+
+Abstention: accuracy (%, occurrence-weighted) and latency per value, with each system's worst family among those with at least 1% of the task and its most frequent failure there, as in the paper's parsing table. Of the task's records, 0.5% have a dated reference, which a system that answers nothing loses; the share of `NONE` references answered with a datetime (Section 1.2 of the paper) is counted over the other 99.5%.
+
+| **System** | **Overall %** | **Worst family** | **%** | **Input** | **Expected output** | **Parsed output** | **ms** |
+|---|---|---|---|---|---|---|---|
+| SUTime 4.5.7 | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | *no answer* | 2.8 |
+| HeidelTime 2.2.1 | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | *no answer* | 2.1 |
+| java.time 21, ISO | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | *no answer* | 0.010 |
+| java.time 21, 25 patterns | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | *no answer* | 0.08 |
+| DuckDB 1.4.4, TRY_CAST | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | `0024-03-24T00:00:00` | 0.26 |
+| DuckDB 1.4.4, try_strptime | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | *no answer* | 2.2 |
+| PostgreSQL 18.6, MDY | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.7 | `24 03 24` | `2024-03-24` | *no answer* | 0.10 |
+| PostgreSQL 18.6, DMY | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.7 | `05 24 20` | `2020-05-24` | *no answer* | 0.10 |
+| Polars 2.1.0 | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | *no answer* | 0.02 |
+| Claude Haiku 5.5, API | 99.5 [99.4, 99.6] | *partial date \| no time* | 96.5 | `A+1867` | `NONE` | `1867-01-01T00:00:00+01:00` | 1,011 |
+| dateparser 1.4.1, strict | 99.2 [97.8, 99.9] | *partial date \| no time* | 59.0 | `12/2020` | `NONE` | `2020-12-12T00:00:00` | 16 |
+| Date.parse, Node 24 | 96.2 [93.2, 96.8] | *partial date \| Latin \| no time* | 8.0 | `May-2023` | `NONE` | `2023-05-01T00:00:00` | 0.001 |
+| GPT-5.4 mini, API | 96.0 [81.0, 97.9] | *partial date \| no time* | 59.9 | `33` | `NONE` | `0033-01-01T00:00:00Z` | 1,027 |
+| Qwen3 4B, thinking off, vLLM 0.16 | 92.1 [75.2, 95.8] | *partial date \| Latin \| no time* | 84.4 | `12 novembro` | `NONE` | `2023-11-12T00:00:00Z` | 221 |
+| Llama 3.2 3B, vLLM 0.16 | 71.4 [54.1, 77.8] | *no date \| 12h* | 40.2 | `5:38 PM` | `NONE` | `2023-03-16T17:38:00` | 113 |
+| GPT-5.4 nano, API | 68.5 [41.0, 78.2] | *no date \| 12h* | 38.8 | `5:38 PM` | `NONE` | `2026-10-30T17:38:00` | 1,058 |
+| Falcon3 3B, vLLM 0.16 | 68.1 [28.1, 80.7] | *partial date \| Latin \| no time* | 10.6 | `May-2023` | `NONE` | `2023-05-01T00:00:00Z` | 145 |
+| fuzzydate 0.7.0 | 34.4 [20.0, 76.5] | *no date \| 24h* | 4.9 | `23:34` | `NONE` | `2026-10-18T23:34:00+00:00` | -- |
+| Qwen3 1.7B, thinking on, vLLM 0.16 | 28.2 [14.2, 41.1] | *no date \| 12h* | 25.0 | `5:38 PM` | `NONE` | `2023-10-05T17:38` | 3,484 |
+| Qwen3 0.6B, thinking on, vLLM 0.16 | 25.5 [10.9, 40.7] | *partial date \| Latin \| no time* | 9.3 | `May-2023` | `NONE` | `2023-05-01` | 1,771 |
+| Gemma 3 4B, vLLM 0.16 | 21.8 [5.6, 35.9] | *no date \| 12h* | 8.5 | `5:38 PM` | `NONE` | `2023-10-27T17:38:00` | 222 |
+| SmolLM2 1.7B, vLLM 0.16 | 19.7 [9.7, 38.3] | *no date \| 24h* | 2.5 | `23:34` | `NONE` | `2021-07-26T23:34:00` | 103 |
+| DataPrep 0.4.4 | 8.6 [5.5, 35.3] | *no date \| 24h* | 3.0 | `23:34` | `NONE` | `2000-01-01T23:34:00` | 19 |
+| SUTime 4.5.7, doc. time | 7.2 [4.8, 40.0] | *no date \| 12h* | 0.0 | `5:38 PM` | `NONE` | `2026-01-01T17:38:00` | 2.9 |
+| pandas 3.1.1 | 6.9 [4.2, 36.9] | *no date \| 24h* | 3.4 | `23:34` | `NONE` | `2026-11-11T23:34:00` | 0.22 |
+| pandas 3.1.1, dayfirst | 6.8 [4.1, 36.8] | *no date \| 24h* | 3.4 | `23:34` | `NONE` | `2026-11-11T23:34:00` | 0.22 |
+| OLMo 2 1B, vLLM 0.16 | 5.9 [3.6, 11.0] | *no date \| 24h* | 0.2 | `23:34` | `NONE` | `2023-01-23T23:34` | 63 |
+| Gemma 3 1B, vLLM 0.16 | 5.0 [1.6, 19.5] | *partial date \| Latin \| no time* | 0.0 | `May-2023` | `NONE` | `2023-05-20` | 72 |
+| dateutil 2.9.0 | 4.6 [3.0, 10.9] | *no date \| 24h* | 0.4 | `23:34` | `NONE` | `2026-10-18T23:34:00` | 0.03 |
+| chrono-node 2.10.1 | 4.1 [1.7, 36.9] | *no date \| 12h* | 0.0 | `5:38 PM` | `NONE` | `2026-10-18T17:38:00` | 0.03 |
+| Phi-4 Mini, vLLM 0.16 | 3.4 [1.0, 20.0] | *no date \| 24h* | 2.3 | `23:34` | `NONE` | `2023-04-23T23:34:00+00:00` | 206 |
+| Llama 3.2 1B, vLLM 0.16 | 3.3 [0.7, 14.8] | *no date \| 24h* | 1.4 | `23:34` | `NONE` | `2023-10-20T23:34` | 59 |
+| dateparser 1.4.1 | 1.1 [0.6, 2.5] | *partial date \| Latin \| no time* | 0.0 | `May-2023` | `NONE` | `2023-05-18T00:00:00` | 8.2 |
+| Natty 0.13 | 1.0 [0.5, 4.2] | *no date \| 24h* | 0.3 | `23:34` | `NONE` | `2026-10-18T23:34:00` | 0.43 |
+| dateutil 2.9.0, fuzzy | 0.5 [0.3, 0.9] | *no date \| 12h* | 0.0 | `5:38 PM` | `NONE` | `2026-10-18T17:38:00` | 0.03 |
+
+### The date-typed records by outcome of the filters
+
+The date-typed records of WDC 2024-12 by outcome of the filters of the paper's filtering table. The other filters remove empty values, properties holding a time or a count, placeholders, datetimes with surrounding text, and values that are neither a date nor a time.
+
+| **Outcome** | **Records** | **Share (%)** |
+|---|---|---|
+| Canonical ISO 8601 | 4,256,135,182 | 84.1 |
+| Near-canonical ISO 8601 | 166,815,308 | 3.3 |
+| Order-ambiguous numeric dates | 33,798,192 | 0.7 |
+| Removed by the other filters | 381,953,809 | 7.6 |
+| **In the *pool*** | 220,070,731 | 4.4 |
+| Date-typed records | 5,058,773,222 | 100.0 |
+
+<!-- paper-tables:end -->
 
 ## Rebuilding the benchmark
 
