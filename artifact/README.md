@@ -157,6 +157,49 @@ Descriptives of the sampled strings and of the pool (%).
 | &nbsp;&nbsp;formats in these scripts | 27 |
 | &nbsp;&nbsp;formats in Bengali alone | 12 |
 
+### Parsing by system, with each system's worst family
+
+Parsing: accuracy (%, occurrence-weighted) and latency per value (mean; --: not timed), with each system's worst family among those with at least 1% of the task and its most frequent failure there (hard labels: Section wild_hard_labels; ties broken alphabetically); language models with the prompt that parses best.
+
+|  |  |  |  | **Failed example** |  |  |  |
+|---|---|---|---|---|---|---|---|
+| **System** | **Overall %** | **Worst family** | **%** | **Input** | **Expected output** | **Parsed output** | **ms** |
+| GPT-5.4 mini, API | 99.7 [98.7, 99.8] | *numeric Y-M-D \| 24h \| zone* | 92.7 | `2022-09-19+0711:00:14+07:00` | `2022-09-19T11:00:14+07:00` | `2022-09-19T00:14:00+07:00` | 1,027 |
+| Claude Haiku 5.5, API | 99.4 [98.1, 99.8] | *broken ISO \| 24h* | 93.5 | `2022-4-15T00-00-00-00` | `2022-04-15T00:00:00-00:00` | `2022-04-15T00:00:00.00` | 1,011 |
+| GPT-5.4 nano, API | 99.1 [97.9, 99.4] | *broken ISO \| 24h* | 86.6 | `2021-08-01 20:36:47Africa/Malabo` | `2021-08-01T20:36:47+01:00` | `2021-08-01T20:36:47-08:00` | 1,058 |
+| Qwen3 4B, thinking off, vLLM 0.16 | 98.7 [96.8, 99.2] | *numeric Y-M-D \| 24h \| zone* | 88.1 | `2020-06-19+0716:12:33+07:00` | `2020-06-19T16:12:33+07:00` | `2020-06-19T12:33:00+07:00` | 221 |
+| Phi-4 Mini, vLLM 0.16 | 98.3 [97.1, 98.8] | *numeric Y-M-D \| 24h \| zone* | 82.0 | `2022-11-23CET16:58` | `2022-11-23T16:58:00+01:00` | `2022-11-23T16:58:00+02:00` | 206 |
+| Llama 3.2 3B, vLLM 0.16 | 97.7 [96.5, 98.3] | *numeric Y-M-D \| 24h \| zone* | 67.4 | `2021-07-12CEST19:29` | `2021-07-12T19:29:00+02:00` | `2021-07-12T19:29` | 113 |
+| Gemma 3 4B, vLLM 0.16 | 96.4 [92.4, 97.7] | *broken ISO \| 24h* | 50.3 | `2024-06-03T22:42:+0900` | `2024-06-03T22:42:00+09:00` | `2024-06-03T22:42:09+09:00` | 222 |
+| Qwen3 1.7B, thinking on, vLLM 0.16 | 95.3 [91.4, 96.8] | *broken ISO \| 24h* | 45.4 | `2012-05-09 05:27:00Asia/Kolkata` | `2012-05-09T05:27:00+05:30` | `2012-05-09T05:27:00` | 3,484 |
+| Llama 3.2 1B, vLLM 0.16 | 92.5 [88.2, 93.7] | *numeric Y-M-D \| 24h \| zone* | 19.1 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | `2024-08-05T17:53Z` | 59 |
+| Falcon3 3B, vLLM 0.16 | 92.0 [86.8, 94.0] | *numeric Y-M-D \| 24h \| zone* | 44.9 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | `2024-08-05T17:53:00Z` | 145 |
+| SmolLM2 1.7B, vLLM 0.16 | 90.6 [86.2, 92.9] | *numeric Y-M-D \| 24h \| zone* | 62.4 | `2021-07-12CEST19:29` | `2021-07-12T19:29:00+02:00` | `2021-07-12T15:29+02:00` | 103 |
+| dateparser 1.4.1, strict | 90.0 [86.0, 91.5] | *broken ISO \| 24h \| zone* | 11.7 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 16 |
+| dateparser 1.4.1 | 89.9 [86.0, 91.5] | *broken ISO \| 24h \| zone* | 11.7 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 8.2 |
+| dateutil 2.9.0, fuzzy | 85.4 [80.5, 87.5] | *numeric Y-M-D \| 24h \| zone* | 15.2 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | `2024-08-05T17:53:00` | 0.03 |
+| Gemma 3 1B, vLLM 0.16 | 84.8 [79.5, 86.9] | *broken ISO \| 24h \| zone* | 10.7 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | `2023-03-07T15:27:00` | 72 |
+| pandas 3.1.1 | 83.6 [78.1, 85.7] | *numeric Y-M-D \| 24h \| zone* | 6.0 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | *no answer* | 0.22 |
+| Qwen3 0.6B, thinking on, vLLM 0.16 | 83.6 [78.5, 87.0] | *numeric Y-M-D \| 12h* | 23.9 | `2024-09-09 9:08 pm` | `2024-09-09T21:08:00` | `2024-09-09T18:08:00` | 1,771 |
+| dateutil 2.9.0 | 83.5 [77.9, 85.6] | *numeric Y-M-D \| 24h \| zone* | 11.3 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | *no answer* | 0.03 |
+| OLMo 2 1B, vLLM 0.16 | 79.8 [74.2, 84.0] | *numeric Y-M-D \| 24h \| zone* | 14.1 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | `2024-08-05T17:53` | 63 |
+| pandas 3.1.1, dayfirst | 76.7 [72.7, 79.2] | *numeric Y-M-D \| 24h \| zone* | 3.6 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | *no answer* | 0.22 |
+| PostgreSQL 18.6, MDY | 74.3 [65.2, 77.6] | *numeric year last \| 24h* | 6.5 | `15/11/2024 17:35:36` | `2024-11-15T17:35:36` | *no answer* | 0.10 |
+| PostgreSQL 18.6, DMY | 74.0 [66.9, 77.6] | *numeric year last \| 12h* | 22.3 | `2/16/2024 6:39:58 PM` | `2024-02-16T18:39:58` | *no answer* | 0.10 |
+| Date.parse, Node 24 | 70.6 [61.9, 74.0] | *broken ISO \| 24h* | 3.7 | `2009-12-25 09:32:00Asia/Kolkata` | `2009-12-25T09:32:00+05:30` | *no answer* | 0.001 |
+| SUTime 4.5.7, doc. time | 68.6 [60.1, 72.4] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | `2023-03-07T15:27:00` | 2.9 |
+| SUTime 4.5.7 | 68.3 [59.8, 72.2] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | `2023-03-07T15:27:00` | 2.8 |
+| DataPrep 0.4.4 | 64.2 [56.7, 68.6] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 19 |
+| fuzzydate 0.7.0 | 50.5 [44.3, 57.8] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | -- |
+| HeidelTime 2.2.1 | 48.3 [42.1, 55.6] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 2.1 |
+| chrono-node 2.10.1 | 22.7 [18.2, 24.1] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | `2014-09-12T12:00:00` | 0.03 |
+| Polars 2.1.0 | 21.2 [13.9, 23.9] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | *no answer* | 0.02 |
+| Natty 0.13 | 20.9 [16.3, 22.3] | *name D-M-Y \| Latin \| no time* | 0.0 | `16 September 2022` | `2022-09-16` | `2022-09-16T09:00:00` | 0.43 |
+| DuckDB 1.4.4, TRY_CAST | 8.4 [1.3, 10.5] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 0.26 |
+| DuckDB 1.4.4, try_strptime | 3.9 [2.4, 5.4] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 2.2 |
+| java.time 21, 25 patterns | 3.6 [2.2, 5.2] | *broken ISO \| 24h* | 0.0 | `2009-12-25 09:32:00Asia/Kolkata` | `2009-12-25T09:32:00+05:30` | *no answer* | 0.08 |
+| java.time 21, ISO | 0.3 [0.1, 0.4] | *broken ISO \| 24h* | 0.0 | `2009-12-25 09:32:00Asia/Kolkata` | `2009-12-25T09:32:00+05:30` | *no answer* | 0.010 |
+
 ### Abstention by system
 
 Abstention: accuracy (%, occurrence-weighted) and latency per value, with each system's worst family among those with at least 1% of the task and its most frequent failure there, as in the paper's parsing table. Of the task's records, 0.5% have a dated reference, which a system that answers nothing loses; the share of `NONE` references answered with a datetime (Section 1.2 of the paper) is counted over the other 99.5%.
