@@ -167,6 +167,7 @@ Parsing: accuracy (%, occurrence-weighted) and latency per value (mean; --: not 
 | GPT-5.4 mini, API | 99.6 [98.7, 99.8] | *numeric Y-M-D \| 24h \| zone* | 90.5 | `2022-09-19+0711:00:14+07:00` | `2022-09-19T11:00:14+07:00` | `2022-09-19T00:14:00+07:00` | 1,027 |
 | Claude Haiku 5.5, API | 99.3 [97.4, 99.8] | *numeric Y-M-D \| 24h* | 91.3 | `2008-10-23-0306:46:33` | `2008-10-23T06:46:33-03:00` | `2008-10-23T03:06:46.33` | 1,011 |
 | GPT-5.4 nano, API | 99.2 [97.6, 99.4] | *numeric Y-M-D \| 24h \| zone* | 88.8 | `2022-09-19+0711:00:14+07:00` | `2022-09-19T11:00:14+07:00` | `2022-09-19T01:00:14+07:00` | 1,058 |
+| Qwen3 4B, thinking off, vLLM 0.16 | 98.6 [96.4, 99.1] | *numeric Y-M-D \| 24h \| zone* | 87.9 | `2020-06-19+0716:12:33+07:00` | `2020-06-19T16:12:33+07:00` | `2020-06-19T12:33:00+07:00` | 221 |
 | Llama 3.2 3B, vLLM 0.16 | 97.7 [96.3, 98.3] | *numeric Y-M-D \| 24h \| zone* | 67.3 | `2023-01-22CET21:15` | `2023-01-22T21:15:00+01:00` | `2023-01-22T21:15:00+00:00` | 113 |
 | Qwen3 4B, thinking on, vLLM 0.16 | 97.5 [95.3, 98.5] | *broken ISO \| 24h* | 57.7 | `2024-07-09 T14:48` | `2024-07-09T14:48:00` | `2024-07-09` | 7,754 |
 | Qwen3 14B, thinking off, vLLM 0.16 | 97.4 [93.5, 98.5] | *broken ISO \| 24h* | 51.4 | `2019-02-11T16:2800+0000` | `2019-02-11T16:28:00+00:00` | `NONE` | 718 |
@@ -183,8 +184,10 @@ Parsing: accuracy (%, occurrence-weighted) and latency per value (mean; --: not 
 | dateutil 2.9.0 | 83.7 [78.0, 85.7] | *numeric Y-M-D \| 24h \| zone* | 11.3 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | *no answer* | 0.03 |
 | pandas 3.1.1 | 83.7 [78.1, 85.7] | *numeric Y-M-D \| 24h \| zone* | 5.9 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | *no answer* | 0.22 |
 | Gemma 3 1B, vLLM 0.16 | 83.4 [77.9, 85.3] | *broken ISO \| 24h \| zone* | 8.8 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | `2023-03-07T15:27:00+00:00` | 68 |
+| Qwen3 0.6B, thinking on, vLLM 0.16 | 82.5 [76.2, 85.0] | *numeric Y-M-D \| 24h \| zone* | 12.8 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | `2024-08-05T18:53:00` | 1,241 |
 | Qwen3 0.6B, thinking off, vLLM 0.16 | 82.0 [75.7, 84.9] | *numeric Y-M-D \| 24h \| zone* | 15.2 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | `2024-08-05T17:53:00+00:00` | 86 |
 | pandas 3.1.1, dayfirst | 76.9 [73.0, 79.3] | *numeric Y-M-D \| 24h \| zone* | 3.6 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | *no answer* | 0.22 |
+| Qwen3 1.7B, thinking off, vLLM 0.16 | 75.5 [66.3, 81.0] | *numeric Y-M-D \| 12h* | 36.4 | `2024-09-16 4:46 pm` | `2024-09-16T16:46:00` | `2024-09-16T14:46:00` | 709 |
 | Natty 0.13 | 74.7 [64.6, 78.4] | *numeric year last \| 24h* | 1.3 | `15/11/2024 17:35:36` | `2024-11-15T17:35:36` | `2026-10-18T15:00:00` | 0.43 |
 | PostgreSQL 18.6, MDY | 74.5 [65.3, 77.8] | *numeric year last \| 24h* | 6.5 | `15/11/2024 17:35:36` | `2024-11-15T17:35:36` | *no answer* | 0.10 |
 | PostgreSQL 18.6, DMY | 74.1 [67.1, 77.7] | *numeric year last \| 12h* | 22.3 | `2/16/2024 6:39:58 PM` | `2024-02-16T18:39:58` | *no answer* | 0.10 |
@@ -221,13 +224,16 @@ Abstention: accuracy (%, occurrence-weighted) and latency per value, with each s
 | Qwen3 14B, thinking off, vLLM 0.16 | 99.4 [98.8, 99.9] | *partial date \| no time* | 71.2 | `24 03 24` | `2024-03-24` | `NONE` | 718 |
 | Qwen3 1.7B, thinking on, vLLM 0.16 | 99.4 [98.8, 99.9] | *partial date \| no time* | 71.5 | `2013-12-\\t13` | `NONE` | `2013-12-13` | 3,331 |
 | dateparser 1.4.1, strict | 99.2 [97.8, 99.9] | *partial date \| no time* | 59.0 | `12/2020` | `NONE` | `2020-12-12T00:00:00` | 16 |
+| Qwen3 1.7B, thinking off, vLLM 0.16 | 98.8 [98.4, 99.2] | *partial date \| Latin \| no time* | 62.0 | `October 2023` | `NONE` | `2023-10-20` | 709 |
 | GPT-5.4 mini, API | 97.3 [92.4, 97.9] | *partial date \| no time* | 59.1 | `33` | `NONE` | `0033-01-01T00:00:00Z` | 1,027 |
 | Qwen3 0.6B, thinking off, vLLM 0.16 | 96.9 [95.7, 97.4] | *partial date \| Latin \| no time* | 27.1 | `March, 2017` | `NONE` | `2017-03-01` | 86 |
 | Date.parse, Node 24 | 96.2 [93.1, 96.8] | *partial date \| Latin \| no time* | 7.9 | `May-2023` | `NONE` | `2023-05-01T00:00:00` | 0.001 |
 | Falcon3 3B, vLLM 0.16 | 94.8 [89.0, 98.4] | *partial date \| no time* | 68.2 | `24 03 24` | `2024-03-24` | `NONE` | 1,314 |
 | Gemma 3 4B, vLLM 0.16 | 92.7 [85.4, 96.3] | *partial date \| Latin \| no time* | 69.9 | `Feb-2023` | `NONE` | `2023-02-01T00:00:00Z` | 1,303 |
+| Qwen3 4B, thinking off, vLLM 0.16 | 90.5 [67.9, 95.6] | *partial date \| Latin \| no time* | 83.9 | `Nov - 20` | `NONE` | `2023-11-20T00:00:00Z` | 221 |
 | Phi-4 Mini, vLLM 0.16 | 87.0 [75.2, 97.8] | *partial date \| Latin \| no time* | 67.7 | `March, 2017` | `NONE` | `2017-03-01T00:00:00+00:00` | 190 |
 | OLMo 2 1B, vLLM 0.16 | 84.8 [64.3, 96.6] | *partial date \| no time* | 71.8 | `+1873-04` | `NONE` | `1873-04-23T00:00:00` | 52 |
+| Qwen3 0.6B, thinking on, vLLM 0.16 | 79.2 [69.2, 91.6] | *partial date \| Latin \| no time* | 22.6 | `March, 2017` | `NONE` | `2017-03-00` | 1,241 |
 | Llama 3.2 3B, vLLM 0.16 | 74.9 [51.5, 81.1] | *no date \| 12h* | 49.6 | `1:31 PM` | `NONE` | `2023-03-09T13:31` | 113 |
 | GPT-5.4 nano, API | 71.3 [49.5, 81.0] | *no date \| 12h* | 44.6 | `1:19 PM` | `NONE` | `2010-01-01T13:19:00` | 1,058 |
 | fuzzydate 0.7.0 | 34.4 [20.0, 76.5] | *no date \| 24h* | 4.9 | `23:34` | `NONE` | `2026-10-18T23:34:00+00:00` | -- |
@@ -266,7 +272,7 @@ Abstention split into bare times and partial dates: accuracy (%, occurrence-weig
 | *Share of the task* | 94.7 | 5.3 |
 | Claude Haiku 5.5, API | 100.0 | 90.4 |
 | GPT-5.4 mini, API | 99.5 | 57.9 |
-| Qwen3 4B, thinking on, vLLM 0.16 | 100.0 | 99.4 |
+| Qwen3 4B, thinking off, vLLM 0.16 | 91.5 | 72.3 |
 | Phi-4 Mini, vLLM 0.16 | 88.0 | 68.8 |
 | dateparser 1.4.1, strict | 99.9 | 85.9 |
 | PostgreSQL 18.6, MDY | 100.0 | 89.7 |
@@ -290,6 +296,7 @@ Accuracy by family and system (%, occurrence-weighted within the family; the dar
 | GPT-5.4 mini, API | 100 | 100 | 100 | 99 | 100 | 100 | 100 | 99 | 100 | 90 | 99 | 100 | 99 | 100 | 73 | 59 |
 | Qwen3 4B, thinking on, vLLM 0.16 | 100 | 100 | 100 | 99 | 98 | 93 | 100 | 89 | 100 | 88 | 58 | 98 | 100 | 100 | 100 | 99 |
 | Qwen3 14B, thinking off, vLLM 0.16 | 100 | 100 | 100 | 99 | 99 | 100 | 100 | 83 | 100 | 88 | 51 | 99 | 100 | 100 | 100 | 71 |
+| Qwen3 4B, thinking off, vLLM 0.16 | 100 | 100 | 100 | 99 | 98 | 98 | 100 | 97 | 100 | 88 | 95 | 98 | 91 | 94 | 84 | 93 |
 | GPT-5.4 nano, API | 100 | 100 | 100 | 99 | 99 | 98 | 100 | 98 | 100 | 89 | 92 | 99 | 95 | 45 | 61 | 56 |
 | Gemma 3 4B, vLLM 0.16 | 99 | 100 | 100 | 95 | 94 | 90 | 96 | 82 | 100 | 72 | 80 | 70 | 100 | 87 | 70 | 81 |
 | Llama 3.2 3B, vLLM 0.16 | 100 | 100 | 99 | 99 | 98 | 93 | 100 | 99 | 95 | 67 | 96 | 98 | 97 | 50 | 69 | 70 |
@@ -298,7 +305,9 @@ Accuracy by family and system (%, occurrence-weighted within the family; the dar
 | dateparser 1.4.1, strict | 100 | 100 | 100 | 96 | 98 | 12 | 100 | 81 | 94 | 40 | 12 | 97 | 100 | 100 | 100 | 59 |
 | Falcon3 3B, vLLM 0.16 | 97 | 76 | 98 | 80 | 83 | 97 | 84 | 90 | 99 | 40 | 50 | 78 | 100 | 90 | 100 | 68 |
 | Qwen3 0.6B, thinking off, vLLM 0.16 | 97 | 99 | 99 | 88 | 70 | 37 | 58 | 78 | 97 | 15 | 23 | 46 | 100 | 100 | 27 | 72 |
+| Qwen3 0.6B, thinking on, vLLM 0.16 | 94 | 97 | 86 | 87 | 95 | 16 | 96 | 82 | 99 | 13 | 26 | 49 | 100 | 59 | 23 | 66 |
 | SmolLM2 1.7B, vLLM 0.16 | 99 | 99 | 78 | 96 | 94 | 82 | 96 | 99 | 99 | 59 | 73 | 80 | 4 | 35 | 38 | 39 |
+| Qwen3 1.7B, thinking off, vLLM 0.16 | 83 | 72 | 72 | 81 | 49 | 82 | 74 | 82 | 99 | 70 | 56 | 36 | 100 | 100 | 62 | 90 |
 | PostgreSQL 18.6, MDY | 93 | 56 | 96 | 39 | 86 | 85 | 96 | 80 | 6 | 39 | 43 | 96 | 100 | 100 | 100 | 73 |
 | Llama 3.2 1B, vLLM 0.16 | 99 | 99 | 95 | 96 | 98 | 82 | 96 | 97 | 94 | 19 | 88 | 67 | 0 | 3 | 20 | 8 |
 | PostgreSQL 18.6, DMY | 93 | 69 | 96 | 39 | 22 | 85 | 96 | 80 | 86 | 39 | 43 | 96 | 100 | 100 | 100 | 73 |
@@ -467,7 +476,7 @@ A model's prompt is the one with the highest parsing score on the second-stage s
 | qwen3_0.6b | cot_fs1 | 31.6 | 40.8 | 89.7 | 36.9 |  |
 | qwen3_0.6b | cot_fs2 | 66.6 | 68.7 | 88.1 | 68.0 |  |
 | qwen3_0.6b | direct1 | 70.4 | 66.1 | 83.6 | 67.2 |  |
-| qwen3_0.6b | direct1_conv | 82.8 | 82.5 | 79.2 | 82.5 |  |
+| qwen3_0.6b | direct1_conv | 82.8 | 82.5 | 79.2 | 82.5 | yes |
 | qwen3_0.6b | direct2 | 58.5 | 61.6 | 89.7 | 59.8 |  |
 | qwen3_0.6b | fs1 | 80.8 | 85.7 | 29.9 | 83.8 |  |
 | qwen3_0.6b | fs2 | 78.1 | 75.6 | 33.6 | 77.3 |  |
@@ -489,7 +498,7 @@ A model's prompt is the one with the highest parsing score on the second-stage s
 | qwen3_1.7b | fs2 | 95.4 | 89.6 | 99.6 | 91.6 |  |
 | qwen3_1.7b, thinking off | cot | 76.1 | 71.9 | 99.6 | 73.3 |  |
 | qwen3_1.7b, thinking off | cot_fs1 | 58.8 | 55.4 | 89.0 | 56.6 |  |
-| qwen3_1.7b, thinking off | cot_fs2 | 84.5 | 75.5 | 98.8 | 78.0 |  |
+| qwen3_1.7b, thinking off | cot_fs2 | 84.5 | 75.5 | 98.8 | 78.0 | yes |
 | qwen3_1.7b, thinking off | direct1 | 84.0 | 85.4 | 4.4 | 85.1 |  |
 | qwen3_1.7b, thinking off | direct1_conv | 33.2 | 28.9 | 99.4 | 30.6 |  |
 | qwen3_1.7b, thinking off | direct2 | 85.1 | 86.1 | 0.6 | 85.9 |  |
@@ -516,7 +525,7 @@ A model's prompt is the one with the highest parsing score on the second-stage s
 | qwen3_4b, thinking off | cot_fs2 | 97.7 | 96.1 | 99.4 | 96.6 |  |
 | qwen3_4b, thinking off | direct1 | 98.0 | 98.3 | 88.0 | 98.1 |  |
 | qwen3_4b, thinking off | direct1_conv | 92.8 | 88.2 | 99.1 | 89.6 |  |
-| qwen3_4b, thinking off | direct2 | 98.8 | 98.6 | 90.5 | 98.7 |  |
+| qwen3_4b, thinking off | direct2 | 98.8 | 98.6 | 90.5 | 98.7 | yes |
 | qwen3_4b, thinking off | fs1 | 97.7 | 96.9 | 99.2 | 97.1 |  |
 | qwen3_4b, thinking off | fs2 | 97.7 | 96.8 | 93.3 | 97.0 |  |
 | smollm2_1.7b | cot | 67.3 | 48.2 | 1.4 | 54.3 |  |
@@ -539,7 +548,7 @@ Single-format columns, k = 100, parsing: 6,800 held-out strings in 68 columns, o
 
 ### Section 3.3 Sampling strategy: the ranking with every format counting once
 
-Spearman rank correlation with the occurrence-weighted ranking: 0.90 (`ranking_robustness.py`).
+Spearman rank correlation with the occurrence-weighted ranking: 0.91 (`ranking_robustness.py`).
 
 | System | Both, occurrence-weighted | Rank | Both, every format once | Rank |
 |---|---|---|---|---|
@@ -547,38 +556,41 @@ Spearman rank correlation with the occurrence-weighted ranking: 0.90 (`ranking_r
 | openai-gpt-5.4-mini__direct2_full | 99.3 | 2 | 96.0 | 3 |
 | vllm-qwen3_4b_it_greedy__fs1 | 97.9 | 3 | 96.4 | 2 |
 | vllm-qwen3_14b_it_greedy_nothink__cot_fs1 | 97.7 | 4 | 95.8 | 4 |
-| openai-gpt-5.4-nano__direct2_full | 94.7 | 5 | 93.2 | 5 |
-| vllm-llama_3.2_3B_it_greedy__direct2 | 94.0 | 6 | 87.2 | 8 |
-| vllm-gemma_3_4b_it_greedy__cot | 94.0 | 7 | 81.4 | 10 |
-| vllm-qwen3_1.7b_it_greedy__direct1_conv | 94.0 | 8 | 88.7 | 6 |
-| vllm-phi_4_mini_it_greedy__cot | 93.3 | 9 | 87.3 | 7 |
-| dateparser-strict | 91.4 | 10 | 86.5 | 9 |
-| vllm-falcon_3b_it_greedy__cot_fs1 | 88.7 | 11 | 62.8 | 13 |
-| vllm-qwen3_0.6b_it_greedy_nothink__direct1 | 84.4 | 12 | 52.0 | 17 |
-| vllm-smollm2_1.7b_it_greedy__direct2 | 79.4 | 13 | 67.3 | 12 |
-| postgres-mdy | 78.5 | 14 | 24.4 | 28 |
-| vllm-llama_3.2_1B_it_greedy__direct2 | 78.4 | 15 | 57.5 | 15 |
-| postgres-dmy | 78.1 | 16 | 24.5 | 27 |
-| dateparser-null | 75.8 | 17 | 80.6 | 11 |
-| jsdate-null | 74.8 | 18 | 19.1 | 30 |
-| vllm-gemma_3_1b_it_greedy__direct1 | 74.8 | 19 | 60.0 | 14 |
-| sutime-nodct | 73.4 | 20 | 28.8 | 24 |
-| dateutil-fuzzy | 72.0 | 21 | 40.2 | 18 |
-| pandas-null | 71.5 | 22 | 39.9 | 19 |
-| chrononode-null | 71.3 | 23 | 34.0 | 22 |
-| dateutil-null | 71.1 | 24 | 39.7 | 20 |
-| vllm-olmo_1b_it_greedy__direct1_conv | 67.5 | 25 | 52.5 | 16 |
-| pandas-dayfirst | 65.7 | 26 | 36.3 | 21 |
-| natty-null | 62.9 | 27 | 33.0 | 23 |
-| sutime-dct | 58.9 | 28 | 26.4 | 25 |
-| heideltime-nodct | 56.6 | 29 | 11.6 | 31 |
-| dataprep-null | 55.5 | 30 | 23.6 | 29 |
-| fuzzydate-null | 48.1 | 31 | 24.7 | 26 |
-| polars-null | 33.6 | 32 | 7.3 | 34 |
-| duckdb-try_cast | 22.9 | 33 | 7.2 | 35 |
-| duckdb-strptime | 19.1 | 34 | 8.6 | 32 |
-| javatime-formats | 18.9 | 35 | 8.6 | 33 |
-| javatime-iso | 16.0 | 36 | 7.1 | 36 |
+| vllm-qwen3_4b_it_greedy_nothink__direct2 | 97.3 | 5 | 90.3 | 6 |
+| openai-gpt-5.4-nano__direct2_full | 94.7 | 6 | 93.2 | 5 |
+| vllm-llama_3.2_3B_it_greedy__direct2 | 94.0 | 7 | 87.2 | 9 |
+| vllm-gemma_3_4b_it_greedy__cot | 94.0 | 8 | 81.4 | 11 |
+| vllm-qwen3_1.7b_it_greedy__direct1_conv | 94.0 | 9 | 88.7 | 7 |
+| vllm-phi_4_mini_it_greedy__cot | 93.3 | 10 | 87.3 | 8 |
+| dateparser-strict | 91.4 | 11 | 86.5 | 10 |
+| vllm-falcon_3b_it_greedy__cot_fs1 | 88.7 | 12 | 62.8 | 16 |
+| vllm-qwen3_0.6b_it_greedy_nothink__direct1 | 84.4 | 13 | 52.0 | 20 |
+| vllm-qwen3_0.6b_it_greedy__direct1_conv | 82.0 | 14 | 66.7 | 15 |
+| vllm-smollm2_1.7b_it_greedy__direct2 | 79.4 | 15 | 67.3 | 14 |
+| vllm-qwen3_1.7b_it_greedy_nothink__cot_fs2 | 79.2 | 16 | 76.6 | 13 |
+| postgres-mdy | 78.5 | 17 | 24.4 | 31 |
+| vllm-llama_3.2_1B_it_greedy__direct2 | 78.4 | 18 | 57.5 | 18 |
+| postgres-dmy | 78.1 | 19 | 24.5 | 30 |
+| dateparser-null | 75.8 | 20 | 80.6 | 12 |
+| jsdate-null | 74.8 | 21 | 19.1 | 33 |
+| vllm-gemma_3_1b_it_greedy__direct1 | 74.8 | 22 | 60.0 | 17 |
+| sutime-nodct | 73.4 | 23 | 28.8 | 27 |
+| dateutil-fuzzy | 72.0 | 24 | 40.2 | 21 |
+| pandas-null | 71.5 | 25 | 39.9 | 22 |
+| chrononode-null | 71.3 | 26 | 34.0 | 25 |
+| dateutil-null | 71.1 | 27 | 39.7 | 23 |
+| vllm-olmo_1b_it_greedy__direct1_conv | 67.5 | 28 | 52.5 | 19 |
+| pandas-dayfirst | 65.7 | 29 | 36.3 | 24 |
+| natty-null | 62.9 | 30 | 33.0 | 26 |
+| sutime-dct | 58.9 | 31 | 26.4 | 28 |
+| heideltime-nodct | 56.6 | 32 | 11.6 | 34 |
+| dataprep-null | 55.5 | 33 | 23.6 | 32 |
+| fuzzydate-null | 48.1 | 34 | 24.7 | 29 |
+| polars-null | 33.6 | 35 | 7.3 | 37 |
+| duckdb-try_cast | 22.9 | 36 | 7.2 | 38 |
+| duckdb-strptime | 19.1 | 37 | 8.6 | 35 |
+| javatime-formats | 18.9 | 38 | 8.6 | 36 |
+| javatime-iso | 16.0 | 39 | 7.1 | 39 |
 
 ## Text moved out of the paper
 
