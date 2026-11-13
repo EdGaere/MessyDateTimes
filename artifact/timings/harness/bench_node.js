@@ -22,8 +22,11 @@ function make(parser) {
   if (parser === 'chrononode-null') {
     const chrono = require('chrono-node');
     return (s, ref) => {
-      const d = ref === undefined ? chrono.parseDate(s) : chrono.parseDate(s, ref);
-      return d ? local(d) : null;
+      // the date alone where the hour is implied, not read (2026-11-13; as runners/node_parsers.js)
+      const res = ref === undefined ? chrono.parse(s) : chrono.parse(s, ref);
+      if (res.length === 0) return null;
+      const d = res[0].start.date();
+      return res[0].start.isCertain('hour') ? local(d) : local(d).slice(0, 10);
     };
   }
   if (parser === 'jsdate-null') {

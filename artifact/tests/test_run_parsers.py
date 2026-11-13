@@ -84,7 +84,7 @@ def test_classpath_wildcards_expand_sorted(tmp_path):
 def test_jvm_natty_answers_in_local_time():
     out = run_parser("natty-null", ["2022년 12월 13일 5:50 오전", "16 September 2022"], PAPER_NOW_MS, "Europe/Zurich")
     assert out[0][0] == "2026-10-18T05:50:00"            # the paper's answer: the date not read, the reference day kept
-    assert out[1][0].startswith("2022-09-16T")
+    assert out[1][0] == "2022-09-16"                     # no time in the value: Natty's inferred time is not returned
 
 
 @mark.skipif(not os.environ.get("NODE_PATH"), reason="Node runner not configured")

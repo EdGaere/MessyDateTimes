@@ -20,6 +20,7 @@ public class NattyServer {
     public static void main(String[] args) throws IOException {
         Parser parser = new Parser();
         SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
+        SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
 
         BufferedReader in = new BufferedReader(
             new InputStreamReader(System.in, StandardCharsets.UTF_8));
@@ -40,7 +41,10 @@ public class NattyServer {
                 if (groups.isEmpty() || groups.get(0).getDates().isEmpty()) {
                     out.println("NULL"); continue;
                 }
-                out.println(iso.format(groups.get(0).getDates().get(0)));
+                // DateGroup.isTimeInferred(): the input holds no time and Natty filled in the current one; the
+                // adapter then returns the date alone (2026-11-13)
+                Date d = groups.get(0).getDates().get(0);
+                out.println(groups.get(0).isTimeInferred() ? day.format(d) : iso.format(d));
             } catch (Exception e) {
                 out.println("ERROR:" + e.getClass().getSimpleName());
             }

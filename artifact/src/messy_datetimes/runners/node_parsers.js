@@ -1,6 +1,7 @@
 // node_parsers.js: the Node parser configurations, one value at a time, each timed (the run verb's Node back end).
 //
-// chrononode-null : chrono.parseDate(s, now), its local fields formatted (chrono-node 2.10.1)
+// chrononode-null : chrono.parse(s, now)[0].start, its local fields formatted; the date alone where the hour is
+//                   implied, not read (isCertain('hour') false) (chrono-node 2.10.1)
 // jsdate-null     : new Date(s), its local fields formatted (Node 24)
 //
 // Both return an instant; its components are read back in the machine's local time (TZ), so the answers are naive
@@ -18,9 +19,14 @@ function make(config) {
     'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
   if (config === 'chrononode-null') {
     const chrono = require('chrono-node');
+    // chrono.parseDate(s, ref) is chrono.parse(s, ref)[0].start.date(). The start component answers
+    // isCertain('hour'): false where chrono filled the hour in (noon) and did not read it. There the adapter returns
+    // the date alone (2026-11-13).
     return (s, ref) => {
-      const d = ref === undefined ? chrono.parseDate(s) : chrono.parseDate(s, ref);
-      return d ? local(d) : null;
+      const res = ref === undefined ? chrono.parse(s) : chrono.parse(s, ref);
+      if (res.length === 0) return null;
+      const d = res[0].start.date();
+      return res[0].start.isCertain('hour') ? local(d) : local(d).slice(0, 10);
     };
   }
   if (config === 'jsdate-null') {

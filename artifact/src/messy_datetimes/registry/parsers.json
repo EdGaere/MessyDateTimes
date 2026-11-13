@@ -133,7 +133,7 @@
    "version": "2.10.1",
    "runtime": "node",
    "interpreter": "Node 24.19.0",
-   "call": "chrono.parseDate(s, now), its fields read in local time",
+   "call": "chrono.parse(s, now)[0].start, its fields read in local time; the date alone where the hour is implied (isCertain('hour') false)",
    "options": {},
    "notes": [
     "returns an instant; its components are read back in the machine's local time (TZ), so the answer is a naive local datetime; the scorer re-attaches the run's zone (Europe/Zurich in the paper) when the reference has one"
@@ -193,7 +193,7 @@
    "version": "0.13",
    "runtime": "jvm",
    "interpreter": "Java 21 (Temurin 21.0.12.1+1)",
-   "call": "new Parser().parse(s, now): the first date of the first group, formatted yyyy-MM-dd'T'HH:mm:ss in local time",
+   "call": "new Parser().parse(s, now): the first date of the first group, formatted yyyy-MM-dd'T'HH:mm:ss in local time; the date alone where the group's time is inferred (isTimeInferred())",
    "options": {},
    "notes": [
     "resolves partial and relative values against the reference time",

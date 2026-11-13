@@ -47,11 +47,15 @@ public class ParserBench {
             case "natty-null": {
                 com.joestelmach.natty.Parser parser0 = new com.joestelmach.natty.Parser();
                 SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US);
+                SimpleDateFormat day = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
                 return (s, ref) -> {
                     try {
                         List<DateGroup> groups = ref == null ? parser0.parse(s) : parser0.parse(s, ref);
                         if (groups.isEmpty() || groups.get(0).getDates().isEmpty()) return null;
-                        return iso.format(groups.get(0).getDates().get(0));
+                        // DateGroup.isTimeInferred(): the value holds no time and Natty filled in the reference
+                        // time; the date alone is returned then (2026-11-13)
+                        Date d = groups.get(0).getDates().get(0);
+                        return groups.get(0).isTimeInferred() ? day.format(d) : iso.format(d);
                     } catch (Exception e) { return null; }
                 };
             }
