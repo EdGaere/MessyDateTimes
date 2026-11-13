@@ -169,6 +169,7 @@ Parsing: accuracy (%, occurrence-weighted) and latency per value (mean; --: not 
 | GPT-5.4 nano, API | 99.2 [97.6, 99.4] | *numeric Y-M-D \| 24h \| zone* | 88.8 | `2022-09-19+0711:00:14+07:00` | `2022-09-19T11:00:14+07:00` | `2022-09-19T01:00:14+07:00` | 1,058 |
 | Qwen3 4B, thinking off, vLLM 0.16 | 98.6 [96.4, 99.1] | *numeric Y-M-D \| 24h \| zone* | 87.9 | `2020-06-19+0716:12:33+07:00` | `2020-06-19T16:12:33+07:00` | `2020-06-19T12:33:00+07:00` | 221 |
 | Phi-4 Mini, vLLM 0.16 | 98.5 [97.1, 98.8] | *numeric Y-M-D \| 24h \| zone* | 81.8 | `2018-09-01MSK01:00:00` | `2018-09-01T01:00:00+03:00` | `2018-09-01T01:00:00MSK` | 203 |
+| Qwen3 14B, thinking off, vLLM 0.16 | 97.9 [94.3, 99.2] | *broken ISO \| 24h* | 67.0 | `1399-07-0314:30:35` | `2020-09-24T14:30:35` | `1399-07-03T14:30:35` | 683 |
 | Llama 3.2 3B, vLLM 0.16 | 97.7 [96.3, 98.3] | *numeric Y-M-D \| 24h \| zone* | 67.3 | `2023-01-22CET21:15` | `2023-01-22T21:15:00+01:00` | `2023-01-22T21:15:00+00:00` | 113 |
 | Gemma 3 4B, vLLM 0.16 | 95.7 [91.8, 96.7] | *numeric Y-M-D \| 24h \| zone* | 66.5 | `2024-03-18CET01:00` | `2024-03-18T01:00:00+01:00` | `2024-03-18T01:00:00` | 716 |
 | Qwen3 1.7B, thinking on, vLLM 0.16 | 93.0 [88.7, 95.2] | *broken ISO \| 24h* | 49.5 | `2024-06-03T22:42:+0900` | `2024-06-03T22:42:00+09:00` | `2024-06-03T22:42` | 3,331 |
@@ -225,6 +226,7 @@ Abstention: accuracy (%, occurrence-weighted) and latency per value, with each s
 | Qwen3 4B, thinking off, vLLM 0.16 | 90.5 [67.9, 95.6] | *partial date \| Latin \| no time* | 83.9 | `Nov - 20` | `NONE` | `2023-11-20T00:00:00Z` | 221 |
 | Llama 3.2 3B, vLLM 0.16 | 74.9 [51.5, 81.1] | *no date \| 12h* | 49.6 | `1:31 PM` | `NONE` | `2023-03-09T13:31` | 113 |
 | GPT-5.4 nano, API | 71.3 [49.5, 81.0] | *no date \| 12h* | 44.6 | `1:19 PM` | `NONE` | `2010-01-01T13:19:00` | 1,058 |
+| Qwen3 14B, thinking off, vLLM 0.16 | 43.6 [35.7, 66.0] | *no date \| 12h* | 23.0 | `1:31 PM` | `NONE` | `1970-01-01T13:31:00Z` | 683 |
 | fuzzydate 0.7.0 | 34.4 [20.0, 76.5] | *no date \| 24h* | 4.9 | `23:34` | `NONE` | `2026-10-18T23:34:00+00:00` | -- |
 | Gemma 3 4B, vLLM 0.16 | 31.0 [8.1, 43.6] | *no date \| 12h* | 12.7 | `1:19 PM` | `NONE` | `2024-01-26T13:19:00` | 716 |
 | SmolLM2 1.7B, vLLM 0.16 | 18.0 [8.6, 48.4] | *no date \| 24h* | 3.7 | `23:34` | `NONE` | `2021-07-26T23:34:00` | 103 |
@@ -291,6 +293,7 @@ Accuracy by family and system (%, occurrence-weighted within the family; the dar
 | Llama 3.2 3B, vLLM 0.16 | 100 | 100 | 99 | 99 | 98 | 93 | 100 | 99 | 95 | 67 | 96 | 98 | 97 | 50 | 69 | 70 |
 | Qwen3 1.7B, thinking on, vLLM 0.16 | 99 | 100 | 100 | 99 | 67 | 74 | 100 | 83 | 99 | 63 | 49 | 98 | 100 | 100 | 100 | 71 |
 | dateparser 1.4.1, strict | 100 | 100 | 100 | 96 | 98 | 12 | 100 | 81 | 94 | 40 | 12 | 97 | 100 | 100 | 100 | 59 |
+| Qwen3 14B, thinking off, vLLM 0.16 | 100 | 100 | 100 | 99 | 99 | 99 | 100 | 84 | 100 | 91 | 67 | 99 | 56 | 23 | 80 | 89 |
 | Falcon3 3B, vLLM 0.16 | 97 | 76 | 98 | 80 | 83 | 97 | 84 | 90 | 99 | 40 | 50 | 78 | 100 | 90 | 100 | 68 |
 | Gemma 3 4B, vLLM 0.16 | 100 | 100 | 100 | 98 | 95 | 86 | 96 | 91 | 100 | 66 | 87 | 67 | 43 | 13 | 45 | 88 |
 | Qwen3 0.6B, thinking off, vLLM 0.16 | 97 | 99 | 99 | 88 | 70 | 37 | 58 | 78 | 97 | 15 | 23 | 46 | 100 | 100 | 27 | 72 |
@@ -389,6 +392,7 @@ Language models on the family sample, occurrence-weighted accuracy (%) on the pa
 | Qwen3 4B, no reasoning | 4B | 89.6 | 99.1 | 96.6 | 99.4 | 98.7 (`direct2`) | 54.1 (`cot`) | 71 | -- |
 | Qwen3 1.7B, no reasoning | 1.7B | 30.6 | 99.4 | 78.0 | 98.5 | 85.9 (`direct2`) | 30.6 (`direct1{_}conv`) | 207 | -- |
 | Qwen3 0.6B, no reasoning | 0.6B | 56.8 | 92.3 | 42.0 | 0.6 | 83.3 (`direct1`) | 24.4 (`fs1`) | 313 | -- |
+| Qwen3 14B, no reasoning | 14B | 95.8 | 99.3 | 97.6 | 99.4 | 98.2 (`direct2`) | 95.8 (`direct1{_}conv`) | -- | -- |
 | `dateparser` | -- | 89.9 | 1.1 |  |  |  |  |  |  |
 
 ### Section 4.2 Language models: every prompt of every model, and the prompt selected
@@ -491,6 +495,14 @@ A model's prompt is the one with the highest parsing score on the second-stage s
 | qwen3_1.7b, thinking off | direct2 | 85.1 | 86.1 | 0.6 | 85.9 |  |
 | qwen3_1.7b, thinking off | fs1 | 77.0 | 76.1 | 96.6 | 76.4 |  |
 | qwen3_1.7b, thinking off | fs2 | 79.1 | 78.3 | 96.3 | 78.5 |  |
+| qwen3_14b, thinking off | cot | 97.9 | 97.6 | 99.5 | 97.8 |  |
+| qwen3_14b, thinking off | cot_fs1 | 98.5 | 97.4 | 99.4 | 97.8 |  |
+| qwen3_14b, thinking off | cot_fs2 | 98.0 | 97.4 | 99.4 | 97.6 |  |
+| qwen3_14b, thinking off | direct1 | 98.0 | 97.7 | 64.3 | 97.8 |  |
+| qwen3_14b, thinking off | direct1_conv | 95.6 | 95.7 | 99.3 | 95.8 |  |
+| qwen3_14b, thinking off | direct2 | 98.8 | 97.9 | 43.6 | 98.2 | yes |
+| qwen3_14b, thinking off | fs1 | 97.8 | 97.3 | 99.4 | 97.5 |  |
+| qwen3_14b, thinking off | fs2 | 97.5 | 97.2 | 99.4 | 97.3 |  |
 | qwen3_4b | cot | 97.8 | 96.3 | 99.9 | 96.8 |  |
 | qwen3_4b | cot_fs1 | 97.1 | 96.0 | 100.0 | 96.3 |  |
 | qwen3_4b | cot_fs2 | 97.0 | 96.5 | 99.9 | 96.6 |  |
