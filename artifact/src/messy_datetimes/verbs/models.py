@@ -4,6 +4,7 @@ models: the language models of the paper and their settings (Section 4.3; regist
     messy-datetimes models                          one line per model: backend, model, the prompt the paper reports
     messy-datetimes models --show phi-4-mini        every setting of one model: revision, serving, request, runs, latency
     messy-datetimes models --show gemma-4-31b       a reader of the labels (Gemma 4 31B, Claude Opus 5.5)
+    messy-datetimes models --show qwen3-coder-30b-a3b   a generator of parsers (induction): output limit, stop reason
     messy-datetimes models --json                   the registry as JSON
 
 Run one with `messy-datetimes run --system <id>`; any other model runs as vllm:<served model>, openai:<model> or
@@ -32,7 +33,7 @@ def _flat(d, prefix=""):
 
 def main(a) -> int:
     reg = load("models")
-    every = {**reg["models"], **reg["readers"]}
+    every = {**reg["models"], **reg["readers"], **reg.get("generators", {})}
     if a.show:
         if a.show not in every:
             print(f"unknown model '{a.show}'; models: {', '.join(every)}")
@@ -59,6 +60,9 @@ def main(a) -> int:
         print(f"{mid:18s} {m['name']:18s} {m['backend']:9s} {m['model']:36s} {prompt:24s} {s['parsing']:7.1f} "
               f"{s['abstention']:7.1f}")
     print("\nreaders of the labels (not scored): " + ", ".join(f"{k} ({v['name']})" for k, v in reg["readers"].items()))
+    if reg.get("generators"):
+        print("generators of parsers (induction, the column tier): "
+              + ", ".join(f"{k} ({v['name']})" for k, v in reg["generators"].items()))
     print("prompt: the model's best parsing prompt on silver, the one the paper reports; scores: weighted accuracy (%) "
           "on silver with that prompt")
     return 0

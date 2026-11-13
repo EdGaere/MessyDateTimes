@@ -5,6 +5,10 @@ run: run a system over a tier, one value at a time, timing each value; the answe
     messy-datetimes run --system dateutil-fuzzy --tier gold --limit 100
     messy-datetimes run --system phi-4-mini --tier silver --prompt direct2 --base-url http://localhost:8000/v1
     messy-datetimes run --system claude-haiku-5.5 --tier silver --prompt direct1     (ANTHROPIC_API_KEY)
+    messy-datetimes run --system induction:functions/<model> --tier columns_seed20261101.jsonl.gz --workers 12
+
+induction:<dir> runs the parsers a language model wrote (`generate`, one model's output directory) over a column tier:
+each function reads its k values and its column's held-out strings in the sandbox (messy_datetimes.induction_run).
 
 Every row of the tier is run, the excluded ones too (score drops them). The answers file holds one line per row,
 {"id", "system", "answer", "ms"}: the tier row's id, the system's answer (null for none) and that value's latency in
@@ -55,6 +59,8 @@ def add_arguments(p):
     p.add_argument("--now", default=PAPER_NOW, help=f"parsers: the reference time, ISO 8601 with an offset, or 'clock' (default {PAPER_NOW})")
     p.add_argument("--timezone", default=PAPER_TZ, help=f"parsers: the run's local time zone, IANA (default {PAPER_TZ})")
     p.add_argument("--warmup", type=int, default=0, help="parsers: run the first N values once, untimed, before the timed pass")
+    p.add_argument("--workers", type=int, default=1, help="induction: functions run at a time (default 1)")
+    p.add_argument("--python", help="induction: the interpreter the functions run in (default this one, as python -I -S)")
     add_data_argument(p)
     llm = _llm()
     if llm is not None and hasattr(llm, "add_arguments"):
@@ -128,6 +134,9 @@ def run_parser(a, c, rows, out: Path) -> dict:
 
 
 def main(a) -> int:
+    if a.system.startswith("induction:"):                 # the parsers a language model wrote, over a column tier
+        from messy_datetimes import induction_run
+        return induction_run.main(a)
     path = tier_path(a.tier, a.data)
     rows = []
     for r in read_tier(a.tier, a.data):

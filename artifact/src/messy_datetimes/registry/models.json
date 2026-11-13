@@ -20,6 +20,15 @@
     "max_tokens": 3000
    },
    "request_notes": "Messages API; no temperature (the model rejects one) and no thinking parameter: the model reasons by default and its thinking counts against max_tokens; the answer is its text blocks joined",
+   "reasoning": {
+    "on": {},
+    "off": {
+     "thinking": {
+      "type": "disabled"
+     }
+    }
+   },
+   "reasoning_notes": "off sends thinking {type: disabled}: the reply holds no thinking block (checked 2026-11-03); the paper's runs use the default (on)",
    "paper_prompt": "direct1",
    "paper_reasoning": "on",
    "paper_scores_silver": {
@@ -730,6 +739,32 @@
     }
    },
    "source": "wild/wdc_full/purity/bench/claude_reference.py (the label verb)"
+  }
+ },
+ "generators": {
+  "qwen3-coder-30b-a3b": {
+   "name": "Qwen3-Coder 30B-A3B",
+   "role": "writes one parser per column and k (induction, the column tier): the generate verb",
+   "backend": "vllm",
+   "model": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+   "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+   "serve": {
+    "vllm": "vllm-tpu 0.29.0 (tpu_inference 0.29.0, jax 0.11.0)",
+    "dtype": "bfloat16",
+    "tensor_parallel_size": 4,
+    "max_model_len": 61440,
+    "served_name": "qwen3-coder-30b-a3b"
+   },
+   "request": {
+    "max_tokens": 16384,
+    "temperature": 0,
+    "seed": 42
+   },
+   "stop_reason": "recorded per function: stop, or length when the reply reached max_tokens; a cut reply whose code defines parse and runs on the k values is accepted, any other cut reply is the failure incomplete_function (apart from exception and no_function)",
+   "prompt": "induction_conv_1 (messy_datetimes.induction): the k values numbered as the batched prompt, the output conventions verbatim; one repair round with the traceback on an exception",
+   "sandbox": "python -I -S (standard library only), no file writes, no network (unshare -rn), 1 GiB, 2 s per value",
+   "hardware": "one Cloud TPU v4-8 host (4 chips), 32 requests in flight: the wall clock of a request is measured under that load",
+   "run": "messy-datetimes generate --tier <columns tier> --system vllm:qwen3-coder-30b-a3b --base-url http://127.0.0.1:8012/v1 --revision b2cff646eb4bb1d68355c01b18ae02e7cf42d120 --host TPU --max-tokens 16384 --concurrency 32"
   }
  }
 }

@@ -1,0 +1,8 @@
+# the deterministic column inferrers of the column tier (format once, parse many), at the versions smoke-tested on
+# 2026-11-01 (gpu02, CPython 3.12): dateinfer 0.2.0 does not import on Python 3 (Python 2 relative imports), so its
+# maintained fork hi-dateinfer stands in
+hi-dateinfer==0.4.6
+pandas==3.1.1
+polars==2.1.0
+polars-runtime-32==2.1.0
+duckdb==1.4.4

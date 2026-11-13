@@ -161,6 +161,12 @@ def test_qwen3_reasoning_off(tmp_path):
         llm.resolve("phi-4-mini", reasoning="off")
 
 
+def test_claude_reasoning_off():
+    assert llm.resolve("claude-haiku-5.5", reasoning="off")["request"] == {"max_tokens": 3000,
+                                                                           "thinking": {"type": "disabled"}}
+    assert llm.resolve("claude-haiku-5.5")["request"] == {"max_tokens": 3000}         # the default: no thinking key
+
+
 def test_anthropic_request_and_text_blocks(tmp_path, monkeypatch):
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
     seen = []

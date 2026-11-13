@@ -48,6 +48,16 @@ RUN pip install --no-cache-dir uv==0.12.20 \
  && uv venv --python 3.10.12 /opt/dataprep \
  && uv pip install --no-cache --python /opt/dataprep/bin/python -r /tmp/dataprep-requirements.txt
 
+# ---- R 4.5.3 with lubridate 1.9.5 (the column tier's lubridate inferrer), from conda-forge; the compiler toolchain
+#      r-base pulls in is only needed to build packages and is dropped (1.4 GB -> 0.4 GB, same answers) ----
+FROM mambaorg/micromamba:2.10.0-debian12-slim AS rlang
+USER root
+RUN micromamba create -y -q -p /opt/r -c conda-forge --override-channels \
+        r-base=4.5.3=h502d0c9_4 r-lubridate=1.9.5=r45h54b55ab_0 r-timechange=0.4.0=r45h3697838_0 \
+ && micromamba clean -a -y \
+ && rm -rf /opt/r/x86_64-conda-linux-gnu /opt/r/libexec/gcc /opt/r/lib/gcc /opt/r/share/doc /opt/r/share/man \
+ && /opt/r/bin/Rscript -e 'library(lubridate); stopifnot(packageVersion("lubridate") == "1.9.5")'
+
 # ---- the container ----
 FROM python:3.12.15-slim-bookworm
 COPY --from=eclipse-temurin:21.0.12.1_1-jre-noble /opt/java/openjdk /opt/java/openjdk
@@ -56,7 +66,8 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /opt/node/node_modules /opt/node/node_modules
 COPY --from=dataprep /opt/python /opt/python
 COPY --from=dataprep /opt/dataprep /opt/dataprep
-COPY docker/parsers-requirements.txt /tmp/
+COPY --from=rlang /opt/r /opt/r
+COPY docker/parsers-requirements.txt docker/inferrers-requirements.txt /tmp/
 COPY pyproject.toml README.md /src/
 COPY src /src/src
 # curl: `scan` streams the WDC parts through it
@@ -66,8 +77,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
  && apt-get update && apt-get install -y --no-install-recommends postgresql-18 && rm -rf /var/lib/apt/lists/* \
- && pip install --no-cache-dir -r /tmp/parsers-requirements.txt \
- && pip install --no-cache-dir "/src[rebuild,models,parsers]" \
+ && pip install --no-cache-dir -r /tmp/parsers-requirements.txt -r /tmp/inferrers-requirements.txt \
+ && pip install --no-cache-dir "/src[rebuild,models,parsers,inferrers]" \
  && rm -rf /src /tmp/*.txt
 ENV MESSY_DATETIMES_DATA=/data \
     MESSY_DATETIMES_JAVA=/opt/java/openjdk/bin/java \
@@ -79,6 +90,7 @@ ENV MESSY_DATETIMES_DATA=/data \
     NODE_PATH=/opt/node/node_modules \
     MESSY_DATETIMES_DATAPREP_PYTHON=/opt/dataprep/bin/python \
     MESSY_DATETIMES_PG_BIN=/usr/lib/postgresql/18/bin \
+    MESSY_DATETIMES_RSCRIPT=/opt/r/bin/Rscript \
     PYTHONUNBUFFERED=1
 VOLUME /data
 WORKDIR /work

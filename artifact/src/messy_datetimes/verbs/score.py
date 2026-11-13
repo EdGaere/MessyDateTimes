@@ -27,6 +27,12 @@ as it refuses a missing row, unless --allow-missing.
     messy-datetimes score --tier silver --answers paper --system dateparser-null --boot 2000
     messy-datetimes score --tier silver --subsample --answers paper-subsample --system openai-gpt-5.4-mini__fs1
     messy-datetimes score --tier gold --answers paper --json gold_scores.json
+
+A column tier (`columns`; its rows carry column_id) is scored per cell, k and task instead, from answers per (column,
+k, held-out string), e.g. those of `infer`: messy_datetimes.column_scores.
+
+    messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers answers_lubridate_columns.jsonl --boot 2000
+    messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers transduction/phi-4-mini/answers.jsonl --on prompt
 """
 import json
 import re
@@ -63,6 +69,9 @@ def add_arguments(p):
     p.add_argument("--families", action="store_true", help="also print the score of each family")
     p.add_argument("--classes", action="store_true", help="also print the parsing task's lost records by error class")
     p.add_argument("--json", help="write every score (tasks, families, intervals) to this JSON file")
+    p.add_argument("--on", choices=["held_out", "prompt"],
+                   help="a column tier: score the held-out strings (default) or each column's first k prompt strings "
+                        "(transduction, and an induction function on its k values)")
     p.add_argument("--dump-rows", help="write one JSON line per scored row and system: label, answer, correct, weight")
     add_data_argument(p)
 
@@ -405,6 +414,9 @@ def report(result: Dict, show_families: bool, out=sys.stdout, show_classes: bool
 
 def main(a) -> int:
     rows = list(read_tier(a.tier, a.data))
+    if rows and "column_id" in rows[0]:                 # the column tier: per cell, k and task
+        from messy_datetimes import column_scores
+        return column_scores.main(a, rows)
     systems = load_answers(a.answers, a.data)
     if a.system:
         unknown = [s for s in a.system if s not in systems]

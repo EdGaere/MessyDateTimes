@@ -262,7 +262,8 @@ def resolve(system: str, model_name: str = None, reasoning: str = None) -> Dict:
     """
     :param system: a registry id or <backend>:<model>
     :param model_name: the model name to send (default: the registry's model; for vLLM the name the server serves)
-    :param reasoning: on, off or None (the model's default); off only for models with a reasoning switch (Qwen3)
+    :param reasoning: on, off or None (the model's default); off only for models with a reasoning switch (Qwen3, Claude
+        Haiku 5.5)
     :return: {"backend", "model", "request" (the sampling and length settings sent), "registry" (the entry or None)}
     """
     models = load("models")["models"]
@@ -284,6 +285,11 @@ def resolve(system: str, model_name: str = None, reasoning: str = None) -> Dict:
     request = {"vllm": {"max_tokens": MAX_TOKENS, "temperature": 0, "seed": 42},
                "openai": {"max_completion_tokens": MAX_TOKENS},
                "anthropic": {"max_tokens": MAX_TOKENS}}[backend]
+    # a vLLM sensitivity setting (round 5, 2026-11-07): MESSY_DATETIMES_VLLM_REPETITION_PENALTY, unset by default, so
+    # greedy decoding is unchanged; when set, the request (and so every index record) carries it
+    penalty = os.environ.get("MESSY_DATETIMES_VLLM_REPETITION_PENALTY")
+    if backend == "vllm" and penalty:
+        request = {**request, "repetition_penalty": float(penalty)}
     return {"backend": backend, "model": model_name or name, "request": request, "registry": None}
 
 
@@ -310,13 +316,19 @@ def proxy_variables() -> List[str]:
             if os.environ.get(v)]
 
 
+class ContextExceeded(RuntimeError):
+    """the prompt alone fills the server's context: no request is sent"""
+
+
 class Client:
     """one backend's chat endpoint over httpx; thread-safe, retried on rate limits, server errors and timeouts"""
 
     def __init__(self, backend: str, base_url: str = None, api_key_env: str = None, timeout: float = 600.0,
-                 retries: int = 3, transport=None):
+                 retries: int = 3, transport=None, fit_context: bool = False):
+        """fit_context: a vLLM request's max_tokens is cut to the context its prompt leaves (fit_context)"""
         import httpx
         self.backend = backend
+        self.fit = fit_context
         self.base_url = (base_url or DEFAULT_URL[backend]).rstrip("/")
         headers = {"content-type": "application/json"}
         if backend == "anthropic":
@@ -340,14 +352,14 @@ class Client:
         self.trust_env = not is_loopback(self.base_url)
         self.http = httpx.Client(headers=headers, timeout=timeout, transport=transport, trust_env=self.trust_env)
 
-    def payload(self, model: str, system: str, user: str, request: Dict) -> Tuple[str, Dict]:
-        """:return: (endpoint, JSON body) of one request"""
+    def payload(self, model: str, system: str, user: str, request: Dict,
+                turns: List[Tuple[str, str]] = ()) -> Tuple[str, Dict]:
+        """:return: (endpoint, JSON body) of one request; turns: (role, text) after the user prompt (a repair round)"""
+        messages = [{"role": "user", "content": user}] + [{"role": r, "content": t} for r, t in turns]
         if self.backend == "anthropic":
-            return f"{self.base_url}/messages", {"model": model, "system": system,
-                                                 "messages": [{"role": "user", "content": user}], **request}
-        return f"{self.base_url}/chat/completions", {"model": model, "messages": [{"role": "system", "content": system},
-                                                                                  {"role": "user", "content": user}],
-                                                     **request}
+            return f"{self.base_url}/messages", {"model": model, "system": system, "messages": messages, **request}
+        return f"{self.base_url}/chat/completions", {"model": model, "messages": [{"role": "system", "content": system}]
+                                                     + messages, **request}
 
     @staticmethod
     def reply(backend: str, body: Dict) -> Tuple[Optional[str], Dict]:
@@ -364,13 +376,44 @@ class Client:
                                                   "tokens_out": usage.get("completion_tokens"),
                                                   "stop": choice.get("finish_reason")}
 
-    def chat(self, model: str, system: str, user: str, request: Dict) -> Tuple[Optional[str], Dict]:
+    def fit_context(self, model: str, system: str, user: str, request: Dict,
+                    turns: List[Tuple[str, str]] = ()) -> Tuple[Dict, Dict]:
         """
-        :return: (reply text or None, info: ms of the successful attempt, tokens, stop reason, attempts); raises
-            RuntimeError when every attempt failed
+        a vLLM request whose prompt plus max_tokens exceeds the server's context (vLLM rejects it) gets the context
+        left as its max_tokens, counted by the server's /tokenize with the same chat template; any other backend, or a
+        server without /tokenize, keeps the request as it is
+        :return: (the request to send, {"prompt_tokens", "context", "max_tokens_sent"} or {}); raises ContextExceeded
+            when the prompt alone fills the context
+        """
+        if self.backend != "vllm" or "max_tokens" not in request:
+            return request, {}
+        root = self.base_url[:-3] if self.base_url.endswith("/v1") else self.base_url
+        _, body = self.payload(model, system, user, request, turns)
+        tok = {"model": model, "messages": body["messages"], "add_generation_prompt": True}
+        if "chat_template_kwargs" in request:
+            tok["chat_template_kwargs"] = request["chat_template_kwargs"]
+        try:
+            j = self.http.post(f"{root}/tokenize", json=tok, timeout=60.0).json()
+            count, context = int(j["count"]), int(j["max_model_len"])
+        except Exception:
+            return request, {}
+        fitted = min(request["max_tokens"], context - count)
+        if fitted < 1:
+            raise ContextExceeded(f"the prompt holds {count} tokens, the context {context}")
+        return {**request, "max_tokens": fitted}, {"prompt_tokens": count, "context": context, "max_tokens_sent": fitted}
+
+    def chat(self, model: str, system: str, user: str, request: Dict,
+             turns: List[Tuple[str, str]] = ()) -> Tuple[Optional[str], Dict]:
+        """
+        :return: (reply text or None, info: ms of the successful attempt, tokens, stop reason, attempts, and with
+            fit_context the context fit); raises RuntimeError when every attempt failed, ContextExceeded (with
+            fit_context) when the prompt alone fills the server's context
         """
         import httpx
-        url, body = self.payload(model, system, user, request)
+        fit = {}
+        if self.fit:
+            request, fit = self.fit_context(model, system, user, request, turns)
+        url, body = self.payload(model, system, user, request, turns)
         last = None
         for attempt in range(self.retries + 1):
             t0 = time.perf_counter()
@@ -379,7 +422,7 @@ class Client:
                 ms = 1000.0 * (time.perf_counter() - t0)
                 if r.status_code == 200:
                     text, info = self.reply(self.backend, r.json())
-                    return text, {"ms": ms, "attempts": attempt + 1, **info}
+                    return text, {"ms": ms, "attempts": attempt + 1, **info, **fit}
                 last = f"HTTP {r.status_code}: {r.text[:300]}"
                 if r.status_code not in (408, 409, 429) and r.status_code < 500:
                     break                                    # a request the endpoint rejects: no retry
@@ -424,7 +467,8 @@ def add_arguments(g):
     g.add_argument("--model-name", help="the model name to send (default: the registry's; for vLLM the name the server "
                                         "serves, e.g. microsoft/Phi-4-mini-instruct)")
     g.add_argument("--reasoning", choices=["on", "off"],
-                   help="Qwen3: off sends chat_template_kwargs enable_thinking=false (default: the model's own, on)")
+                   help="Qwen3: off sends chat_template_kwargs enable_thinking=false; Claude Haiku 5.5: off sends "
+                        "thinking {type: disabled} (default: the model's own, on)")
     g.add_argument("--max-tokens", type=int,
                    help=f"output cap (default {MAX_TOKENS}, as the paper; batched: 40 per value + 50, at most 32,000)")
     g.add_argument("--concurrency", type=int, default=1,

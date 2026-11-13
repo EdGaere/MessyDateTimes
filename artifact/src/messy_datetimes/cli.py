@@ -1,8 +1,9 @@
 """
-cli.py: messy-datetimes <verb>, the ten verbs of the paper's container table, in three groups.
+cli.py: messy-datetimes <verb>, the verbs of the paper's container table, in three groups.
 
     Inspect     parsers, models, prompts, compare     the systems, their settings and the comparator
-    Reproduce   run, score, sample                     the scores on the released tiers
+    Reproduce   run, score, sample, columns,          the scores on the released tiers; the column tier
+                generate, transduce, infer
     Rebuild     scan, pool, label                      bronze and silver from a WDC release
 
 Each verb is a module of messy_datetimes.verbs with HELP, add_arguments(parser) and main(args) -> exit code; it is
@@ -23,7 +24,11 @@ GROUPS = [
                    ("score", "Score answers as in Section 4.4"),
                    ("sample", "Draw a stratified sample; the defaults redraw silver"),
                    ("cascade", "Compose a parser followed by a language model from their answers (Section 5.4)"),
-                   ("batch", "Run and score in-prompt batching, k values per prompt (Section 5.5)")]),
+                   ("batch", "Run and score in-prompt batching, k values per prompt (Section 5.5)"),
+                   ("columns", "Draw the column tier: columns of m formats, prompt and held-out strings"),
+                   ("generate", "Have a language model write a parser per column and k (induction)"),
+                   ("transduce", "Have a language model answer a column's k values in one prompt (transduction)"),
+                   ("infer", "Run a deterministic inferrer per column and k (format once, parse many)")]),
     ("Rebuild", [("scan", "Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3)"),
                  ("pool", "Apply the other six filters of Table 3 and build the pool"),
                  ("label", "Label a tier: reader, second reader, conventions (Section 3.2)")]),

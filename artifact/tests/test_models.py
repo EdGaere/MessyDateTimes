@@ -31,6 +31,7 @@ def test_settings():
     assert {k for k in OPEN if "reasoning" in m[k]} == {"qwen3-0.6b", "qwen3-1.7b", "qwen3-4b"}
     assert m["qwen3-4b"]["reasoning"]["off"] == {"chat_template_kwargs": {"enable_thinking": False}}
     assert m["claude-haiku-5.5"]["model"] == "claude-haiku-5-5" and "temperature" not in m["claude-haiku-5.5"]["request"]
+    assert m["claude-haiku-5.5"]["reasoning"]["off"] == {"thinking": {"type": "disabled"}}
     assert m["gpt-5.4-mini"]["model"] == "gpt-5.4-mini-2026-03-17"
     assert m["gpt-5.4-nano"]["request"] == {"max_completion_tokens": 3000, "temperature": 1.0}
 

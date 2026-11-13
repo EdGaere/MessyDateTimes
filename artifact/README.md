@@ -43,6 +43,10 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | `sample` | Draw a stratified sample; the defaults redraw silver | `--by --per-stratum --seed` | `sample --by language --seed 7` |
 | `cascade` | Compose a parser followed by a language model from their answers (Section 5.4) | `--tier --answers --first --second --boot` | `cascade --tier silver --answers paper` |
 | `batch` | Run and score in-prompt batching, k values per prompt (Section 5.5) | `--tier --answers --system --k --composition` | `batch --tier silver --answers paper` |
+| `columns` | Draw the column tier: columns of m formats, prompt and held-out strings | `--m --scope --seed --columns` | `columns` |
+| `generate` | Have a language model write a parser per column and k (induction) | `--tier --system --plan --host` | `generate --tier columns_seed20261101.jsonl.gz --system claude-haiku-5.5` |
+| `transduce` | Have a language model answer a column's k values in one prompt (transduction) | `--tier --system --plan` | `transduce --tier columns_seed20261101.jsonl.gz --system qwen3-4b` |
+| `infer` | Run a deterministic inferrer per column and k (format once, parse many) | `--system --tier --k --cell` | `infer --system duckdb --tier columns_seed20261101.jsonl.gz` |
 | *Rebuild* | | | |
 | `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3) | `--release --out` | `scan --release 2024-12` |
 | `pool` | Apply the other six filters of Table 3 and build the pool | `--scan --out` | `pool --scan scan/` |
@@ -209,6 +213,26 @@ The date-typed records of WDC 2024-12 by outcome of the filters of the paper's f
 | Date-typed records | 5,058,773,222 | 100.0 |
 
 <!-- paper-tables:end -->
+
+## The column tier: a parser written per column
+
+The column-level systems read k values of a column, produce a format or a parser once, and then read the column's
+held-out strings. The pool records no page or host, so a column is drawn from the pool: m = 1, 2, 3 or 10 formats,
+within one family or across families, up to 1,000 prompt strings and 100 held-out strings.
+
+```
+messy-datetimes columns                                                        # the paper's tier, seed 20261101
+messy-datetimes generate --tier columns_seed20261101.jsonl.gz --system claude-haiku-5.5 --host API --out functions
+messy-datetimes run --system induction:functions/claude-haiku-5.5 --tier columns_seed20261101.jsonl.gz --workers 12
+messy-datetimes infer --system duckdb --tier columns_seed20261101.jsonl.gz     # also polars, pandas, pandas-utc,
+                                                                               # lubridate, hi-dateinfer, dateparser-strict
+messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers answers_duckdb_columns.jsonl --boot 2000
+messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers <answers> --on prompt   # the fitted k values
+```
+
+`generate` sends the k values and the conventions, never a label; the reply's function runs in a sandbox (standard
+library only, 2 s per call) and is repaired once on an exception. `infer` runs single-threaded. The image pins pandas
+3.1.1 as for the per-value parsers; the paper's column runs of 2026-11-02 used pandas 3.1.0.
 
 ## Rebuilding the benchmark
 

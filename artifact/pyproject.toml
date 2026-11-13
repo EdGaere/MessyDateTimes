@@ -25,6 +25,10 @@ models = ["httpx>=0.27"]
 parsers = ["dateparser==1.4.1", "fuzzy-date==0.7.0", "duckdb==1.4.4", "python-dateutil==2.9.0.post0",
            "pytz==2025.1", "regex==2024.11.6", "tzlocal==5.4.4",
            "pandas==3.1.1", "polars==2.1.0", "psycopg[binary]==3.3.8"]
+# the deterministic column inferrers (the column tier): each infers a format from k values and parses the held-out ones;
+# lubridate runs in R (/opt/r in the image). pandas is pinned as in [parsers] (3.1.1); the paper's column runs of
+# 2026-11-02 used pandas 3.1.0
+inferrers = ["hi-dateinfer==0.4.6", "pandas==3.1.1", "polars==2.1.0", "duckdb==1.4.4"]
 test = ["pytest>=8", "hypothesis>=6"]
 
 [project.scripts]
@@ -35,7 +39,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 messy_datetimes = ["SHA256SUMS", "data/*.json", "registry/*.json", "registry/*.md", "runners/*.js", "runners/*.java",
-                   "runners/*.json", "rebuild/data/*"]
+                   "runners/*.json", "runners/*.R", "rebuild/data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
