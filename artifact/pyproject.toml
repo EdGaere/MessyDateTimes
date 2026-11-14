@@ -38,7 +38,7 @@ messy-datetimes = "messy_datetimes.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-messy_datetimes = ["SHA256SUMS", "data/*.json", "registry/*.json", "registry/*.md", "runners/*.js", "runners/*.java",
+messy_datetimes = ["SHA256SUMS", "data/*.json", "data/*.csv.gz", "registry/*.json", "registry/*.md", "runners/*.js", "runners/*.java",
                    "runners/*.json", "runners/*.R", "rebuild/data/*"]
 
 [tool.pytest.ini_options]

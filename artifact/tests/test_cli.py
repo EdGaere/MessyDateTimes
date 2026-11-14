@@ -10,7 +10,8 @@ from pytest import mark
 
 from messy_datetimes.cli import GROUPS, main
 
-TABLE_6 = ["parsers", "models", "prompts", "compare", "run", "score", "sample", "cascade", "batch", "columns", "generate", "transduce", "infer", "scan", "pool", "label"]
+TABLE_6 = ["parsers", "models", "prompts", "compare", "run", "score", "sample", "cascade", "batch", "columns", "generate", "transduce", "infer", "coverage", "scan", "pool", "label"]
+# coverage (review item E11, the README's "Coverage against tabular files") is not in the paper's table
 
 
 def test_the_verbs_of_table_6():

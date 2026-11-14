@@ -3,7 +3,7 @@ cli.py: messy-datetimes <verb>, the verbs of the paper's container table, in thr
 
     Inspect     parsers, models, prompts, compare     the systems, their settings and the comparator
     Reproduce   run, score, sample, columns,          the scores on the released tiers; the column tier
-                generate, transduce, infer
+                generate, transduce, infer, coverage
     Rebuild     scan, pool, label                      bronze and silver from a WDC release
 
 Each verb is a module of messy_datetimes.verbs with HELP, add_arguments(parser) and main(args) -> exit code; it is
@@ -28,7 +28,8 @@ GROUPS = [
                    ("columns", "Draw the column tier: columns of m formats, prompt and held-out strings"),
                    ("generate", "Have a language model write a parser per column and k (induction)"),
                    ("transduce", "Have a language model answer a column's k values in one prompt (transduction)"),
-                   ("infer", "Run a deterministic inferrer per column and k (format once, parse many)")]),
+                   ("infer", "Run a deterministic inferrer per column and k (format once, parse many)"),
+                   ("coverage", "Recompute the coverage of public tabular files by the web pool from stored counts")]),
     ("Rebuild", [("scan", "Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3)"),
                  ("pool", "Apply the other six filters of Table 3 and build the pool"),
                  ("label", "Label a tier: reader, second reader, conventions (Section 3.2)")]),
