@@ -157,9 +157,10 @@ def test_verb_on_synthetic_files(tmp_path, monkeypatch):
             f.write(json.dumps(r) + "\n")
     with gzip.open(tmp_path / "messy_datetimes_sampling_state.json.gz", "wt") as f:
         json.dump(frame.state, f)
-    with gzip.open(tmp_path / "messy_datetimes_bronze.jsonl.gz", "wt") as f:
-        for r in BRONZE:
-            f.write(json.dumps(r) + "\n")
+    for k, part in enumerate(tiers.BRONZE_PARTS):       # the release's four parts, all present: the verb reads them
+        with gzip.open(tmp_path / part, "wt") as f:     # from --data and never reaches the network
+            for r in (BRONZE if k == 0 else []):
+                f.write(json.dumps(r) + "\n")
     monkeypatch.setattr(tiers, "checksums", lambda: {})
     out = tmp_path / "s.jsonl.gz"
     assert main(["sample", "--by", "language", "--seed", "3", "--per-stratum", "2", "--data", str(tmp_path), "--out", str(out)]) == 0

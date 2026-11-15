@@ -125,6 +125,11 @@ Also reported, per frame: the filter table (candidates, share removed by each fi
 share is 84.1%); the family mix beside the web's, with the rank correlation; the 30 most frequent uncovered
 patterns with occurrences, number of sources and three verbatim examples.
 
+Amended after the full run (owner's review of 2026-11-14; no figure changes): the residue table lists the 30 uncovered
+patterns found in the most sources, ties broken by occurrences (the 30 most frequent stay in the JSON as
+`residue_by_occurrences`); GitTables sources, GitHub accounts, are not named; beside each weighting the largest share
+of its weight one source holds.
+
 ## 5. Questionnaire rounds
 
 New formats are judged in descending order of their weight in the headline (the sum over sources of the format's
@@ -133,13 +138,22 @@ when the two bounds of the headline (unjudged as covered, unjudged as uncovered)
 of each other, or after one day of questionnaire time, whichever comes first. If the day ends first, both bounds
 are reported as the result.
 
+Amended 2026-11-15 (owner's decision, after the residue ranked by sources showed case numbers, decimals and a whole CSV
+row admitted as datetimes): a second reading by the same reader judges every format of the pool that the web pool does
+not hold, under both rules and whether or not its pattern is covered, with the same questionnaire plus the names of the
+format's columns and up to five of its strings (`cov_rejudge.py`). A format leaves the pool when the second reading
+gives it another fate; no format enters the pool through it. The figures after the second reading replace those before.
+
 ## 6. Conclusions under the tabular mix
 
 No new inference. With the per-family accuracies of the silver tier, Both is recomputed for each system with the
 tabular pool's family shares as weights, the shares taken with equal weight per source. Values whose pattern is
 not in the web pool are left out; their share is stated. Reported: the change per system against the
 web-weighted Both; the frontier of Section 5.1 under tabular weights, with the rows that enter and leave; whether
-any system meets both thresholds of Section 5.1 (at most 100 ms per value, Both of at least 99%). Caveat, stated
+any system meets both thresholds of Section 5.1 (at most 100 ms per value, Both of at least 99%). Amended 2026-11-14 (owner): every Both under either weighting, and the change, carries a 95% bootstrap interval
+(2,000 paired draws: the formats of the silver tier redrawn inside each family as the scorer does, and the tabular
+sources redrawn independently); a change of order between two systems counts as supported when the interval of their
+difference excludes zero under both weightings, on opposite sides. Caveat, stated
 in the output: the mix of formats inside a family may differ between the two sources. Section 5.1 of the paper is
 not changed by this task.
 
