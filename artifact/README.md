@@ -659,13 +659,13 @@ HeidelTime's standalone distribution requires TreeTagger, whose licence excludes
 <!-- coverage_tabular:begin -->
 ## Coverage against tabular files
 
-Review item E11; protocol in `docs/coverage_protocol.md`. Run: full. Code: paper `420b576+uncommitted`, artefact `17e6fd2`. Every figure below is in `coverage_tabular.json` with numerator and denominator.
+Review item E11; protocol in `docs/coverage_protocol.md`. Run: full. Code: paper `8ff62d4`, artefact `294f144`. Every figure below is in `coverage_tabular.json` with numerator and denominator.
 
 **The candidate rule is unverified**: the hand check of 150 candidate values (`coverage_candidates_sheet.csv`) has not returned.
 
 The frames are public tabular files (CSV and TSV text files; cells typed as dates inside Excel or parquet are out of scope). They are not a sample of database loads, and enterprise data stays unmeasured.
 
-**Headline.** Pattern coverage under rule A, all four frames, equal weight per source: **92.1%** with the unjudged values counted as uncovered, **93.2%** with them counted as covered (95% bootstrap intervals over sources 90.9 to 93.4 and 92.0 to 94.3; 1,480 sources, 20,700 columns, 28,429,427 pool values, 477,939 unjudged).
+**Headline.** Pattern coverage under rule A, all four frames, equal weight per source: **91.5%** with the unjudged values counted as uncovered, **92.5%** with them counted as covered (95% bootstrap intervals over sources 90.1 to 92.8 and 91.3 to 93.7; 1,489 sources, 20,736 columns, 28,429,874 pool values, 477,939 unjudged).
 
 To recompute the coverage figures: `messy-datetimes coverage`. The files carry the licences of their publishers and are not redistributed, nor are their values or column names; the package holds counts per column (`data/coverage_column_counts.csv.gz`: pool cells, those whose format, pattern and named family occur in the web pool, unjudged cells; sources and columns as numbers) and the figures (`data/coverage_tabular.json`). The filter table, the family mix and the residue below need the files and are stored as computed.
 
@@ -682,6 +682,17 @@ Common Crawl is a seeded draw of 100,000 of the survey's 1,014,252 fetched files
 
 Secondary row, pilot (5,000 files per frame, before the protocol, under the first and wider word list that also held bare `time`, `start`, `end` and the list's equivalents in eleven languages, 5,000 new formats judged): pattern coverage 64.6% to 97.3% with equal weight per source, 95.6% to 98.3% per cell, on 20,324,649 pool values. The narrowed list trades recall for precision.
 
+**Sensitivity row, second reading (2026-11-15; protocol, deviation of that date).** Code: paper `8ff62d4`, artefact `294f144`. The reader judged again every format of the pool that the web pool does not hold, shown the names of its columns (with their cell counts) and up to five of its strings (`cov_rejudge.py`); a format leaves the pool when this reading gives it another fate, and none enters. The figures above and below are the first reading's and stay the result; this row shows what the second reading changes.
+
+| Rule | Formats read | Left the pool | Cells | Pattern coverage per source, first reading (the result) | Per source, second reading | Per cell, first reading | Per cell, second reading |
+|---|---:|---:|---:|---|---|---|---|
+| A | 1,139 | 52 | 447 | 91.5 to 92.5 | 92.1 to 93.2 | 97.5 to 99.2 | 97.5 to 99.2 |
+| B | 3,223 | 1,732 | 2,509,190 | 77.2 to 80.9 | 87.2 to 91.9 | 81.8 to 83.7 | 83.5 to 85.4 |
+
+Rule A: 416 cells to datetime with surrounding text, url or several dates, 31 cells to neither a date nor a time. The formats that left with the most cells: `9999ca` (117); `uke 99 9999` (87); `uke 9 9999` (16); `-99 / 99 (Auguste)` (14); `9/99/99 (MT)` (13). Under the tabular family mix 103 of 741 pairs of systems change order, 11 of them outside the intervals; no system meets both thresholds (0 draws with one).
+
+Rule B: 2,236,085 cells to neither a date nor a time, 273,105 cells to datetime with surrounding text, url or several dates. The formats that left with the most cells: `9999S999999` (401,859); `999/9999` (358,601); `XII Giugno` (262,728); `99. týden 9999` (249,707); `999999 / 9999` (144,158). Under the tabular family mix 95 of 741 pairs of systems change order, 10 of them outside the intervals; no system meets both thresholds (5 draws with one).
+
 ### Rule A: column name
 
 Filter table (the analogue of Table 3; % of the candidate cells; the web's canonical share is 84.1%). The filter on four schema.org property names has no tabular analogue and removes nothing.
@@ -691,38 +702,36 @@ Filter table (the analogue of Table 3; % of the candidate cells; the web's canon
 | Candidate cells | 9,189,185 | 2,555,922 | 156,162,455 | 63,701,934 | 231,609,496 |
 | Canonical ISO 8601 | 3,456,344 (37.6) | 1,393,837 (54.5) | 94,883,986 (60.8) | 53,479,430 (84.0) | 153,213,597 (66.2) |
 | Placeholder dates and epoch timestamps | 27,523 (0.3) | 640,011 (25.0) | 7,819,297 (5.0) | 5,209 (0.0) | 8,492,040 (3.7) |
-| Datetime with surrounding text, URL or several dates | 324,123 (3.5) | 17,478 (0.7) | 1,898,216 (1.2) | 2,225 (0.0) | 2,242,042 (1.0) |
-| Neither a date nor a time | 168,262 (1.8) | 20,227 (0.8) | 2,409,164 (1.5) | 1,967,519 (3.1) | 4,565,172 (2.0) |
+| Datetime with surrounding text, URL or several dates | 323,703 (3.5) | 17,477 (0.7) | 1,898,216 (1.2) | 2,225 (0.0) | 2,241,621 (1.0) |
+| Neither a date nor a time | 168,250 (1.8) | 20,209 (0.8) | 2,409,163 (1.5) | 1,967,519 (3.1) | 4,565,141 (2.0) |
 | Near-canonical ISO 8601 | 2,247,228 (24.5) | 210,072 (8.2) | 12,574,924 (8.1) | 6,194,286 (9.7) | 21,226,510 (9.2) |
-| Order-ambiguous numeric dates | 801,004 (8.7) | 84,475 (3.3) | 11,862,801 (7.6) | 214,489 (0.3) | 12,962,769 (5.6) |
+| Order-ambiguous numeric dates | 801,009 (8.7) | 84,475 (3.3) | 11,862,801 (7.6) | 214,489 (0.3) | 12,962,774 (5.6) |
 | Unjudged (new format, no answer) | 117,765 (1.3) | 238 (0.0) | 359,869 (0.2) | 67 (0.0) | 477,939 (0.2) |
-| Tabular pool | 2,046,936 (22.3) | 189,584 (7.4) | 24,354,198 (15.6) | 1,838,709 (2.9) | 28,429,427 (12.3) |
+| Tabular pool | 2,047,363 (22.3) | 189,603 (7.4) | 24,354,199 (15.6) | 1,838,709 (2.9) | 28,429,874 (12.3) |
 
 Coverage, % (unjudged counted as uncovered to unjudged counted as covered; 95% bootstrap interval over sources of each bound in brackets).
 
 | Frame | Weighting | Format | Pattern | Family (named) | Sources | Largest source, share of the weighting |
 |---|---|---|---|---|---:|---|
-| Common Crawl CSV | equal weight per source | 87.8 to 89.0 [85.8–89.9; 87.0–90.9] | 93.3 to 94.4 [91.7–94.7; 93.0–95.7] | 98.0 to 99.1 [97.0–98.8; 98.4–99.6] | 831 | every source 1/831 (0.12%) |
-| Common Crawl CSV | equal weight per column | 91.1 to 95.9 [83.0–95.8; 92.6–97.7] | 93.5 to 98.3 [86.2–97.7; 96.7–99.1] | 95.1 to 99.9 [88.3–99.2; 99.9–100.0] | 831 | www.navarra.es, 20.9% of the columns |
-| Common Crawl CSV | per cell occurrence | 85.8 to 91.2 [75.5–94.0; 81.6–98.0] | 90.3 to 95.8 [81.0–97.0; 88.0–99.5] | 94.6 to 100.0 [88.8–98.7; 100.0–100.0] | 831 | publicpay.ca.gov, 8.8% of the cells |
-| GitTables | equal weight per source | 86.9 to 86.9 [84.2–89.7; 84.2–89.7] | 90.5 to 90.5 [87.9–93.0; 87.9–93.0] | 99.6 to 99.6 [99.0–100.0; 99.0–100.0] | 514 | every source 1/514 (0.19%) |
-| GitTables | equal weight per column | 92.3 to 92.3 [84.8–96.4; 84.8–96.5] | 93.7 to 93.7 [86.9–97.6; 87.0–97.6] | 99.9 to 99.9 [99.7–100.0; 99.7–100.0] | 514 | one GitHub owner (name withheld), 12.2% of the columns |
-| GitTables | per cell occurrence | 94.7 to 94.8 [85.1–98.0; 85.1–98.2] | 95.2 to 95.3 [86.2–98.4; 86.2–98.5] | 99.8 to 99.9 [99.6–100.0; 99.7–100.0] | 514 | one GitHub owner (name withheld), 38.1% of the cells |
-| data.europa.eu | equal weight per source | 89.7 to 94.6 [84.4–94.3; 90.8–97.9] | 90.6 to 95.5 [85.7–95.0; 92.0–98.4] | 95.0 to 99.9 [91.3–98.3; 99.7–100.0] | 122 | every source 1/122 (0.82%) |
-| data.europa.eu | equal weight per column | 95.7 to 99.0 [88.8–98.2; 97.3–99.6] | 95.7 to 99.0 [89.0–98.3; 97.4–99.6] | 96.7 to 100.0 [91.0–98.9; 100.0–100.0] | 122 | umweltanwendungen.schleswig-holstein.de, 26.1% of the columns |
-| data.europa.eu | per cell occurrence | 97.7 to 99.2 [87.9–99.5; 95.7–99.9] | 98.0 to 99.4 [88.6–99.6; 96.7–99.9] | 98.5 to 100.0 [90.4–99.8; 99.9–100.0] | 122 | umweltanwendungen.schleswig-holstein.de, 63.5% of the cells |
+| Common Crawl CSV | equal weight per source | 87.0 to 88.1 [84.8–89.1; 85.9–90.2] | 92.3 to 93.4 [90.6–93.9; 91.9–94.9] | 97.7 to 98.8 [96.7–98.6; 98.0–99.5] | 838 | every source 1/838 (0.12%) |
+| Common Crawl CSV | equal weight per column | 90.8 to 95.6 [82.2–95.7; 92.2–97.6] | 93.2 to 98.0 [85.1–97.5; 96.2–98.9] | 95.1 to 99.9 [87.5–99.2; 99.8–100.0] | 838 | www.navarra.es, 20.9% of the columns |
+| Common Crawl CSV | per cell occurrence | 85.8 to 91.2 [75.6–94.1; 81.5–97.9] | 90.3 to 95.8 [81.7–96.8; 88.3–99.5] | 94.6 to 100.0 [88.5–98.7; 100.0–100.0] | 838 | publicpay.ca.gov, 8.8% of the cells |
+| GitTables | equal weight per source | 86.6 to 86.6 [83.6–89.4; 83.6–89.4] | 90.1 to 90.1 [87.5–92.6; 87.5–92.6] | 99.6 to 99.6 [99.0–100.0; 99.0–100.0] | 516 | every source 1/516 (0.19%) |
+| GitTables | equal weight per column | 92.1 to 92.1 [84.3–96.3; 84.3–96.4] | 93.5 to 93.6 [86.5–97.4; 86.5–97.4] | 99.9 to 99.9 [99.7–100.0; 99.7–100.0] | 516 | one GitHub owner (name withheld), 12.2% of the columns |
+| GitTables | per cell occurrence | 94.7 to 94.8 [85.7–98.0; 85.7–98.2] | 95.2 to 95.3 [86.6–98.3; 86.6–98.5] | 99.8 to 99.9 [99.6–100.0; 99.7–100.0] | 516 | one GitHub owner (name withheld), 38.1% of the cells |
+| data.europa.eu | equal weight per source | 89.7 to 94.6 [84.6–94.3; 90.5–97.9] | 90.6 to 95.5 [85.4–95.1; 91.9–98.5] | 95.0 to 99.9 [90.9–98.2; 99.7–100.0] | 122 | every source 1/122 (0.82%) |
+| data.europa.eu | equal weight per column | 95.7 to 99.0 [88.7–98.2; 97.4–99.6] | 95.7 to 99.0 [88.8–98.2; 97.5–99.7] | 96.7 to 100.0 [90.9–98.8; 100.0–100.0] | 122 | umweltanwendungen.schleswig-holstein.de, 26.1% of the columns |
+| data.europa.eu | per cell occurrence | 97.7 to 99.2 [87.8–99.5; 96.0–99.9] | 98.0 to 99.4 [88.5–99.6; 96.8–99.9] | 98.5 to 100.0 [90.5–99.8; 99.9–100.0] | 122 | umweltanwendungen.schleswig-holstein.de, 63.5% of the cells |
 | opendata.swiss | equal weight per source | 99.6 to 99.6 [98.7–100.0; 98.7–100.0] | 100.0 to 100.0 [100.0–100.0; 100.0–100.0] | 100.0 to 100.0 [100.0–100.0; 100.0–100.0] | 13 | every source 1/13 (7.7%) |
-| opendata.swiss | equal weight per column | 96.9 to 99.2 [94.0–100.0; 98.4–100.0] | 97.7 to 100.0 [95.5–100.0; 100.0–100.0] | 97.7 to 100.0 [95.5–100.0; 100.0–100.0] | 13 | envidat, 39.4% of the columns |
+| opendata.swiss | equal weight per column | 96.9 to 99.2 [94.2–100.0; 98.5–100.0] | 97.7 to 100.0 [95.7–100.0; 100.0–100.0] | 97.7 to 100.0 [95.7–100.0; 100.0–100.0] | 13 | envidat, 39.4% of the columns |
 | opendata.swiss | per cell occurrence | 96.8 to 96.8 [94.8–100.0; 94.8–100.0] | 100.0 to 100.0 [100.0–100.0; 100.0–100.0] | 100.0 to 100.0 [100.0–100.0; 100.0–100.0] | 13 | kanton-basel-stadt, 58.9% of the cells |
-| All four frames | equal weight per source | 87.8 to 88.8 [86.3–89.4; 87.4–90.3] | 92.1 to 93.2 [90.9–93.4; 92.0–94.3] | 98.3 to 99.4 [97.7–98.9; 98.9–99.7] | 1,480 | every source 1/1,480 (0.068%) |
-| All four frames | equal weight per column | 91.9 to 95.8 [86.4–95.5; 93.2–97.3] | 93.8 to 97.7 [88.8–97.1; 96.1–98.6] | 96.1 to 99.9 [91.6–99.0; 99.9–100.0] | 1,480 | www.navarra.es, 14.7% of the columns |
-| All four frames | per cell occurrence | 96.8 to 98.4 [88.4–98.9; 94.6–99.5] | 97.5 to 99.2 [90.3–99.3; 96.6–99.8] | 98.3 to 100.0 [92.7–99.6; 99.9–100.0] | 1,480 | umweltanwendungen.schleswig-holstein.de, 54.3% of the cells |
+| All four frames | equal weight per source | 87.2 to 88.2 [85.4–88.8; 86.6–89.7] | 91.5 to 92.5 [90.1–92.8; 91.3–93.7] | 98.2 to 99.2 [97.5–98.8; 98.7–99.6] | 1,489 | every source 1/1,489 (0.067%) |
+| All four frames | equal weight per column | 91.7 to 95.6 [86.6–95.4; 93.0–97.2] | 93.6 to 97.5 [88.9–96.9; 95.8–98.5] | 96.1 to 99.9 [91.8–98.9; 99.9–100.0] | 1,489 | www.navarra.es, 14.6% of the columns |
+| All four frames | per cell occurrence | 96.8 to 98.4 [88.7–98.8; 94.6–99.5] | 97.5 to 99.2 [90.4–99.2; 96.6–99.8] | 98.3 to 100.0 [92.8–99.6; 99.9–100.0] | 1,489 | umweltanwendungen.schleswig-holstein.de, 54.3% of the cells |
 
-Unjudged: 0.21% of the candidate cells, in 224,805 formats. Pool: 3,284 formats, 1,089 of them not in the web pool; 232 patterns not in the web pool.
+Unjudged: 0.21% of the candidate cells, in 224,805 formats. Pool: 3,336 formats, 1,141 of them not in the web pool; 266 patterns not in the web pool.
 
-Second reading (owner's decision of 2026-11-15): the reader judged again every format of the pool that the web pool does not hold, shown the names of its columns and up to five of its strings (`cov_rejudge.py`); a format leaves the pool when this reading gives it another fate, and none enters. 52 of 1,139 formats left the pool, 447 cells: 416 to datetime with surrounding text, url or several dates, 31 to neither a date nor a time. The tables above and below are after the second reading.
-
-Family mix (equal weight per source, pattern-covered values; 49 of the 100 families occur; rank correlation with the web shares 0.71).
+Family mix (equal weight per source, pattern-covered values; 50 of the 100 families occur; rank correlation with the web shares 0.71).
 
 | Family | Tabular, per source % | Tabular, per cell % | Web % |
 |---|---:|---:|---:|
@@ -742,7 +751,7 @@ Family mix (equal weight per source, pattern-covered values; 49 of the 100 famil
 | name M-D-Y \| Latin \| weekday \| 24h \| zone | 0.8 | 0.0 | 0.8 |
 | name D-M-Y \| Latin \| weekday \| 24h \| zone | 0.7 | 0.0 | 0.8 |
 
-Residue: the 30 patterns not in the web pool that occur in the most sources, ties broken by occurrences (232 such patterns, 237,395 cells).
+Residue: the 30 patterns not in the web pool that occur in the most sources, ties broken by occurrences (266 such patterns, 237,842 cells).
 
 | Pattern | Sources | Occurrences | Examples |
 |---|---:|---:|---|
@@ -757,14 +766,17 @@ Residue: the 30 patterns not in the web pool that occur in the most sources, tie
 | `EEE MMM 99 99:99:99 9999 -9999` | 3 | 110 | `Fri Apr 14 12:13:56 2017 -0700`; `Mon Dec 12 10:09:19 2016 -0800`; `Fri Sep 16 13:39:46 2016 -0700` |
 | `9999/99/99 9:99:99 a z` | 3 | 92 | `2014/07/07 1:59:36 pm CET`; `2014/07/07 2:01:23 pm CET`; `2014/07/07 2:02:06 pm CET` |
 | `9999_MMM_99_9999` | 3 | 80 | `2018_Dec_06_1508`; `2018_Dec_06_1324`; `2019_Mar_28_1314` |
-| `MMMM 9999;;` | 3 | 58 | `June 1984;;`; `March 2013;;`; `May 1975;;` |
+| `MMMM 9999;;` | 3 | 61 | `June 1984;;`; `March 2013;;`; `July 2019;;` |
 | `9/99/9999, 99:99:99:999 a` | 3 | 3 | `1/19/1970, 07:11:33:699 AM` |
+| `9999999;Órganos de gobierno;;;nothing;;<p><span style="text-` | 3 | 3 | `1227832;Órganos de gobierno;;;nothing;;<p><span style="text-`; `1082446;Órganos de gobierno;;;nothing;;<p><span style="text-`; `1207416;Órganos de gobierno;;;nothing;;<p><span style="text-` |
 | `9999-Q9` | 2 | 57,099 | `2025-Q2`; `2025-Q3`; `2025-Q4` |
 | `99:99:99.9999` | 2 | 3,565 | `09:23:44.0112`; `09:23:44.0122`; `15:57:48.9778` |
 | `99:99.9` | 2 | 125 | `09:18.2`; `44:25.0`; `44:25.1` |
 | `9999/99/99 9:99:99 a z-9` | 2 | 43 | `2017/04/20 8:05:37 pm GMT-6`; `2017/04/21 2:57:27 pm GMT-6`; `2017/04/24 1:11:15 pm GMT-6` |
 | `9999/99/99 99:99:99.999+99` | 2 | 28 | `2018/10/19 11:23:59.121+00`; `2020/10/05 13:37:07.046+00`; `2020/10/02 08:12:15.934+00` |
 | `99:99:99, 9 MMMM 9999` | 2 | 27 | `15:13:00, 4 January 2024`; `14:24:23, 8 August 2023`; `08:21:17, 9 August 2023` |
+| `9/99/99 (z)` | 2 | 13 | `9/16/22 (MT)`; `1/18/20 (MT)`; `2/14/20 (MT)` |
+| `9999-luku` | 2 | 11 | `1960-luku`; `1930-luku`; `1920-luku` |
 | `9999/99/99 99:99:99 a z-9` | 2 | 9 | `2017/04/20 11:46:29 pm GMT-6`; `2017/04/22 11:42:56 pm GMT-6`; `2017/07/28 11:03:38 am GMT-4` |
 | `99.9999.` | 1 | 14,647 | `10.2018.` |
 | `9999_99` | 1 | 9,457 | `2014_08`; `2009_06`; `2014_11` |
@@ -773,9 +785,6 @@ Residue: the 30 patterns not in the web pool that occur in the most sources, tie
 | `9999Q9` | 1 | 2,809 | `1999Q1`; `2001Q2`; `2001Q3` |
 | `9999T9` | 1 | 1,741 | `1999T1`; `2001T2`; `2001T3` |
 | `99:99:99.999` | 1 | 1,662 | `00:01:26.888`; `00:02:34.986`; `00:03:45.086` |
-| `ap, 9999` | 1 | 1,602 | `ap, 1906` |
-| `99.99.9999. 99.99.99` | 1 | 1,103 | `13.12.2024. 00.00.00`; `29.12.2025. 00.00.00`; `30.10.2025. 00.00.00` |
-| `9999/99/99T99:99:99z` | 1 | 1,088 | `2019/04/01T00:00:42z`; `2019/04/01T00:02:02z`; `2019/04/01T00:03:22z` |
 
 ### Rule B: cell content (robustness; never pooled with rule A)
 
@@ -786,45 +795,43 @@ Filter table (the analogue of Table 3; % of the candidate cells; the web's canon
 | Candidate cells | 9,854,747 | 988,257 | 591,393,091 | 131,709,254 | 733,945,349 |
 | Canonical ISO 8601 | 4,714,334 (47.8) | 374,161 (37.9) | 397,864,812 (67.3) | 99,769,964 (75.8) | 502,723,271 (68.5) |
 | Placeholder dates and epoch timestamps | 2,316 (0.0) | 565 (0.1) | 398,191 (0.1) | 38,064 (0.0) | 439,136 (0.1) |
-| Datetime with surrounding text, URL or several dates | 1,368,201 (13.9) | 253,348 (25.6) | 17,983,162 (3.0) | 4,562,541 (3.5) | 24,167,252 (3.3) |
-| Neither a date nor a time | 721,991 (7.3) | 36,461 (3.7) | 12,356,838 (2.1) | 2,226,866 (1.7) | 15,342,156 (2.1) |
+| Datetime with surrounding text, URL or several dates | 1,364,049 (13.8) | 251,134 (25.4) | 17,716,699 (3.0) | 4,562,163 (3.5) | 23,894,045 (3.3) |
+| Neither a date nor a time | 594,404 (6.0) | 29,612 (3.0) | 10,312,622 (1.7) | 2,169,387 (1.6) | 13,106,025 (1.8) |
 | Near-canonical ISO 8601 | 358,581 (3.6) | 168,166 (17.0) | 30,945,909 (5.2) | 17,890,809 (13.6) | 49,363,465 (6.7) |
-| Order-ambiguous numeric dates | 463,343 (4.7) | 38,236 (3.9) | 18,018,442 (3.0) | 515,161 (0.4) | 19,035,182 (2.6) |
+| Order-ambiguous numeric dates | 463,445 (4.7) | 38,240 (3.9) | 18,018,484 (3.0) | 515,161 (0.4) | 19,035,330 (2.6) |
 | Unjudged (new format, no answer) | 248,381 (2.5) | 11,561 (1.2) | 1,732,805 (0.3) | 327,747 (0.2) | 2,320,494 (0.3) |
-| Tabular pool | 1,977,600 (20.1) | 105,759 (10.7) | 112,092,932 (19.0) | 6,378,102 (4.8) | 120,554,393 (16.4) |
+| Tabular pool | 2,109,237 (21.4) | 114,818 (11.6) | 114,403,569 (19.3) | 6,435,959 (4.9) | 123,063,583 (16.8) |
 
 Coverage, % (unjudged counted as uncovered to unjudged counted as covered; 95% bootstrap interval over sources of each bound in brackets).
 
 | Frame | Weighting | Format | Pattern | Family (named) | Sources | Largest source, share of the weighting |
 |---|---|---|---|---|---:|---|
-| Common Crawl CSV | equal weight per source | 82.8 to 86.2 [80.7–84.9; 84.3–88.1] | 89.7 to 93.1 [88.0–91.3; 91.7–94.4] | 96.5 to 99.9 [95.5–97.5; 99.7–100.0] | 1,103 | every source 1/1,103 (0.091%) |
-| Common Crawl CSV | equal weight per column | 58.3 to 84.0 [37.7–78.1; 65.3–96.6] | 59.8 to 85.5 [39.1–79.7; 66.8–98.0] | 74.3 to 100.0 [58.9–86.1; 100.0–100.0] | 1,103 | ceqanet.opr.ca.gov, 15.4% of the columns |
-| Common Crawl CSV | per cell occurrence | 57.9 to 69.1 [46.5–70.4; 57.4–80.7] | 71.4 to 82.6 [58.5–83.5; 70.5–92.7] | 88.8 to 100.0 [79.0–95.3; 99.8–100.0] | 1,103 | sdw-wsrest.ecb.europa.eu, 5.2% of the cells |
-| GitTables | equal weight per source | 78.9 to 80.0 [74.0–83.6; 75.2–84.6] | 86.8 to 87.9 [82.5–90.8; 83.6–91.7] | 98.9 to 100.0 [97.5–100.0; 100.0–100.0] | 238 | every source 1/238 (0.42%) |
-| GitTables | equal weight per column | 49.5 to 96.7 [20.8–94.7; 91.5–98.0] | 50.4 to 97.5 [21.3–96.3; 94.1–98.6] | 52.8 to 100.0 [23.6–99.2; 100.0–100.0] | 238 | one GitHub owner (name withheld), 45.5% of the columns |
-| GitTables | per cell occurrence | 87.5 to 97.4 [65.5–97.3; 93.5–98.9] | 88.8 to 98.6 [67.6–98.4; 96.3–99.5] | 90.1 to 100.0 [70.0–99.7; 100.0–100.0] | 238 | one GitHub owner (name withheld), 37.4% of the cells |
-| data.europa.eu | equal weight per source | 74.9 to 86.5 [70.3–79.1; 83.1–89.9] | 79.8 to 91.5 [75.5–83.9; 88.5–94.4] | 88.3 to 100.0 [84.9–91.5; 100.0–100.0] | 286 | every source 1/286 (0.35%) |
-| data.europa.eu | equal weight per column | 68.6 to 90.1 [58.3–77.9; 82.7–95.3] | 74.6 to 96.0 [65.0–82.5; 92.0–98.5] | 78.6 to 100.0 [70.4–85.5; 100.0–100.0] | 286 | offenedaten.kdvz.nrw, 10.4% of the columns |
-| data.europa.eu | per cell occurrence | 83.6 to 85.2 [56.4–97.0; 58.6–98.3] | 85.5 to 87.0 [60.5–97.6; 62.9–99.1] | 98.5 to 100.0 [96.2–99.4; 100.0–100.0] | 286 | bdap-opendata.rgs.mef.gov.it, 40.3% of the cells |
-| opendata.swiss | equal weight per source | 62.8 to 80.7 [46.7–78.5; 65.9–93.0] | 65.3 to 83.3 [48.7–81.1; 68.4–95.3] | 82.0 to 100.0 [68.2–93.8; 100.0–100.0] | 26 | every source 1/26 (3.8%) |
-| opendata.swiss | equal weight per column | 43.1 to 73.9 [28.2–58.0; 48.4–95.7] | 44.1 to 75.0 [29.1–59.6; 49.1–97.3] | 69.1 to 100.0 [53.5–85.4; 100.0–100.0] | 26 | bundesamt-fur-gesundheit-bag, 12.7% of the columns |
-| opendata.swiss | per cell occurrence | 50.2 to 55.1 [12.4–84.3; 16.5–97.8] | 52.7 to 57.6 [13.0–88.6; 17.0–99.9] | 95.1 to 100.0 [81.2–99.2; 100.0–100.0] | 26 | bundesamt-fur-statistik-bfs, 32.7% of the cells |
-| All four frames | equal weight per source | 80.6 to 85.3 [78.8–82.3; 83.7–86.9] | 87.2 to 91.9 [85.7–88.7; 90.7–93.1] | 95.2 to 99.9 [94.2–96.2; 99.8–100.0] | 1,653 | every source 1/1,653 (0.06%) |
-| All four frames | equal weight per column | 61.5 to 87.9 [49.3–73.3; 77.6–94.8] | 64.8 to 91.2 [52.1–76.5; 81.1–97.2] | 73.6 to 100.0 [62.2–83.0; 100.0–100.0] | 1,653 | ceqanet.opr.ca.gov, 6.8% of the columns |
-| All four frames | per cell occurrence | 81.4 to 83.2 [55.7–94.2; 58.1–95.8] | 83.5 to 85.4 [59.8–95.1; 62.9–96.8] | 98.1 to 100.0 [95.7–99.1; 100.0–100.0] | 1,653 | bdap-opendata.rgs.mef.gov.it, 37.3% of the cells |
+| Common Crawl CSV | equal weight per source | 74.7 to 77.6 [72.4–77.0; 75.2–79.7] | 81.1 to 84.0 [78.9–83.2; 81.9–85.9] | 96.9 to 99.8 [96.0–97.9; 99.6–100.0] | 1,190 | every source 1/1,190 (0.084%) |
+| Common Crawl CSV | equal weight per column | 53.7 to 76.9 [35.1–73.4; 59.9–90.6] | 55.1 to 78.3 [36.8–74.7; 61.2–92.0] | 76.8 to 100.0 [62.7–88.6; 99.9–100.0] | 1,190 | ceqanet.opr.ca.gov, 14.4% of the columns |
+| Common Crawl CSV | per cell occurrence | 54.7 to 65.2 [44.4–66.4; 54.7–76.9] | 67.4 to 78.0 [55.7–79.4; 67.4–88.1] | 89.4 to 100.0 [80.6–95.5; 99.8–100.0] | 1,190 | sdw-wsrest.ecb.europa.eu, 5.1% of the cells |
+| GitTables | equal weight per source | 59.2 to 60.1 [53.9–64.4; 54.7–65.4] | 65.8 to 66.7 [60.3–70.7; 61.5–71.6] | 99.2 to 100.0 [98.0–100.0; 100.0–100.0] | 313 | every source 1/313 (0.32%) |
+| GitTables | equal weight per column | 46.7 to 91.1 [20.2–88.0; 77.5–95.7] | 47.5 to 92.0 [20.7–89.3; 79.5–96.2] | 55.5 to 100.0 [26.2–99.3; 100.0–100.0] | 313 | one GitHub owner (name withheld), 43.0% of the columns |
+| GitTables | per cell occurrence | 81.3 to 90.4 [58.2–93.0; 77.2–96.3] | 82.4 to 91.6 [59.7–94.0; 79.1–97.2] | 90.9 to 100.0 [73.2–99.8; 100.0–100.0] | 313 | one GitHub owner (name withheld), 34.8% of the cells |
+| data.europa.eu | equal weight per source | 70.3 to 79.6 [66.0–74.8; 75.9–83.5] | 75.0 to 84.3 [70.7–79.4; 80.8–88.0] | 90.7 to 100.0 [87.5–93.5; 100.0–100.0] | 293 | every source 1/293 (0.34%) |
+| data.europa.eu | equal weight per column | 66.6 to 86.8 [55.7–75.5; 78.9–92.6] | 72.3 to 92.5 [62.2–80.4; 87.4–96.1] | 79.8 to 100.0 [71.8–86.5; 100.0–100.0] | 293 | offenedaten.kdvz.nrw, 10.1% of the columns |
+| data.europa.eu | per cell occurrence | 82.0 to 83.5 [55.7–95.6; 58.0–96.8] | 83.8 to 85.3 [59.7–96.1; 62.1–97.5] | 98.5 to 100.0 [96.3–99.4; 100.0–100.0] | 293 | bdap-opendata.rgs.mef.gov.it, 39.5% of the cells |
+| opendata.swiss | equal weight per source | 55.9 to 69.2 [40.3–71.6; 55.1–82.9] | 58.3 to 71.6 [42.3–74.2; 56.8–85.6] | 86.7 to 100.0 [75.3–95.8; 100.0–100.0] | 28 | every source 1/28 (3.6%) |
+| opendata.swiss | equal weight per column | 41.2 to 70.1 [27.2–55.2; 47.0–90.6] | 42.2 to 71.1 [28.0–56.8; 47.5–91.8] | 71.1 to 100.0 [55.1–85.8; 100.0–100.0] | 28 | bundesamt-fur-gesundheit-bag, 12.5% of the columns |
+| opendata.swiss | per cell occurrence | 49.8 to 54.6 [15.4–85.3; 19.4–94.7] | 52.3 to 57.1 [15.9–88.4; 20.3–98.4] | 95.2 to 100.0 [81.9–99.1; 100.0–100.0] | 28 | bundesamt-fur-statistik-bfs, 32.4% of the cells |
+| All four frames | equal weight per source | 71.0 to 74.8 [69.1–73.0; 73.0–76.6] | 77.2 to 80.9 [75.3–79.1; 79.2–82.6] | 96.2 to 99.9 [95.3–97.0; 99.7–100.0] | 1,824 | every source 1/1,824 (0.055%) |
+| All four frames | equal weight per column | 58.1 to 82.6 [46.3–69.4; 73.4–89.7] | 61.3 to 85.7 [49.2–72.5; 76.4–92.5] | 75.5 to 100.0 [65.3–84.5; 100.0–100.0] | 1,824 | ceqanet.opr.ca.gov, 6.5% of the columns |
+| All four frames | per cell occurrence | 79.7 to 81.6 [54.6–93.1; 56.9–94.9] | 81.8 to 83.7 [58.6–94.0; 61.3–95.7] | 98.1 to 100.0 [95.9–99.1; 100.0–100.0] | 1,824 | bdap-opendata.rgs.mef.gov.it, 36.5% of the cells |
 
-Unjudged: 0.32% of the candidate cells, in 1,062,641 formats. Pool: 3,107 formats, 1,493 of them not in the web pool; 346 patterns not in the web pool.
+Unjudged: 0.32% of the candidate cells, in 1,062,641 formats. Pool: 4,839 formats, 3,225 of them not in the web pool; 2,033 patterns not in the web pool.
 
-Second reading (owner's decision of 2026-11-15): the reader judged again every format of the pool that the web pool does not hold, shown the names of its columns and up to five of its strings (`cov_rejudge.py`); a format leaves the pool when this reading gives it another fate, and none enters. 1,732 of 3,223 formats left the pool, 2,509,190 cells: 2,236,085 to neither a date nor a time, 273,105 to datetime with surrounding text, url or several dates. The tables above and below are after the second reading.
-
-Family mix (equal weight per source, pattern-covered values; 49 of the 100 families occur; rank correlation with the web shares 0.77).
+Family mix (equal weight per source, pattern-covered values; 55 of the 100 families occur; rank correlation with the web shares 0.77).
 
 | Family | Tabular, per source % | Tabular, per cell % | Web % |
 |---|---:|---:|---:|
-| numeric year last \| no time | 51.5 | 24.4 | 12.3 |
-| partial date \| no time | 14.5 | 57.5 | 0.3 |
-| partial date \| Latin \| no time | 11.1 | 4.2 | 0.4 |
-| numeric year last \| 24h | 5.7 | 4.6 | 1.6 |
+| numeric year last \| no time | 51.4 | 23.9 | 12.3 |
+| partial date \| no time | 14.4 | 58.1 | 0.3 |
+| partial date \| Latin \| no time | 11.3 | 4.3 | 0.4 |
+| numeric year last \| 24h | 5.7 | 4.5 | 1.6 |
 | name M-D-Y \| Latin \| no time | 3.6 | 0.0 | 21.5 |
 | numeric Y-M-D \| no time | 3.0 | 0.4 | 4.6 |
 | name D-M-Y \| Latin \| no time | 2.4 | 0.2 | 6.8 |
@@ -837,46 +844,46 @@ Family mix (equal weight per source, pattern-covered values; 49 of the 100 famil
 | name D-M-Y \| Latin \| weekday \| no time | 0.4 | 0.0 | 0.6 |
 | name M-D-Y \| Latin \| weekday \| no time | 0.3 | 0.0 | 11.0 |
 
-Residue: the 30 patterns not in the web pool that occur in the most sources, ties broken by occurrences (346 such patterns, 17,989,018 cells).
+Residue: the 30 patterns not in the web pool that occur in the most sources, ties broken by occurrences (2,033 such patterns, 20,497,946 cells).
 
 | Pattern | Sources | Occurrences | Examples |
 |---|---:|---:|---|
+| `9999.999` | 51 | 15,814 | `2003.200`; `2015.062`; `2013.021` |
+| `999/9999` | 44 | 358,601 | `361/2000`; `168/1999`; `563/1991` |
 | `MMMM-99-99` | 33 | 2,826 | `Jul-03-19`; `Jun-26-20`; `Jun-26-17` |
+| `99999/9999` | 17 | 13,852 | `42438/2017`; `53684/2016`; `82062/2011` |
+| `9999/999` | 15 | 56,517 | `2016/309`; `2016/262`; `2016/335` |
 | `9999-Q9` | 12 | 2,830,984 | `2026-Q2`; `2026-Q1`; `2010-Q4` |
+| `999999/9999` | 11 | 4,876 | `139916/2012`; `210817/2017`; `221875/2014` |
 | `9999/99/99 99:99:99+99` | 10 | 142,006 | `2005/11/01 04:00:00+00`; `2011/03/23 04:00:00+00`; `2011/03/24 04:00:00+00` |
 | `"99.99.9999` | 9 | 318 | `"23.11.2024`; `"22.03.2025`; `"13.12.2025` |
 | `"9999"` | 7 | 723,498 | `"2016"`; `"2015"`; `"2017"` |
 | `9999_99` | 7 | 3,876 | `2026_09`; `2026_06`; `2021_09` |
+| `9999.999.9` | 7 | 219 | `2011.101.3`; `2011.101.4`; `2016.134.3` |
 | `9999 Q9` | 6 | 9,381 | `2018 Q3`; `2018 Q4`; `2018 Q2` |
+| `9999999/9999` | 6 | 509 | `0147742/2023`; `0011453/2020`; `1486476/2022` |
+| `9999.99.999` | 5 | 180 | `2013.29.188`; `2020.85.100`; `2020.85.101` |
+| `9999/99999` | 5 | 98 | `2018/10703`; `2018/13622`; `2020/00060` |
+| `99A/9999` | 5 | 14 | `20A/2013`; `29A/2020`; `69A/2019` |
 | `9999T9` | 4 | 904,459 | `1999T1`; `1999T2`; `1999T3` |
 | `9999-M99` | 4 | 264,396 | `1991-M01`; `1991-M02`; `1991-M03` |
 | `"99.99.9999 99:99"` | 4 | 24,195 | `"30.07.2016 11:42"`; `"29.07.2016 22:36"`; `"29.07.2016 22:37"` |
 | `"99.99.9999 99:99 z"` | 4 | 17,155 | `"29.07.2016 20:36 UTC"`; `"29.07.2016 20:37 UTC"`; `"29.07.2016 20:40 UTC"` |
+| `9999IT99RFOP999` | 4 | 678 | `2014IT16RFOP017`; `2014IT16RFOP013`; `2014IT16RFOP016` |
 | `9999,9` | 4 | 639 | `2009,7`; `2010,8`; `2007,5` |
+| `9999IT99M9OP999` | 4 | 445 | `2014IT05M2OP001`; `2014IT16M2OP006`; `2014IT16M2OP002` |
+| `99999/99` | 4 | 167 | `22793/14`; `12664/14`; `23488/18` |
 | `MMMM/99` | 4 | 62 | `JUN/20`; `JUL/20`; `MAIO/20` |
+| `9999.9999999999` | 4 | 21 | `1940.9942004971`; `1960.3490023373`; `1963.1806818699` |
 | `9999-99-99.99:99:99` | 3 | 9,081 | `2008-06-05.15:35:20`; `2008-04-02.02:45:06`; `2008-02-07.17:29:42` |
 | `9999-S9` | 3 | 4,697 | `2023-S1`; `2023-S2`; `2024-S1` |
-| `9999-T9` | 3 | 750 | `1984-T1`; `1984-T2`; `1984-T3` |
-| `9999_99_99` | 3 | 456 | `2024_01_01`; `2010_11_01`; `2016_10_01` |
-| `Q9-9999` | 3 | 400 | `Q3-2017`; `Q2-2017`; `Q1-2017` |
-| `MMM/99` | 3 | 146 | `FEV/20`; `AGO/20`; `MAR/20` |
-| `9-MMMM` | 3 | 15 | `9-Jun`; `5-May`; `5-Jun` |
-| `D9/9999` | 3 | 15 | `D1/2024`; `D2/2024`; `D1/2023` |
-| `9999M99` | 2 | 6,144,208 | `2005M01`; `2005M02`; `2005M03` |
-| `9999-99-99_99-99-99` | 2 | 3,916,892 | `2023-11-28_06-00-38`; `2023-07-04_07-19-15`; `2022-04-01_08-26-57` |
-| `99.XII.9999` | 2 | 49,403 | `09.XII.2013` |
-| `"99/99/9999"` | 2 | 24,835 | `"19/03/2025"`; `"20/10/2025"`; `"20/11/2025"` |
-| `9999/99/99 99:99:99.999+99` | 2 | 10,016 | `2024/06/24 04:03:16.992+00`; `2024/07/05 05:04:07.246+00`; `2024/07/10 05:04:54.749+00` |
-| `9999Q9` | 2 | 7,478 | `2016Q3`; `2003Q1`; `2003Q2` |
-| `9999 9` | 2 | 1,409 | `2012 1`; `2012 3`; `2013 1` |
-| `9999 - Q9` | 2 | 1,298 | `2010 - Q3`; `2010 - Q4`; `2008 - Q1` |
-| `999 9999` | 2 | 209 | `377 1986`; `217 1993`; `218 1993` |
+| `9999IT99SFOP999` | 3 | 837 | `2014IT05SFOP015`; `2014IT05SFOP004`; `2014IT05SFOP005` |
 
-Rule B's pattern coverage, 87.2% to 91.9% with equal weight per source, is lower than rule A's, 92.1% to 93.2%. A rule on cell content also reaches columns of statistical period codes, which columns named as dates rarely hold, and by occurrences these codes lead rule B's residue: month codes such as `2005M01`, quarter codes such as `2026-Q2` and `1999T1`, and Czech quarter labels such as `1. čtvrtletí 2026`; these four patterns hold 11,958,263 of the residue's 17,989,018 cells (66.5%).
+Rule B's pattern coverage, 77.2% to 80.9% with equal weight per source, is lower than rule A's, 91.5% to 92.5%. A rule on cell content also reaches columns of statistical period codes, which columns named as dates rarely hold, and by occurrences these codes lead rule B's residue: month codes such as `2005M01`, quarter codes such as `2026-Q2` and `1999T1`, and Czech quarter and week labels such as `1. čtvrtletí 2026` and `01. týden 2006`; these five patterns hold 12,207,970 of the residue's 20,497,946 cells (59.6%).
 
 ### The paper's scores under the tabular family mix (rule A)
 
-No new inference: the per-family accuracies of the silver tier, weighted by the tabular pool's family shares (equal weight per source, 1,395 sources). Values whose pattern is not in the web pool are left out: 6.9% of a source's pool on average (0.8% of the cells). The mix of formats inside a family may differ between the web pool and the tabular pool; the per-family accuracies are those measured on web values.
+No new inference: the per-family accuracies of the silver tier, weighted by the tabular pool's family shares (equal weight per source, 1,395 sources). Values whose pattern is not in the web pool are left out: 7.6% of a source's pool on average (0.8% of the cells). The mix of formats inside a family may differ between the web pool and the tabular pool; the per-family accuracies are those measured on web values.
 
 95% bootstrap intervals in brackets (2,000 draws). A draw redraws, inside each family, the formats of the silver tier the per-family accuracies come from (the scorer's design; a language model keeps the strings outside the second-stage subsample) and, independently, the tabular sources; web and tabular weights use the same draw, so the change is paired. The web-weighted intervals repeat the paper's sampling design with one draw for all systems; they lie within 0.8 points of the paper's printed intervals.
 

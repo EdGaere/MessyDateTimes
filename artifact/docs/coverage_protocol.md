@@ -37,6 +37,10 @@ data.europa.eu, opendata.swiss. They are public tabular files, not a sample of d
   with `read_csv(all_varchar=true)` and its sniffer's defaults; the header is the sniffer's (`sniff_csv`,
   HasHeader). A file the reader cannot open, or does not finish in 300 seconds, is left out and counted. No file is
   repaired.
+- Addendum, 2026-11-15 (reader version, as run): the full run read every file once, with DuckDB 1.2.2 under
+  Python 3.10 (`cov_extract.py`). The artefact's container ships DuckDB 1.4.4; `messy-datetimes coverage` recomputes
+  the figures from the stored counts per column and does not read the files again, so the container's reader version
+  does not enter the figures.
 - A file without a detected header has no rule A column.
 
 ## 2. Candidate rules
@@ -138,11 +142,16 @@ when the two bounds of the headline (unjudged as covered, unjudged as uncovered)
 of each other, or after one day of questionnaire time, whichever comes first. If the day ends first, both bounds
 are reported as the result.
 
-Amended 2026-11-15 (owner's decision, after the residue ranked by sources showed case numbers, decimals and a whole CSV
-row admitted as datetimes): a second reading by the same reader judges every format of the pool that the web pool does
-not hold, under both rules and whether or not its pattern is covered, with the same questionnaire plus the names of the
-format's columns and up to five of its strings (`cov_rejudge.py`). A format leaves the pool when the second reading
-gives it another fate; no format enters the pool through it. The figures after the second reading replace those before.
+Deviation, 2026-11-15 (after the full run; not in the protocol as fixed). The residue ranked by sources showed case
+numbers, decimals and a whole CSV row admitted as datetimes by the first reading, which sees one string of a format.
+On the owner's decision a second reading by the same reader (Gemma 4 31B, temperature 0) judged every format of the
+pool that the web pool does not hold, 4,263 formats under both rules, whether or not its pattern is covered, with the
+same questionnaire plus the names of the format's columns (with their cell counts) and up to five of its strings
+(`cov_rejudge.py`; a reply that did not validate twice, 2 formats, keeps the first reading). In that run a format
+leaves the pool when the second reading gives it another fate; no format enters the pool through it. The same day the
+owner decided that the first reading stays the result: the headline and the paper carry its figures, and the second
+reading is reported as a sensitivity row with what it changes (`cov_report.py --sensitivity`). Both runs are measured
+from the same commit.
 
 ## 6. Conclusions under the tabular mix
 
