@@ -64,3 +64,19 @@ def test_prompts_verb(capsys):
     assert main(["prompts", "--show", "direct2", "--value", "13-10-2025"]) == 0
     assert 'Convert the following datetime to ISO-8601 format: "13-10-2025"' in capsys.readouterr().out
     assert main(["prompts", "--show", "nope"]) == 2
+
+
+def test_construction_prompts(capsys):
+    """2026-11-17: the filter's questionnaire and the reader's instructions, shown from the code that sends them"""
+    from messy_datetimes.rebuild.label import READING_PROMPT
+    from messy_datetimes.rebuild.purity import QUESTIONNAIRE
+    from messy_datetimes.verbs.prompts import construction
+    assert construction("questionnaire") == (QUESTIONNAIRE, 'String (JSON-escaped): "{string}"')
+    assert construction("reading", "5 mai 2023") == (READING_PROMPT, 'String (JSON-escaped): "5 mai 2023"')
+    assert main(["prompts", "--show", "questionnaire"]) == 0
+    out = capsys.readouterr().out
+    assert QUESTIONNAIRE in out and "non_gregorian" in out and "verb pool" in out
+    assert main(["prompts"]) == 0
+    out = capsys.readouterr().out
+    assert "questionnaire" in out and "reading" in out
+    assert main(["prompts", "--show", "nonsense"]) == 2

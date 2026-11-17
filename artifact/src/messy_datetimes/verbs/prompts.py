@@ -1,11 +1,14 @@
 """
 prompts: the eight prompts of the paper, verbatim (Section 4.3; registry/prompts.json), with the two ablation prompts
-and the batched prompt of the in-prompt batching experiment.
+and the batched prompt of the in-prompt batching experiment; and the two prompts of the benchmark's construction, the
+filter's questionnaire (Section 3.2, verb pool) and the reader's labelling instructions (Section 3.4, verb label).
 
     messy-datetimes prompts                                   one line per prompt
     messy-datetimes prompts --show direct2                    its system prompt and user prompt, verbatim
     messy-datetimes prompts --show cot_fs2 --value "13-10-2025"   the request a model receives for one value
     messy-datetimes prompts --show batched --value 2019, --value "Tue, 29 Aug 2023 22:26:28 +0530"
+    messy-datetimes prompts --show questionnaire              the filter's questionnaire, verbatim
+    messy-datetimes prompts --show reading --value "5 mai 2023"   the request the reader receives for one string
 
 {input_sequence} stands for the value a system reads (the tier row's input).
 """
@@ -13,6 +16,25 @@ import json
 
 from messy_datetimes.registry import load
 from messy_datetimes.runners.llm import render, render_batched
+
+# the two prompts of the construction, verbatim from the code that sends them (never a copy): id -> name, verb
+CONSTRUCTION = {"questionnaire": ("The filter's questionnaire, answered once per format (Section 3.2)", "pool"),
+                "reading": ("The reader's labelling instructions, first and second reader (Section 3.4)", "label")}
+
+
+def construction(pid: str, value: str = None) -> tuple:
+    """
+    :param pid: questionnaire | reading
+    :param value: a string to render the request for; None for the placeholder
+    :return: (system prompt, user message) as the verb pool or label sends them
+    """
+    import json as _json
+    if pid == "questionnaire":   # imported here: the rebuild modules load the lexicon
+        from messy_datetimes.rebuild.purity import QUESTIONNAIRE, questionnaire_request
+        return QUESTIONNAIRE, (questionnaire_request(value)["messages"][1]["content"] if value is not None
+                               else "String (JSON-escaped): " + _json.dumps("{string}"))
+    from messy_datetimes.rebuild.label import READING_PROMPT, user_message
+    return READING_PROMPT, user_message({"input": value if value is not None else "{string}"})
 
 EPILOG = __doc__.split("\n\n", 1)[1]
 
@@ -25,9 +47,18 @@ def add_arguments(p):
 
 def main(a) -> int:
     reg = load("prompts")["prompts"]
+    if a.show in CONSTRUCTION:
+        name, verb = CONSTRUCTION[a.show]
+        system, user = construction(a.show, a.value[0] if a.value else None)
+        if a.json:
+            print(json.dumps({"id": a.show, "name": name, "verb": verb, "system": system, "user": user}, ensure_ascii=False, indent=1))
+            return 0
+        print(f"{a.show}: {name}; sent by the verb {verb}")
+        print(f"\n--- system ---\n{system}\n\n--- user ---\n{user}")
+        return 0
     if a.show:
         if a.show not in reg:
-            print(f"unknown prompt '{a.show}'; prompts: {', '.join(reg)}")
+            print(f"unknown prompt '{a.show}'; prompts: {', '.join(list(reg) + list(CONSTRUCTION))}")
             return 2
         p = reg[a.show]
         if a.json:
@@ -54,4 +85,7 @@ def main(a) -> int:
         for pid, p in reg.items():
             if p["group"] == group:
                 print(f"  {pid:16s} {p['name']:52s} system: {p['system_prompt_name']}")
+    print("construction of the benchmark:")
+    for pid, (name, verb) in CONSTRUCTION.items():
+        print(f"  {pid:16s} {name} (verb {verb})")
     return 0
