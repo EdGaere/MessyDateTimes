@@ -52,7 +52,7 @@ jobs:
                         '{"id": "t3", "input": "September 12, 2014"}' > tiny.jsonl
           for c in dateparser-null dateparser-strict dateutil-null fuzzydate-null duckdb-try_cast duckdb-strptime \
                    dataprep-null chrononode-null jsdate-null natty-null sutime-nodct sutime-dct heideltime-nodct \
-                   javatime-iso javatime-formats; do
+                   javatime-iso javatime-formats sqlite-datetime sqlite-auto mysql-cast mysql-strict; do
             docker run --rm -v "$PWD:/work" messydatetimes:test run --system $c --tier /work/tiny.jsonl --out /work/a_$c.jsonl
             cat a_$c.jsonl
           done

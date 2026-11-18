@@ -17,6 +17,9 @@ and its source is public at the upstream named here.
 | duckdb | 1.4.4 | MIT | PyPI | duckdb-* |
 | PostgreSQL | 18 (the apt repository's current 18.x; the paper ran 18.6) | PostgreSQL Licence | apt.postgresql.org | postgres-* |
 | psycopg | 3.3.8 | LGPL-3.0 | PyPI | postgres-* |
+| MySQL Community Server | 8.4.11 (Oracle's generic Linux tarball, minimal build) | GPL-2.0 with the Universal FOSS Exception | cdn.mysql.com | mysql-* |
+| mysql-connector-python | 26.10.0 | GPL-2.0 with the Universal FOSS Exception | PyPI | mysql-* |
+| SQLite | the interpreter's own (the paper ran 3.54.1) | public domain | python.org image | sqlite-* |
 | pandas | 3.1.1 | BSD-3-Clause | PyPI | pandas-* |
 | polars | 2.1.0 | MIT | PyPI | polars-null |
 | pytz 2025.1, regex 2024.11.6, six 1.17.0, tzlocal 5.4.4 | | MIT, Apache-2.0, MIT, MIT | PyPI | dateparser's dependencies |

@@ -1,5 +1,5 @@
 """
-Tests of the parser registry (registry/parsers.json) behind `messy-datetimes parsers` and `run`: the 23 configurations
+Tests of the parser registry (registry/parsers.json) behind `messy-datetimes parsers` and `run`: the 27 configurations
 of the paper's scorer, the defaults of the library names, and the 25-format list, the same in the registry, the
 Python runner and the Java server.
 
@@ -18,7 +18,8 @@ from messy_datetimes.verbs.parsers import resolve
 PAPER = ["dateparser-null", "dateparser-strict", "dateutil-null", "dateutil-fuzzy", "dateutil-best_effort",
          "dateutil-best_effort_fuzzy", "chrononode-null", "jsdate-null", "fuzzydate-null", "dataprep-null", "natty-null",
          "sutime-nodct", "sutime-dct", "heideltime-nodct", "javatime-iso", "javatime-formats", "duckdb-try_cast",
-         "duckdb-strptime", "postgres-mdy", "postgres-dmy", "pandas-null", "pandas-dayfirst", "polars-null"]
+         "duckdb-strptime", "postgres-mdy", "postgres-dmy", "pandas-null", "pandas-dayfirst", "polars-null",
+         "mysql-cast", "mysql-strict", "sqlite-datetime", "sqlite-auto"]
 R = load("parsers")
 
 
@@ -37,7 +38,8 @@ def test_local_time_parsers():
 @mark.parametrize("name, config", [("dateparser", "dateparser-null"), ("DuckDB", "duckdb-try_cast"),
                                    ("sutime", "sutime-nodct"), ("dateparser-strict", "dateparser-strict"),
                                    ("chrono-node", "chrononode-null"), ("java.time", "javatime-iso"),
-                                   ("PostgreSQL", "postgres-mdy"), ("pandas", "pandas-null"), ("polars", "polars-null")])
+                                   ("PostgreSQL", "postgres-mdy"), ("pandas", "pandas-null"), ("polars", "polars-null"),
+                                   ("MySQL", "mysql-cast"), ("SQLite", "sqlite-datetime")])
 def test_library_names_resolve_to_their_default(name, config):
     assert resolve(name)["name"] == config
 
@@ -66,3 +68,13 @@ def test_step2_python_systems():
     assert python_parsers.make("pandas-null")("no date here") is None
     assert python_parsers.make("polars-null")("2024-03-05") == "2024-03-05T00:00:00"
     assert python_parsers.make("polars-null")("March 5, 2024") is None
+
+
+def test_sqlite_one_value_at_a_time():
+    # the engine is the interpreter's own (MySQL needs a server: the image's smoke test covers it)
+    f, g = python_parsers.make("sqlite-datetime"), python_parsers.make("sqlite-auto")
+    assert f("2024-01-05 10:00") == "2024-01-05T10:00:00"
+    assert f("2024-01-05T10:00:00+02:00") == "2024-01-05T08:00:00+00:00"       # an offset is read: the answer is UTC
+    assert f("12:34") == "2000-01-01T12:34:00"                                  # a time alone gets a date
+    assert f("Jan 5, 2024") is None and f("2024-1-5") is None
+    assert f("1700000000") is None and g("1700000000") == "2023-11-14T22:13:20"   # 'auto' reads a Unix time

@@ -9,3 +9,4 @@ tzlocal==5.4.4
 pandas==3.1.1
 polars==2.1.0
 psycopg[binary]==3.3.8
+mysql-connector-python==26.10.0

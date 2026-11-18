@@ -1,12 +1,13 @@
 {
- "about": "The 23 parser configurations of the paper (14 systems; Section 4.2), as the paper ran them. Every configuration receives the trimmed benchmark string (the tier's input); no cleaning, format hint or normalization is applied first. A parser that raises or declines gives no answer.",
+ "about": "The 27 parser configurations of the paper (16 systems; Section 4.2), as the paper ran them. Every configuration receives the trimmed benchmark string (the tier's input); no cleaning, format hint or normalization is applied first. A parser that raises or declines gives no answer.",
  "paper_run": {
   "reference_time": "2026-10-18T07:00:00Z (1792306800000 ms; 09:00 in Europe/Zurich), the same for every value",
   "timezone": "Europe/Zurich (TZ), the machine's local time for every runtime",
   "host": "mtec-mis-gpu01, 2x Intel Xeon E5-2620 v4 (accuracy runs, 2026-10-21; dateparser-strict 2026-10-24)",
   "latency_host": "mtec-mkt-gpu01, AMD EPYC 7313P, one core (timings/)",
   "scripts": "timings/harness/run_wild.sh with wild_py.py and wild_node.js (accuracy), run_timing_wdc_mkt.sh (latency)",
-  "step2_systems": "postgres-*, pandas-*, polars-null: evertables-1 (aarch64), 2026-11-11, CPython 3.12.14, process and session time zone UTC, the process clock as now"
+  "step2_systems": "postgres-*, pandas-*, polars-null: evertables-1 (aarch64), 2026-11-11, CPython 3.12.14, process and session time zone UTC, the process clock as now",
+  "step5_engines": "mysql-*, sqlite-*: mtec-mkt-gpu01, 2026-11-18, CPython 3.12.16, process and session time zone UTC; MySQL 8.4.11 from Oracle's generic tarball, SQLite 3.54.1 (the interpreter's)"
  },
  "defaults": {
   "dateparser": "dateparser-null",
@@ -28,7 +29,10 @@
   "postgres": "postgres-mdy",
   "postgresql": "postgres-mdy",
   "pandas": "pandas-null",
-  "polars": "polars-null"
+  "polars": "polars-null",
+  "mysql": "mysql-cast",
+  "sqlite": "sqlite-datetime",
+  "sqlite3": "sqlite-datetime"
  },
  "configurations": [
   {
@@ -449,6 +453,75 @@
    },
    "notes": [
     "one value per call (a Series of one string), format inferred; null is no answer"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "mysql-cast",
+   "label": "MySQL 8.4.11, CAST",
+   "library": "mysql",
+   "version": "8.4.11",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT CAST(%s AS DATETIME(6))",
+   "options": {
+    "sql_mode": "as installed",
+    "time_zone": "+00:00",
+    "warnings": "ignored"
+   },
+   "notes": [
+    "MySQL 8.4.11 server, mysql-connector-python 26.10.0; one statement per value; any answer that is not NULL, also one MySQL truncated with a warning",
+    "DATETIME has no zone: a value with a UTC offset is converted to the session's zone (UTC) and answered with +00:00, any other value is answered as written (the value is cast in two sessions, '+00:00' and '+05:00'; the answers differ only when MySQL read an offset)"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "mysql-strict",
+   "label": "MySQL 8.4.11, CAST, strict",
+   "library": "mysql",
+   "version": "8.4.11",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT CAST(%s AS DATETIME(6)); SHOW WARNINGS",
+   "options": {
+    "sql_mode": "as installed",
+    "time_zone": "+00:00",
+    "warnings": "1292 is no answer"
+   },
+   "notes": [
+    "as mysql-cast, but an answer that raises warning 1292 (truncated or incorrect datetime value) is no answer: the error an INSERT into a DATETIME column raises under STRICT_TRANS_TABLES",
+    "DATETIME has no zone: a value with a UTC offset is converted to the session's zone (UTC) and answered with +00:00, any other value is answered as written (the value is cast in two sessions, '+00:00' and '+05:00'; the answers differ only when MySQL read an offset)"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "sqlite-datetime",
+   "label": "SQLite 3.54.1, datetime()",
+   "library": "sqlite",
+   "version": "3.54.1",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT datetime(?)",
+   "options": {},
+   "notes": [
+    "SQLite has no datetime type; datetime() reads the ISO 8601 forms of sqlite.org/lang_datefunc.html, gives a time alone the date 2000-01-01 and reads a bare number as a Julian day; NULL is no answer",
+    "the answer is UTC text; it carries +00:00 only when the value ends in Z or [+-]HH:MM"
+   ],
+   "answers_in_local_time": false
+  },
+  {
+   "name": "sqlite-auto",
+   "label": "SQLite 3.54.1, datetime(), auto",
+   "library": "sqlite",
+   "version": "3.54.1",
+   "runtime": "python",
+   "interpreter": "CPython 3.12",
+   "call": "SELECT datetime(?, 'auto')",
+   "options": {
+    "modifier": "auto"
+   },
+   "notes": [
+    "as sqlite-datetime with the modifier 'auto', which reads a number as a Julian day or a Unix time by its size; the paper's tables merge the two (the same scores to a decimal)"
    ],
    "answers_in_local_time": false
   }

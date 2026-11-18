@@ -33,7 +33,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | Verb | Description | Arguments | Example |
 |---|---|---|---|
 | *Inspect* | | | |
-| `parsers` | List the 23 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
+| `parsers` | List the 27 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
 | `models` | List the language models and their settings | `--show` | `models --show phi-4-mini` |
 | `prompts` | Print the eight prompts verbatim, and the two prompts of the construction (the filter's questionnaire, the reader's labelling instructions) | `--show` | `prompts --show direct2`, `prompts --show questionnaire` |
 | `compare` | Compare one answer with one reference (the regex comparator) | reference, answer | `compare 2024-10-30 "2024-10-30 00:00"` |
@@ -200,9 +200,12 @@ Parsing: accuracy (%, occurrence-weighted) and latency per value (mean; --: not 
 | fuzzydate 0.7.0 | 50.7 [44.5, 57.9] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | -- |
 | HeidelTime 2.2.1 | 48.4 [42.2, 55.7] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 2.1 |
 | Polars 2.1.0 | 21.2 [13.9, 23.9] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | *no answer* | 0.02 |
+| MySQL 8.4.11, CAST | 10.2 [5.6, 11.4] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | *no answer* | 0.08 |
+| MySQL 8.4.11, CAST, strict | 10.1 [5.4, 11.2] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | *no answer* | 0.09 |
 | DuckDB 1.4.4, TRY_CAST | 8.4 [1.3, 10.5] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 0.26 |
 | DuckDB 1.4.4, try_strptime | 3.9 [2.4, 5.4] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 2.2 |
 | java.time 21, 25 patterns | 3.6 [2.2, 5.2] | *broken ISO \| 24h* | 0.0 | `2009-12-25 09:32:00Asia/Kolkata` | `2009-12-25T09:32:00+05:30` | *no answer* | 0.08 |
+| SQLite 3.54.1, datetime() | 0.5 [0.2, 0.8] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | *no answer* | 0.001 |
 | java.time 21, ISO | 0.3 [0.1, 0.4] | *broken ISO \| 24h* | 0.0 | `2009-12-25 09:32:00Asia/Kolkata` | `2009-12-25T09:32:00+05:30` | *no answer* | 0.010 |
 
 ### Abstention by system
@@ -221,7 +224,9 @@ Abstention: accuracy (%, occurrence-weighted) and latency per value, with each s
 | PostgreSQL 18.6, MDY | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.7 | `24 03 24` | `2024-03-24` | *no answer* | 0.10 |
 | PostgreSQL 18.6, DMY | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.7 | `05 24 20` | `2020-05-24` | *no answer* | 0.10 |
 | Polars 2.1.0 | 99.5 [98.9, 100.0] | *partial date \| no time* | 72.0 | `24 03 24` | `2024-03-24` | *no answer* | 0.02 |
+| MySQL 8.4.11, CAST, strict | 99.5 [98.8, 100.0] | *partial date \| no time* | 71.8 | `24 03 24` | `2024-03-24` | *no answer* | 0.09 |
 | Claude Haiku 5.5, API | 99.5 [99.4, 99.6] | *partial date \| no time* | 96.1 | `A+1867` | `NONE` | `1867-01-01T00:00:00+01:00` | 1,011 |
+| MySQL 8.4.11, CAST | 99.4 [98.8, 99.9] | *partial date \| no time* | 71.8 | `24 03 24` | `2024-03-24` | *no answer* | 0.08 |
 | Qwen3 14B, thinking off, vLLM 0.16 | 99.4 [98.8, 99.9] | *partial date \| no time* | 71.2 | `24 03 24` | `2024-03-24` | `NONE` | 718 |
 | Qwen3 1.7B, thinking on, vLLM 0.16 | 99.4 [98.8, 99.9] | *partial date \| no time* | 71.5 | `2013-12-\\t13` | `NONE` | `2013-12-13` | 3,331 |
 | dateparser 1.4.1, strict | 99.2 [97.8, 99.9] | *partial date \| no time* | 59.0 | `12/2020` | `NONE` | `2020-12-12T00:00:00` | 16 |
@@ -237,6 +242,7 @@ Abstention: accuracy (%, occurrence-weighted) and latency per value, with each s
 | Qwen3 0.6B, thinking on, vLLM 0.16 | 79.2 [69.2, 91.6] | *partial date \| Latin \| no time* | 22.6 | `March, 2017` | `NONE` | `2017-03-00` | 1,241 |
 | Llama 3.2 3B, vLLM 0.16 | 74.9 [51.5, 81.1] | *no date \| 12h* | 49.6 | `1:31 PM` | `NONE` | `2023-03-09T13:31` | 113 |
 | GPT-5.4 nano, API | 71.3 [49.5, 81.0] | *no date \| 12h* | 44.6 | `1:19 PM` | `NONE` | `2010-01-01T13:19:00` | 1,058 |
+| SQLite 3.54.1, datetime() | 51.1 [46.3, 94.9] | *no date \| 24h* | 9.3 | `23:34` | `NONE` | `2000-01-01T23:34:00` | 0.001 |
 | fuzzydate 0.7.0 | 34.4 [20.0, 76.5] | *no date \| 24h* | 4.9 | `23:34` | `NONE` | `2026-10-18T23:34:00+00:00` | -- |
 | Gemma 3 1B, vLLM 0.16 | 29.3 [10.2, 44.0] | *partial date \| Latin \| no time* | 7.2 | `March, 2017` | `NONE` | `2017-03-20` | 68 |
 | SmolLM2 1.7B, vLLM 0.16 | 18.0 [8.6, 48.4] | *no date \| 24h* | 3.7 | `23:34` | `NONE` | `2021-07-26T23:34:00` | 103 |
@@ -263,6 +269,57 @@ The date-typed records of WDC 2024-12 by outcome of the filters of the paper's f
 | Removed by the other filters | 381,953,809 | 7.6 |
 | **In the *pool*** | 220,070,731 | 4.4 |
 | Date-typed records | 5,058,773,222 | 100.0 |
+
+### Section 5 Main results: each system's losses on the parsing task by error class
+
+Both tasks together, and how each system loses occurrences on the parsing task. *Both*: the share of the pool's occurrences answered correctly (%), parsing and abstention families together, with its 95% bootstrap interval; *Pars.* and *Abst.*: the scores on the two tasks; *ms*: latency per value (mean; --: not timed). The remaining columns split the occurrences lost on the parsing task by the error classes of Section 4.3 of the paper, each as a share of the task's occurrences (%; a row sums to 100 minus *Pars.*). A language model's prompt is the one with the highest Both on the second-stage subsample, and its row is scored on the silver strings outside the subsample. Last row: Gemma 4 31B's own reading under the labelling instructions, scored on the 1,000 values of the gold tier only, since the silver references start from it; not timed.
+
+|  |  |  |  |  | **Lost on the parsing task, by error class** |  |  |  |  |  |  |  |  |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| **System** | **Both** | **Pars.** | **Abst.** | **ms** | No answer | Datetime for `NONE` | Day, month swapped | Wrong year | Other date | Time invented | Time lost or wrong | Zone lost | Zone wrong |
+| Claude Haiku 5.5, API | 99.3 [97.8, 99.8] | 99.3 | 99.5 | 1,011 | 0 | 0.1 | 0 | 0 | 0 | 0 | 0.1 | 0.5 | 0 |
+| GPT-5.4 mini, API | 99.3 [98.1, 99.4] | 99.6 | 97.3 | 1,027 | 0 | 0.1 | 0 | 0 | 0 | 0 | 0.2 | 0 | 0 |
+| Qwen3 4B, thinking on, vLLM 0.16 | 97.9 [96.0, 98.8] | 97.5 | 100.0 | 7,754 | 0.4 | 0.1 | 0 | 0 | 0.1 | 0 | 0.4 | 1.3 | 0.1 |
+| Qwen3 14B, thinking off, vLLM 0.16 | 97.7 [94.5, 98.7] | 97.4 | 99.4 | 718 | 0.9 | 0 | 0 | 0 | 0 | 0 | 0.1 | 1.4 | 0.1 |
+| Qwen3 4B, thinking off, vLLM 0.16 | 97.3 [93.2, 98.2] | 98.6 | 90.5 | 221 | 0.3 | 0.1 | 0 | 0.1 | 0.1 | 0.2 | 0.3 | 0 | 0.3 |
+| GPT-5.4 nano, API | 94.7 [91.0, 96.2] | 99.2 | 71.3 | 1,058 | 0.1 | 0.1 | 0 | 0 | 0.1 | 0.1 | 0.3 | 0 | 0.1 |
+| Gemma 3 4B, vLLM 0.16 | 94.0 [89.7, 95.4] | 94.2 | 92.7 | 1,303 | 1.6 | 0.1 | 0 | 0 | 0 | 0.2 | 1.1 | 2.2 | 0.5 |
+| Llama 3.2 3B, vLLM 0.16 | 94.0 [90.2, 95.1] | 97.7 | 74.9 | 113 | 0.1 | 0.1 | 0 | 0.5 | 0.1 | 0.4 | 0.6 | 0.2 | 0.4 |
+| Qwen3 1.7B, thinking on, vLLM 0.16 | 94.0 [90.4, 95.9] | 93.0 | 99.4 | 3,331 | 2.5 | 0 | 0 | 0 | 1.2 | 0.2 | 0.8 | 1.9 | 0.4 |
+| Phi-4 Mini, vLLM 0.16 | 93.3 [89.4, 97.5] | 94.5 | 87.0 | 190 | 3.7 | 0.1 | 0 | 0 | 0.2 | 0.2 | 0.7 | 0 | 0.5 |
+| dateparser 1.4.1, strict | 91.4 [88.0, 92.7] | 90.0 | 99.2 | 16 | 9.6 | 0 | 0.1 | 0 | 0.3 | 0 | 0 | 0 | 0 |
+| Falcon3 3B, vLLM 0.16 | 88.7 [83.7, 92.4] | 87.6 | 94.8 | 1,314 | 9.2 | 0.1 | 0 | 0 | 0.6 | 0.1 | 1.3 | 0.6 | 0.6 |
+| Qwen3 0.6B, thinking off, vLLM 0.16 | 84.4 [79.0, 86.8] | 82.0 | 96.9 | 86 | 3.5 | 0 | 0.5 | 0.4 | 1.8 | 0.2 | 3.5 | 6.9 | 1.2 |
+| Qwen3 0.6B, thinking on, vLLM 0.16 | 82.0 [76.5, 84.9] | 82.5 | 79.2 | 1,241 | 4.0 | 0 | 0.1 | 0.1 | 1.8 | 0.3 | 5.9 | 4.1 | 1.3 |
+| SmolLM2 1.7B, vLLM 0.16 | 79.4 [76.0, 83.9] | 91.0 | 18.0 | 103 | 0.8 | 0.1 | 0 | 0.3 | 1.5 | 3.0 | 2.1 | 0.2 | 1.0 |
+| Qwen3 1.7B, thinking off, vLLM 0.16 | 79.2 [71.4, 83.8] | 75.5 | 98.8 | 709 | 12.4 | 0 | 0 | 0 | 0.1 | 5.1 | 4.4 | 1.9 | 0.5 |
+| PostgreSQL 18.6, MDY | 78.5 [70.7, 81.2] | 74.5 | 99.5 | 0.10 | 24.1 | 0.1 | 0 | 0.1 | 0.3 | 0 | 0.2 | 0 | 0.6 |
+| Llama 3.2 1B, vLLM 0.16 | 78.4 [74.9, 79.5] | 92.8 | 2.2 | 59 | 0.7 | 0.1 | 0 | 1.2 | 0.7 | 0.9 | 0.7 | 0.5 | 2.5 |
+| PostgreSQL 18.6, DMY | 78.1 [72.3, 81.2] | 74.1 | 99.5 | 0.10 | 24.5 | 0.1 | 0 | 0.1 | 0.3 | 0 | 0.2 | 0 | 0.6 |
+| dateparser 1.4.1 | 75.8 [72.5, 77.2] | 89.9 | 1.1 | 8.2 | 9.6 | 0 | 0.1 | 0 | 0.3 | 0 | 0 | 0 | 0 |
+| Date.parse, Node 24 | 74.8 [67.5, 77.6] | 70.8 | 96.2 | 0.001 | 28.9 | 0.1 | 0 | 0.1 | 0 | 0.1 | 0 | 0 | 0 |
+| Gemma 3 1B, vLLM 0.16 | 74.8 [69.4, 77.1] | 83.4 | 29.3 | 68 | 0.3 | 0.1 | 0.7 | 0.3 | 2.1 | 0.2 | 2.9 | 8.0 | 2.1 |
+| SUTime 4.5.7 | 73.4 [66.3, 76.6] | 68.5 | 99.5 | 2.8 | 25.5 | 0 | 0 | 0 | 0 | 0.1 | 1.4 | 4.5 | 0 |
+| dateutil 2.9.0, fuzzy | 72.0 [68.0, 73.7] | 85.5 | 0.5 | 0.03 | 5.1 | 0.1 | 0 | 0.9 | 3.9 | 0.2 | 1.5 | 2.3 | 0.5 |
+| pandas 3.1.1 | 71.5 [66.9, 75.3] | 83.7 | 6.9 | 0.22 | 14.5 | 0.1 | 0 | 0.2 | 0 | 0 | 1.3 | 0 | 0.2 |
+| chrono-node 2.10.1 | 71.3 [66.3, 75.4] | 84.0 | 4.1 | 0.03 | 9.7 | 0 | 0 | 0.1 | 3.9 | 0 | 1.5 | 0 | 0.7 |
+| dateutil 2.9.0 | 71.1 [66.4, 73.1] | 83.7 | 4.6 | 0.03 | 13.5 | 0.1 | 0 | 0.2 | 0 | 0 | 1.3 | 0.9 | 0.3 |
+| OLMo 2 1B, vLLM 0.16 | 67.5 [59.3, 75.2] | 64.2 | 84.8 | 52 | 22.4 | 0.1 | 0 | 0 | 1.2 | 0.3 | 5.0 | 6.1 | 0.6 |
+| pandas 3.1.1, dayfirst | 65.7 [62.6, 69.9] | 76.9 | 6.8 | 0.22 | 14.6 | 0.1 | 7.3 | 0.2 | 0 | 0 | 0.9 | 0 | 0.1 |
+| Natty 0.13 | 62.9 [54.5, 66.2] | 74.7 | 1.0 | 0.43 | 6.7 | 0.3 | 0 | 0.4 | 15.6 | 0 | 1.6 | 0 | 0.7 |
+| SUTime 4.5.7, doc. time | 58.9 [52.0, 63.5] | 68.7 | 7.2 | 2.9 | 23.5 | 0 | 0 | 0 | 1.7 | 0.1 | 1.4 | 4.5 | 0 |
+| HeidelTime 2.2.1 | 56.6 [51.3, 62.7] | 48.4 | 99.5 | 2.1 | 46.1 | 0 | 0 | 0.3 | 0 | 0.1 | 4.3 | 0.8 | 0 |
+| DataPrep 0.4.4 | 55.5 [49.4, 60.1] | 64.3 | 8.6 | 19 | 30.3 | 0 | 0 | 0 | 0 | 0 | 4.2 | 1.1 | 0 |
+| fuzzydate 0.7.0 | 48.1 [42.6, 56.4] | 50.7 | 34.4 | -- | 49.3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Polars 2.1.0 | 33.6 [27.5, 35.9] | 21.2 | 99.5 | 0.02 | 78.8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| MySQL 8.4.11, CAST | 24.4 [20.5, 25.4] | 10.2 | 99.4 | 0.08 | 81.2 | 0 | 0 | 0.1 | 1.6 | 0.2 | 5.0 | 1.7 | 0 |
+| MySQL 8.4.11, CAST, strict | 24.3 [20.4, 25.3] | 10.1 | 99.5 | 0.09 | 88.2 | 0 | 0 | 0 | 1.6 | 0.2 | 0 | 0 | 0 |
+| DuckDB 1.4.4, TRY_CAST | 22.9 [16.9, 24.7] | 8.4 | 99.5 | 0.26 | 91.4 | 0 | 0 | 0 | 0 | 0 | 0 | 0.2 | 0 |
+| DuckDB 1.4.4, try_strptime | 19.1 [17.9, 20.4] | 3.9 | 99.5 | 2.2 | 96.1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| java.time 21, 25 patterns | 18.9 [17.6, 20.2] | 3.6 | 99.5 | 0.08 | 96.4 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| java.time 21, ISO | 16.0 [15.8, 16.2] | 0.3 | 99.5 | 0.010 | 99.7 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| SQLite 3.54.1, datetime() | 8.5 [7.6, 15.4] | 0.5 | 51.1 | 0.001 | 99.5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Gemma 4 31B, gold tier only | 99.8 | 99.7 | 99.9 | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
 
 ### Section 5.2 Silent fabrication: bare times and partial dates, twelve systems
 
@@ -328,36 +385,85 @@ Accuracy by family and system (%, occurrence-weighted within the family; the dar
 | DataPrep 0.4.4 | 90 | 100 | 58 | 38 | 43 | 0 | 96 | 80 | 79 | 1 | 2 | 28 | 3 | 11 | 25 | 29 |
 | fuzzydate 0.7.0 | 94 | 44 | 96 | 44 | 2 | 0 | 0 | 0 | 31 | 0 | 6 | 90 | 5 | 67 | 43 | 71 |
 | Polars 2.1.0 | 0 | 68 | 0 | 1 | 0 | 2 | 95 | 79 | 77 | 2 | 7 | 0 | 100 | 100 | 100 | 72 |
+| MySQL 8.4.11, CAST | 0 | 0 | 0 | 1 | 0 | 2 | 96 | 80 | 0 | 3 | 15 | 3 | 100 | 100 | 100 | 72 |
+| MySQL 8.4.11, CAST, strict | 0 | 0 | 0 | 1 | 0 | 2 | 96 | 80 | 0 | 1 | 14 | 0 | 100 | 100 | 100 | 72 |
 | DuckDB 1.4.4, TRY_CAST | 0 | 0 | 0 | 1 | 0 | 0 | 73 | 78 | 0 | 0 | 5 | 0 | 100 | 100 | 100 | 72 |
 | DuckDB 1.4.4, try_strptime | 2 | 0 | 0 | 37 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | 100 | 100 | 100 | 72 |
 | java.time 21, 25 patterns | 2 | 0 | 0 | 35 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 100 | 100 | 100 | 72 |
 | java.time 21, ISO | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 100 | 100 | 100 | 72 |
+| SQLite 3.54.1, datetime() | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 6 | 0 | 9 | 100 | 100 | 52 |
 
 ### Section 5.4 A rule-based parser followed by a language model: every cascade, fuzzy dateutil included
 
-A rule-based parser followed by a language model, composed per string on the whole silver tier. *Pars.*, *Abst.*, *Both*: accuracy (%, occurrence-weighted). *Routed*: share of occurrences sent to the model. *Resid.*: share the parser answers wrongly. *Oracle*: Both when every wrong parser answer is routed. *ms*, *$/M*: composed latency and cost (Section 4.4 of the paper). *conv.*: the conventions prompt. The models alone are scored on the whole tier with the prompts named, so their rows differ from the paper's main results table.
+Cascades, a rule-based parser followed by a language model, composed per string on the whole silver tier. *Pars.*, *Abst.*, *Both*: accuracy (%, occurrence-weighted; \pm: half the width of the 95% interval). *Routed*: share of occurrences sent to the model. *Resid.*: share the parser answers wrongly (the paper's table of silent and rejected values also counts unanswered dated strings of abstention families). *Oracle*: Both when every wrong parser answer is routed. *ms*, *$/M*: composed latency and cost (Section 4.4 of the paper); Qwen3 4B with one request in flight ($1.58 at saturation, the paper's table of time and cost per million values). *conv.*: the conventions prompt. The models alone are scored on the whole tier with the prompts named, so their rows differ from the paper's main results table.
 
-| **Configuration** | **Pars.** | **Abst.** | **Both** | **95% interval** | **Routed** | **Resid.** | **Oracle** | **ms** | **$/M** |
+| **Configuration** | **Pars.** | **Abst.** | **Both** | **Routed** | **Resid.** | **Oracle** | **ms** | **$/M** |
+|---|---|---|---|---|---|---|---|---|
+| dateparser, strict | 90.0 | 99.2 | 91.4_{\pm 2.4} |  |  |  | 16 |  |
+| dateparser | 89.9 | 1.1 | 75.8_{\pm 2.4} |  |  |  | 8.2 |  |
+| dateutil, fuzzy | 85.5 | 0.5 | 72.0_{\pm 2.9} |  |  |  | 0.03 |  |
+| Claude Haiku 5.5 | 99.4 | 99.5 | 99.4_{\pm 0.7} |  |  |  | 1011 | 58 |
+| Claude Haiku 5.5, conventions prompt | 99.1 | 99.9 | 99.3_{\pm 0.8} |  |  |  | 921 | 71 |
+| Qwen3 4B, thinking off | 98.7 | 92.1 | 97.6_{\pm 2.0} |  |  |  | 221 | 61 |
+| Qwen3 4B, thinking off, conventions prompt | 89.6 | 99.1 | 91.1_{\pm 3.7} |  |  |  | 208 | 57 |
+| dateparser, strict -> Claude | 99.0 | 99.2 | 99.1_{\pm 0.8} | 24.1 | 0.4 | 99.6 | 310 | 14 |
+| dateparser, strict -> Claude, conv. | 98.8 | 99.6 | 98.9_{\pm 0.8} | 24.1 | 0.4 | 99.4 | 280 | 17 |
+| dateparser, strict -> Qwen3 4B | 98.8 | 91.8 | 97.7_{\pm 2.1} | 24.1 | 0.4 | 99.5 | 65 | 13 |
+| dateparser, strict -> Qwen3 4B, conv. | 97.4 | 98.8 | 97.7_{\pm 2.1} | 24.1 | 0.4 | 98.1 | 55 | 11 |
+| dateparser -> Claude | 99.0 | 1.4 | 83.5_{\pm 0.8} | 8.5 | 16.0 | 99.5 | 99 | 4.94 |
+| dateparser -> Claude, conv. | 98.8 | 1.6 | 83.3_{\pm 0.9} | 8.5 | 16.0 | 99.4 | 110 | 6.09 |
+| dateparser -> Qwen3 4B | 98.8 | 0.9 | 83.2_{\pm 1.1} | 8.5 | 16.0 | 98.4 | 28 | 5.54 |
+| dateparser -> Qwen3 4B, conv. | 97.4 | 1.0 | 82.1_{\pm 2.1} | 8.5 | 16.0 | 98.0 | 27 | 5.17 |
+| dateutil, fuzzy -> Claude | 90.5 | 0.8 | 76.2_{\pm 2.6} | 4.6 | 23.7 | 99.5 | 51 | 2.67 |
+| dateutil, fuzzy -> Claude, conv. | 90.5 | 1.0 | 76.3_{\pm 2.6} | 4.6 | 23.7 | 99.4 | 47 | 3.29 |
+| dateutil, fuzzy -> Qwen3 4B | 90.2 | 0.7 | 76.0_{\pm 2.6} | 4.6 | 23.7 | 98.1 | 11 | 2.89 |
+| dateutil, fuzzy -> Qwen3 4B, conv. | 90.3 | 0.3 | 76.0_{\pm 2.6} | 4.6 | 23.7 | 97.6 | 9.6 | 2.64 |
+
+### Batching values in the prompt: the table the paper held until 18 November 2026 (the section's text is under "Text moved out of the paper")
+
+Batching k values in one prompt, on the silver tier: accuracy (%, occurrence-weighted; \pm: half the width of the 95% interval), latency per value (ms) and cost per million values ($/M). The values of a prompt (the batched prompt, so k=1 differs from the paper's main results table) are drawn at random from the tier, or all from one family.
+
+| k | **Parsing** | **Abstention** | **Both tasks** | **ms** | **$/M** |
+|---|---|---|---|---|---|
+| *Claude Haiku 5.5, values drawn at random* |  |  |  |  |  |
+| 1 | 98.4_{\pm 2.4} | 99.9_{\pm 0.1} | 98.6_{\pm 2.0} | 1195 | 82 |
+| 10 | 99.4_{\pm 0.6} | 99.9_{\pm 0.1} | 99.5_{\pm 0.5} | 388 | 49 |
+| 100 | 99.2_{\pm 0.9} | 99.8_{\pm 0.1} | 99.3_{\pm 0.8} | 181 | 31 |
+| 1,000 | 98.6_{\pm 1.8} | 99.8_{\pm 0.1} | 98.8_{\pm 1.5} | 153 | 27 |
+| \multicolumn{6}{@{}l}{*Qwen3 4B, thinking off, values drawn at random*} |  |  |  |  |  |
+| 1 | 97.1_{\pm 2.5} | 94.8_{\pm 2.2} | 96.7_{\pm 2.1} | 256 | 70 |
+| 10 | 84.1_{\pm 7.6} | 94.6_{\pm 3.8} | 85.7_{\pm 6.4} | 210 | 58 |
+| 100 | 83.1_{\pm 4.1} | 82.2_{\pm 9.3} | 83.0_{\pm 3.8} | 250 | 69 |
+| 1,000 | 58.1_{\pm 6.1} | 17.2_{\pm 8.4} | 51.6_{\pm 5.5} | 290 | 80 |
+| \multicolumn{6}{@{}l}{*Claude Haiku 5.5, one family per prompt*} |  |  |  |  |  |
+| 10 | 99.3_{\pm 0.9} | 99.8_{\pm 0.1} | 99.4_{\pm 0.8} | 307 | 40 |
+| 100 | 99.1_{\pm 0.7} | 99.9_{\pm 0.1} | 99.2_{\pm 0.6} | 143 | 25 |
+| 1,000 | 99.1_{\pm 0.7} | 99.9_{\pm 0.1} | 99.2_{\pm 0.6} | 126 | 24 |
+| \multicolumn{6}{@{}l}{*Qwen3 4B, thinking off, one family per prompt*} |  |  |  |  |  |
+| 10 | 91.6_{\pm 4.3} | 93.5_{\pm 3.9} | 91.9_{\pm 3.7} | 218 | 60 |
+| 100 | 91.2_{\pm 4.5} | 96.2_{\pm 0.6} | 92.0_{\pm 3.8} | 253 | 69 |
+| 1,000 | 67.3_{\pm 5.4} | 95.6_{\pm 0.7} | 71.8_{\pm 4.5} | 301 | 83 |
+
+### Section 5.5 Batching values in the prompt: the failures only batching has (missing, duplicated, misaligned)
+
+Batching k values in one prompt, on the silver tier. *Pars.*, *Abst.*, *Both*: accuracy (%, occurrence-weighted) with 95% intervals. *Miss.*, *Dupl.*, *Misal.*: the failures only batching has (% of occurrences): a value with no answer line, or with a line holding neither a datetime nor `NONE` (missing); a wrong answer equal to the answer of the line before (duplicated); a wrong answer that is the answer the model gives alone to a value at most five lines away (misaligned).
+
+| **System** | k | **Pars.** | **Abst.** | **Both** | **Miss.** | **Dupl.** | **Misal.** | **ms/value** | **$/M** |
 |---|---|---|---|---|---|---|---|---|---|
-| dateparser, strict | 90.0 | 99.2 | 91.4 | [88.0, 92.7] |  |  |  | 16 |  |
-| dateparser | 89.9 | 1.1 | 75.8 | [72.5, 77.2] |  |  |  | 8.2 |  |
-| dateutil, fuzzy | 85.5 | 0.5 | 72.0 | [68.0, 73.7] |  |  |  | 0.03 |  |
-| Claude Haiku 5.5 | 99.4 | 99.5 | 99.4 | [98.3, 99.7] |  |  |  | 1011 | 58 |
-| Claude Haiku 5.5, conventions prompt | 99.1 | 99.9 | 99.3 | [98.2, 99.7] |  |  |  | 921 | 71 |
-| Qwen3 4B, thinking off | 98.7 | 92.1 | 97.6 | [94.3, 98.3] |  |  |  | 221 | 61 |
-| Qwen3 4B, thinking off, conventions prompt | 89.6 | 99.1 | 91.1 | [85.0, 92.4] |  |  |  | 208 | 57 |
-| dateparser, strict -> Claude | 99.0 | 99.2 | 99.1 | [97.8, 99.4] | 24.1 | 0.4 | 99.6 | 310 | 14 |
-| dateparser, strict -> Claude, conv. | 98.8 | 99.6 | 98.9 | [97.7, 99.4] | 24.1 | 0.4 | 99.4 | 280 | 17 |
-| dateparser, strict -> Qwen3 4B | 98.8 | 91.8 | 97.7 | [94.2, 98.3] | 24.1 | 0.4 | 99.5 | 65 | 13 |
-| dateparser, strict -> Qwen3 4B, conv. | 97.4 | 98.8 | 97.7 | [94.4, 98.6] | 24.1 | 0.4 | 98.1 | 55 | 11 |
-| dateparser -> Claude | 99.0 | 1.4 | 83.5 | [82.2, 83.9] | 8.5 | 16.0 | 99.5 | 99 | 4.94 |
-| dateparser -> Claude, conv. | 98.8 | 1.6 | 83.3 | [82.2, 83.9] | 8.5 | 16.0 | 99.4 | 110 | 6.09 |
-| dateparser -> Qwen3 4B | 98.8 | 0.9 | 83.2 | [81.5, 83.6] | 8.5 | 16.0 | 98.4 | 28 | 5.54 |
-| dateparser -> Qwen3 4B, conv. | 97.4 | 1.0 | 82.1 | [78.9, 83.1] | 8.5 | 16.0 | 98.0 | 27 | 5.17 |
-| dateutil, fuzzy -> Claude | 90.5 | 0.8 | 76.2 | [72.6, 77.8] | 4.6 | 23.7 | 99.5 | 51 | 2.67 |
-| dateutil, fuzzy -> Claude, conv. | 90.5 | 1.0 | 76.3 | [72.7, 77.8] | 4.6 | 23.7 | 99.4 | 47 | 3.29 |
-| dateutil, fuzzy -> Qwen3 4B | 90.2 | 0.7 | 76.0 | [72.3, 77.5] | 4.6 | 23.7 | 98.1 | 11 | 2.89 |
-| dateutil, fuzzy -> Qwen3 4B, conv. | 90.3 | 0.3 | 76.0 | [72.3, 77.5] | 4.6 | 23.7 | 97.6 | 9.6 | 2.64 |
+| Claude Haiku 5.5 | 1 | 98.4 [94.8, 99.6] | 99.9 [99.8, 100.0] | 98.6 [95.6, 99.6] | 0.00 | -- | -- | 1195 | 82 |
+|  | 10 | 99.4 [98.5, 99.7] | 99.9 [99.8, 100.0] | 99.5 [98.7, 99.7] | 0.00 | 0 | 0 | 388 | 49 |
+|  | 100 | 99.2 [97.9, 99.7] | 99.8 [99.7, 99.9] | 99.3 [98.2, 99.7] | 0.00 | 0 | 0 | 181 | 31 |
+|  | 1,000 | 98.6 [96.0, 99.5] | 99.8 [99.8, 99.9] | 98.8 [96.6, 99.6] | 0.00 | 0 | 0 | 153 | 27 |
+| Qwen3 4B, thinking off | 1 | 97.1 [93.2, 98.2] | 94.8 [92.1, 96.5] | 96.7 [93.4, 97.7] | 0.00 | -- | -- | 256 | 70 |
+|  | 10 | 84.1 [72.2, 87.4] | 94.6 [89.7, 97.4] | 85.7 [75.8, 88.6] | 0.02 | 0 | 0.11 | 210 | 58 |
+|  | 100 | 83.1 [77.6, 85.8] | 82.2 [72.3, 90.9] | 83.0 [78.1, 85.6] | 0.01 | 0.00 | 0.22 | 250 | 69 |
+|  | 1,000 | 58.1 [49.8, 62.1] | 17.2 [3.2, 20.0] | 51.6 [44.0, 54.9] | 28.9 | 1.55 | 0.02 | 290 | 80 |
+| Claude Haiku 5.5, one family per prompt | 10 | 99.3 [98.0, 99.7] | 99.8 [99.8, 99.9] | 99.4 [98.3, 99.8] | 0.00 | 0 | 0 | 307 | 40 |
+|  | 100 | 99.1 [98.3, 99.7] | 99.9 [99.8, 100.0] | 99.2 [98.5, 99.7] | 0.00 | 0 | 0 | 143 | 25 |
+|  | 1,000 | 99.1 [98.2, 99.7] | 99.9 [99.8, 100.0] | 99.2 [98.5, 99.7] | 0 | 0 | 0 | 126 | 24 |
+| Qwen3 4B, thinking off, one family per prompt | 10 | 91.6 [85.9, 94.5] | 93.5 [89.4, 97.2] | 91.9 [87.1, 94.4] | 0.00 | 0.00 | 0.00 | 218 | 60 |
+|  | 100 | 91.2 [85.2, 94.2] | 96.2 [95.6, 96.9] | 92.0 [87.0, 94.5] | 0.07 | 0.00 | 1.13 | 253 | 69 |
+|  | 1,000 | 67.3 [63.2, 73.9] | 95.6 [94.8, 96.3] | 71.8 [68.3, 77.3] | 8.15 | 0.90 | 0.26 | 301 | 83 |
 
 ### Section 5.5 Batching values in the prompt: the models scored from the answers of 24 October 2026
 
@@ -549,7 +655,7 @@ Single-format columns, k = 100, parsing: 6,800 held-out strings in 68 columns, o
 
 ### Section 3.3 Sampling strategy: the ranking with every format counting once
 
-Spearman rank correlation with the occurrence-weighted ranking: 0.91 (`ranking_robustness.py`).
+Spearman rank correlation with the occurrence-weighted ranking: 0.93 (`ranking_robustness.py`).
 
 | System | Both, occurrence-weighted | Rank | Both, every format once | Rank |
 |---|---|---|---|---|
@@ -587,11 +693,15 @@ Spearman rank correlation with the occurrence-weighted ranking: 0.91 (`ranking_r
 | heideltime-nodct | 56.6 | 32 | 11.6 | 34 |
 | dataprep-null | 55.5 | 33 | 23.6 | 32 |
 | fuzzydate-null | 48.1 | 34 | 24.7 | 29 |
-| polars-null | 33.6 | 35 | 7.3 | 37 |
-| duckdb-try_cast | 22.9 | 36 | 7.2 | 38 |
-| duckdb-strptime | 19.1 | 37 | 8.6 | 35 |
-| javatime-formats | 18.9 | 38 | 8.6 | 36 |
-| javatime-iso | 16.0 | 39 | 7.1 | 39 |
+| polars-null | 33.6 | 35 | 7.3 | 38 |
+| mysql-cast | 24.4 | 36 | 7.3 | 37 |
+| mysql-strict | 24.3 | 37 | 7.3 | 39 |
+| duckdb-try_cast | 22.9 | 38 | 7.2 | 40 |
+| duckdb-strptime | 19.1 | 39 | 8.6 | 35 |
+| javatime-formats | 18.9 | 40 | 8.6 | 36 |
+| javatime-iso | 16.0 | 41 | 7.1 | 43 |
+| sqlite-datetime | 8.5 | 42 | 7.2 | 41 |
+| sqlite-auto | 8.5 | 43 | 7.2 | 42 |
 
 ## Text moved out of the paper
 
@@ -619,7 +729,7 @@ Of the 2.7m distinct strings, 1.41m carry a month or weekday name; they hold 102
 
 ### Section 3.1 Order-ambiguous values (was Section 5.7)
 
-The order-ambiguous values have no single correct reading and are not scored; this is the reading each system returns. They are drawn as their own sample of 1,000 distinct values, in proportion to their occurrences, each labelled with both readings. A page's convention is established from the language tag the N-Quad attaches to the value. The tag `en-US` is taken as month first, a tag of a language written day first as day first, and any other tag as no convention. The convention serves as a yardstick for the answers only, and no reference depends on the tag. Fourteen of the 23 rule-based configurations read most of these values month first, whatever the language of the page. Claude Haiku 5.5 matches the page's convention on 58.8% of the values, below the best parser and below a rule that always reads day first.
+The order-ambiguous values have no single correct reading and are not scored; this is the reading each system returns. They are drawn as their own sample of 1,000 distinct values, in proportion to their occurrences, each labelled with both readings. A page's convention is established from the language tag the N-Quad attaches to the value. The tag `en-US` is taken as month first, a tag of a language written day first as day first, and any other tag as no convention. The convention serves as a yardstick for the answers only, and no reference depends on the tag. Fourteen of the 27 rule-based configurations read most of these values month first, whatever the language of the page. Claude Haiku 5.5 matches the page's convention on 58.8% of the values, below the best parser and below a rule that always reads day first.
 
 ### Section 3.2 From strings to families: Figure "From records to families"
 
@@ -652,6 +762,10 @@ The paper's table keeps Claude Haiku 5.5 and Qwen3 4B, re-run and re-timed. GPT-
 ### Section 7 Limitations: systems
 
 HeidelTime's standalone distribution requires TreeTagger, whose licence excludes commercial use (https://cis.uni-muenchen.de/ schmid/tools/TreeTagger/); the manual notes that running without a tagger lowers results. The cascades' latency rests on a ratio measured on 200 strings. Batching is run and timed for two models, with random batches and batches of one family; a column of real data may mix its values differently. The local model's values per second at saturation are a lower bound, and no rate is measured for the proprietary models, whose rate is set by the account's limit. The generation time of the open-weight generator was measured on a Cloud TPU host and depends on that host. `strptime` format strings in place of a function were not tested.
+
+### Section 5 Batching values in the prompt (moved out on 18 November 2026; its table is the batching table above)
+
+Per-value latency falls when many values share one prompt (the paper's batching table; method: Section 4.4 of the paper). With up to a thousand numbered values per prompt, Claude Haiku 5.5 keeps its accuracy on random-mix batches, 98.6% of the parsing task at a thousand, and none of its answers falls into the three failures that only batching has (a missing, duplicated or misaligned answer; by system: artefact README). Claude's latency and cost per value fall at every step of the batch size. Qwen3 4B, the local model, parses 84.1% at ten values per prompt, and its latency per value barely falls. At a thousand values, most of its calls end at the context limit. Batching is thus safe only with a model measured at the batch size it will run at, as the loss is model-specific and silent. The composition of the batch matters for the local model and not for Claude. With the values of one family in each prompt, Claude Haiku 5.5 scores as with random batches. Qwen3 4B reaches 92.0% over both tasks at a hundred values, above its score with random batches and below its score at one value per prompt.
 
 <!-- paper-tables:end -->
 

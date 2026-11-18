@@ -13,7 +13,9 @@ from itertools import product
 CONFIGS = ["dateutil-null", "dateutil-fuzzy", "dateutil-best_effort", "dateutil-best_effort_fuzzy",
            "dateparser-null", "dateparser-strict", "fuzzydate-null", "duckdb-try_cast", "duckdb-strptime",
            # benchmark-focused brief, Step 2 (2026-11-11): two database casts and two dataframe readers
-           "postgres-mdy", "postgres-dmy", "pandas-null", "pandas-dayfirst", "polars-null"]
+           "postgres-mdy", "postgres-dmy", "pandas-null", "pandas-dayfirst", "polars-null",
+           # review of 2026-11-18: two more database engines, each in two configurations
+           "mysql-cast", "mysql-strict", "sqlite-datetime", "sqlite-auto"]
 
 # the 25 formats of duckdb-strptime (and, in Java pattern syntax, javatime-formats): ISO 8601 variants and month-name
 # dates with the day, the month or the year first, space, hyphen or slash separators and 24-hour times
@@ -125,6 +127,68 @@ def make(config: str, now: datetime = None):
             return re.sub(r"([+-]\d{2})$", r"\1:00", v.replace(" ", "T", 1))   # +00 -> +00:00
         f.server_version = con.execute("SHOW server_version").fetchone()[0]
         return f
+    if config.startswith("sqlite"):
+        # SQLite has no datetime type: its date and time function reads the value. NULL is no answer. The function
+        # returns UTC text without an offset; the answer carries +00:00 only when the value ends in a zone suffix the
+        # function reads (Z or [+-]HH:MM, sqlite.org/lang_datefunc.html), so that a value without one stays zoneless
+        import re
+        import sqlite3
+        con = sqlite3.connect(":memory:")
+        sql = "SELECT datetime(?)" if config == "sqlite-datetime" else "SELECT datetime(?, 'auto')"
+        offset = re.compile(r"(?:Z|[+-]\d{2}:\d{2})\s*$", re.I)
+
+        def f(s):
+            try:
+                v = con.execute(sql, [s]).fetchone()[0]
+            except Exception:
+                return None
+            return None if v is None else v.replace(" ", "T", 1) + ("+00:00" if offset.search(s) else "")
+        f.server_version = sqlite3.sqlite_version
+        return f
+    if config.startswith("mysql"):
+        # SELECT CAST(%s AS DATETIME(6)), one statement per value, sql_mode as installed. mysql-cast takes any answer
+        # that is not NULL; mysql-strict takes none that raises warning 1292 (MySQL truncated the value: the error an
+        # INSERT raises under STRICT_TRANS_TABLES). DATETIME has no zone: MySQL converts a value with a UTC offset to
+        # the session's zone and returns the others as written, so the value is cast in two sessions (time_zone
+        # '+00:00' and '+05:00') and the answer carries +00:00 only when the two differ. The server: MYSQL_HOST (and
+        # MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD) when set, else a throwaway server started from
+        # MESSY_DATETIMES_MYSQL_BIN (the image sets it); nothing is created in the server
+        import mysql.connector
+        strict = config == "mysql-strict"
+        kw = _mysql_connection()
+
+        def session(zone):
+            con = mysql.connector.connect(**kw)
+            cur = con.cursor()
+            cur.execute("SET time_zone = %s", [zone])
+            return con, cur
+        (con0, cur0), (con5, cur5) = session("+00:00"), session("+05:00")
+
+        def cast(cur, s, warnings):
+            try:
+                cur.execute("SELECT CAST(%s AS DATETIME(6))", [s])
+                v = cur.fetchone()[0]
+                if warnings and v is not None:
+                    cur.execute("SHOW WARNINGS")
+                    return v, sum(w[1] == 1292 for w in cur.fetchall())
+                return v, 0
+            except Exception:
+                try:
+                    cur.fetchall()
+                except Exception:
+                    pass
+                return None, 1
+
+        def f(s):
+            v, w = cast(cur0, s, strict)
+            if v is None or w or not hasattr(v, "isoformat"):
+                return None
+            v5, _ = cast(cur5, s, False)
+            return v.isoformat() + ("+00:00" if v5 != v else "")
+        cur0.execute("SELECT VERSION()")
+        f.server_version = cur0.fetchone()[0]
+        f._connections = (con0, con5)
+        return f
 
     if config.startswith("pandas"):
         # pandas takes a missing date part from the process clock (a time alone gets today's date), not from `now`
@@ -196,11 +260,74 @@ def _postgres_dsn() -> str:
     return _PG["dsn"]
 
 
+_MYSQL = {}
+
+
+def _mysql_connection() -> dict:
+    """the connector's arguments: MYSQL_HOST and its companions when set; else one throwaway server per process, on a
+    unix socket in a temporary directory, initialised and started with the mysqld of MESSY_DATETIMES_MYSQL_BIN (root
+    without a password, no network) and stopped at exit"""
+    import atexit
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+    import time
+    if os.environ.get("MYSQL_HOST"):
+        kw = {"host": os.environ["MYSQL_HOST"], "port": int(os.environ.get("MYSQL_PORT", "3306")),
+              "user": os.environ.get("MYSQL_USER", "root"), "autocommit": True, "charset": "utf8mb4"}
+        if os.environ.get("MYSQL_PASSWORD"):
+            kw["password"] = os.environ["MYSQL_PASSWORD"]
+        return kw
+    if "kw" in _MYSQL:
+        return _MYSQL["kw"]
+    bin_ = os.environ.get("MESSY_DATETIMES_MYSQL_BIN")
+    if not bin_:
+        raise SystemExit("mysql-*: set MYSQL_HOST (and MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD) to a MySQL server, or "
+                         "MESSY_DATETIMES_MYSQL_BIN to the directory of mysqld (the image sets it)")
+    d = tempfile.mkdtemp(prefix="mdt_my_")
+    base = os.path.dirname(os.path.abspath(bin_))
+    common = [os.path.join(bin_, "mysqld"), "--no-defaults", f"--basedir={base}", f"--datadir={os.path.join(d, 'data')}"]
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        common.append("--user=root")                                  # mysqld refuses root unless told so
+    subprocess.run(common + ["--initialize-insecure"], check=True, capture_output=True, text=True)
+    sock = os.path.join(d, "s")
+    proc = subprocess.Popen(common + ["--skip-networking", "--mysqlx=OFF", f"--socket={sock}", f"--pid-file={os.path.join(d, 'pid')}",
+                                      f"--log-error={os.path.join(d, 'log')}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    def stop():
+        proc.terminate()
+        try:
+            proc.wait(timeout=30)
+        except Exception:
+            proc.kill()
+        shutil.rmtree(d, ignore_errors=True)
+    atexit.register(stop)
+    import mysql.connector
+    kw = {"unix_socket": sock, "user": "root", "autocommit": True, "charset": "utf8mb4"}
+    for _ in range(120):
+        try:
+            mysql.connector.connect(**kw).close()
+            break
+        except Exception:
+            if proc.poll() is not None:
+                raise SystemExit("mysql-*: mysqld stopped at start: " + open(os.path.join(d, "log")).read()[-600:])
+            time.sleep(0.5)
+    else:
+        raise SystemExit("mysql-*: the throwaway server did not come up in 60 s")
+    _MYSQL["kw"] = kw
+    return kw
+
+
 def versions(config: str) -> dict:
     """the installed versions of the libraries a configuration calls"""
     from importlib.metadata import PackageNotFoundError, version
     dist = {"dateutil": "python-dateutil", "dateparser": "dateparser", "fuzzydate": "fuzzy-date", "duckdb": "duckdb",
-            "postgres": "psycopg", "pandas": "pandas", "polars": "polars"}
+            "postgres": "psycopg", "pandas": "pandas", "polars": "polars",
+            "mysql": "mysql-connector-python"}
+    if config.startswith("sqlite"):                # the standard library's module; the engine's version is its own
+        import sqlite3
+        return {"sqlite": sqlite3.sqlite_version}
     name = dist[config.split("-")[0]]
     try:
         return {name: version(name)}
