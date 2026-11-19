@@ -138,3 +138,19 @@ def test_report_prints_each_system_name_whole():
     out = io.StringIO()
     report(score(TIER, {name: {"answers": {"b1": None, "b2": None, "b3": None, "b5": None}, "meta": {}}}), False, out)
     assert f"{name} " in out.getvalue()
+
+
+def test_no_answer_scores_the_share_of_none_labels(tmp_path, monkeypatch):
+    """--no-answer: the system that returns nothing scores each task's share of NONE labels (the paper's row No answer)"""
+    import argparse
+    from messy_datetimes.verbs import score as verb
+    monkeypatch.setattr(verb, "read_tier", lambda tier, data: [dict(r) for r in TIER])
+    p = argparse.ArgumentParser(); verb.add_arguments(p)
+    out = tmp_path / "s.json"
+    assert verb.main(p.parse_args(["--tier", "x", "--no-answer", "--json", str(out)])) == 0
+    r = json.loads(out.read_text())
+    assert r["systems"] == ["no-answer"]
+    assert r["tasks"]["parsing"]["no-answer"]["weighted"] == approx(0.0)
+    assert r["tasks"]["abstention"]["no-answer"]["weighted"] == approx(1.0)
+    with raises(SystemExit, match="needs --answers"):
+        verb.main(p.parse_args(["--tier", "x"]))

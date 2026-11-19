@@ -27,6 +27,20 @@ as it refuses a missing row, unless --allow-missing.
     messy-datetimes score --tier silver --answers paper --system dateparser-null --boot 2000
     messy-datetimes score --tier silver --subsample --answers paper-subsample --system openai-gpt-5.4-mini__fs1
     messy-datetimes score --tier gold --answers paper --json gold_scores.json
+    messy-datetimes score --tier silver --no-answer --boot 2000
+
+--strings measures the paper's paragraph Strings (Section 3.4) instead of scoring: on any tier, the rows and records
+each clause touches (trimming, escapes kept, NFC/NFKC/NFKD, case folding, non-ASCII characters, no further cleaning)
+and the distinct strings each declined transformation would merge (on bronze: the pool's distinct values as published
+and the distinct strings the systems read, and the strings whose copies were labelled differently); on silver or gold also the share of each task's weight touched, which
+bounds the change of any score under that transformation, and with --answers each system's accuracy on the touched
+rows (messy_datetimes.strings).
+
+    messy-datetimes score --tier bronze --strings --json strings_bronze.json
+    messy-datetimes score --tier silver --strings --answers paper --json strings_silver.json
+
+--no-answer adds the system "no-answer", which returns nothing for every value: the row "No answer" of the paper's
+accuracy table, each task's share of NONE labels. With it, --answers may be left out.
 
 A column tier (`columns`; its rows carry column_id) is scored per cell, k and task instead, from answers per (column,
 k, held-out string), e.g. those of `infer`: messy_datetimes.column_scores.
@@ -50,6 +64,7 @@ EPILOG = __doc__.split("\n\n", 1)[1]
 PAPER_ANSWERS = {"paper": "messy_datetimes_answers_silver.jsonl.gz",
                  "paper-subsample": "messy_datetimes_answers_subsample.jsonl.gz"}
 TASKS = ("parsing", "abstention")
+NO_ANSWER = "no-answer"
 SEED = 20261018
 NAIVE = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?)$")
 ZONED = re.compile(r"[+-]\d{2}:\d{2}$|Z$")
@@ -57,8 +72,15 @@ ZONED = re.compile(r"[+-]\d{2}:\d{2}$|Z$")
 
 def add_arguments(p):
     p.add_argument("--tier", required=True, help="gold, silver, bronze, or a file in the tiers' layout (e.g. from sample)")
-    p.add_argument("--answers", required=True, action="append",
+    p.add_argument("--answers", action="append",
                    help="an answers file (repeatable), or 'paper' / 'paper-subsample' for the paper's own answers")
+    p.add_argument("--no-answer", action="store_true",
+                   help="also score the system 'no-answer', which returns nothing for every value (the paper's row No answer)")
+    p.add_argument("--strings", action="store_true",
+                   help="measure the paper's paragraph Strings (Section 3.4) on the tier: the rows each clause touches, "
+                        "the distinct strings each declined normalization merges and, with --answers, the accuracy on "
+                        "the touched rows (messy_datetimes.strings)")
+    p.add_argument("--show", action="append", default=[], help="with --strings: systems printed one by one")
     p.add_argument("--system", action="append", help="score only these systems (repeatable; default: every system)")
     p.add_argument("--boot", type=int, default=0, help="bootstrap replicates for the intervals (the paper: 2000)")
     p.add_argument("--subsample", action="store_true", help="score silver's second-stage subsample (the proprietary models' prompts)")
@@ -413,16 +435,32 @@ def report(result: Dict, show_families: bool, out=sys.stdout, show_classes: bool
 
 
 def main(a) -> int:
+    if not a.answers and not a.no_answer and not a.strings:
+        raise SystemExit("score needs --answers (an answers file, paper or paper-subsample), --no-answer or --strings")
     rows = list(read_tier(a.tier, a.data))
     if rows and "column_id" in rows[0]:                 # the column tier: per cell, k and task
+        if a.no_answer or not a.answers:
+            raise SystemExit("--no-answer scores the gold, silver or bronze tier, not a column tier")
         from messy_datetimes import column_scores
         return column_scores.main(a, rows)
-    systems = load_answers(a.answers, a.data)
+    systems = load_answers(a.answers or [], a.data)
     if a.system:
         unknown = [s for s in a.system if s not in systems]
         if unknown:
             raise SystemExit(f"no answers for {unknown}; the answers hold {len(systems)} systems, e.g. {sorted(systems)[:5]}")
         systems = {s: systems[s] for s in a.system}
+    if a.strings:                                       # the paragraph Strings: counts, weights, accuracy
+        from messy_datetimes import strings
+        res = {"tier": a.tier, "counts": strings.counts(rows)}
+        if any(r.get("score_weight") is not None for r in rows):
+            res["scored"] = strings.scored(rows, systems, a.allow_missing)
+        strings.report(res, a.show)
+        if a.json:
+            with open(a.json, "w", encoding="utf-8") as f:
+                json.dump(res, f, ensure_ascii=False, indent=1)
+        return 0
+    if a.no_answer:                                     # a system that returns nothing for every value of the tier
+        systems[NO_ANSWER] = {"answers": {r["id"]: None for r in rows}, "meta": {}, "errors": {}}
     dump = open(a.dump_rows, "w", encoding="utf-8") if a.dump_rows else None
     result = score(rows, systems, a.boot, a.subsample, a.cluster, a.allow_missing, dump)
     if dump:

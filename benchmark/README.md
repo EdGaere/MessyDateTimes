@@ -8,7 +8,7 @@ label in every tier that holds it.
 |---|---|---|
 | `messy_datetimes_gold.jsonl.gz` | 1,000 | strings of the second-stage subsample whose label the authors checked by hand; 990 are scored (the other 10 are clean ISO controls, checked by hand but `excluded`) |
 | `messy_datetimes_silver.jsonl.gz` | 10,760 | the scored sample: every score in the paper is computed on these rows; 10,421 are scored (339 `excluded`) |
-| `messy_datetimes_bronze-0000{1..4}-of-00004.jsonl.gz` | 2,729,795 | every distinct string of the pool, 220m records of the 2024-12 WDC schema.org release, in four parts |
+| `messy_datetimes_bronze-0000{1..4}-of-00004.jsonl.gz` | 2,729,795 | every distinct value of the pool as published, 220m records of the 2024-12 WDC schema.org release, in four parts; trimmed (`input`, the string a system reads) they are 2,500,044 distinct strings (`score --tier bronze --strings`) |
 | `messy_datetimes_forms.jsonl.gz` | 144,717 | one row per digit-masked form (`pattern_id`): family, field skeleton, task, records, records by property; the frame `sample` draws from |
 | `messy_datetimes_sampling_state.json.gz` | | what `sample` needs beyond bronze to redraw silver exactly (the first release's form uniforms and carried strings, the sentinel strings, the drawn control forms' strings) |
 
