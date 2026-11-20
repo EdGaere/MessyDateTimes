@@ -12,7 +12,7 @@ against the SHA-256 this package ships (SHA256SUMS), so a package version always
                                                               in four parts (GitHub keeps files under 50 MB); the
                                                               parts concatenated are one gzip file of the whole tier
 
-The paper's own answers (`score --answers paper`) are assets of the GitHub release `paper-answers`; the files that
+The paper's own answers (`score --answers paper`) are assets of the GitHub release `paper-answers-1.0.14`; the files that
 rebuild the 2024-12 pool and bronze tier without the scan (`pool --scan 2024-12`, `label ... 2024-12`) are assets of
 the release `wdc-2024-12-rebuild`.
 
@@ -41,7 +41,9 @@ REBUILD_2024 = ["wdc_2024-12_known_forms.jsonl.gz", "wdc_2024-12_form_ids.tsv.gz
                 "wdc_2024-12_extraction_strings.parquet", "wdc_2024-12_sample_readings_by_input.jsonl.gz",
                 "wdc_2024-12_bronze_first_readings.jsonl.gz", "wdc_2024-12_bronze_raw_readings.jsonl.gz",
                 "wdc_2024-12_bronze_second_readings.jsonl.gz"]
-RELEASE_ASSETS = {**{name: "paper-answers" for name in ("messy_datetimes_answers_silver.jsonl.gz",
+# the paper's answers of 1.0.14: the final scoring tree (2026-11-18), with MySQL, SQLite and Qwen3 14B, chrono-node and
+# Natty after the inferred-hour fix; a release of their own, so the assets of paper-answers (1.0.0 to 1.0.2) stay valid
+RELEASE_ASSETS = {**{name: "paper-answers-1.0.14" for name in ("messy_datetimes_answers_silver.jsonl.gz",
                                                         "messy_datetimes_answers_subsample.jsonl.gz",
                                                         "messy_datetimes_answers_batched.jsonl.gz")},
                   **{name: "wdc-2024-12-rebuild" for name in REBUILD_2024}}     # {asset: release tag}

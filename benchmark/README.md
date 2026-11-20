@@ -86,7 +86,7 @@ The labels are not affected: every string is scored against its own reference.
 
 The scorer (`score_families.py`) builds every reference in this order: Gemma's reading; a Claude re-reading of the same
 string; the RFC 3339 midnight-offset rule; the conventions of Section 3.2 that a rule on the string can apply
-(`convention()`); the hand check. Silver and gold are its output. A bronze value of the silver tier takes its silver
+(`convention()`); the strings it labels by name (`broken_time`, below); the hand check. Silver and gold are its output. A bronze value of the silver tier takes its silver
 label; every other bronze value goes through the same steps, so the tiers follow one set of conventions:
 
 | Rule | Convention | Example |
@@ -99,6 +99,7 @@ label; every other bronze value goes through the same steps, so the tiers follow
 | `doubled_sign` | a doubled sign before the offset read as one minus | `2000-02-03T00:10:00--500` -> `...-05:00` |
 | `greek_ampm` | ΠΜ (π.μ.) before noon, ΜΜ (μ.μ.) after | `14 Οκτωβρίου 2019 10:58 ΠΜ` -> `T10:58` (Gemma: `T22:58`) |
 | `czech_month` | čen is June, čec July | `čec 04, 2024` -> `2024-07-04` (Gemma: December) |
+| `broken_time` | a complete date followed by a broken or incomplete time: the date alone (listed by name: 21 silver strings, 3 of them gold, since 1.0.14) | `2015-01-07T001:54` -> `2015-01-07`, `2024-05-30T00:` -> `2024-05-30` |
 
 The gold labels were checked by the authors, who saw each label. `second_annotator/` holds a blind sheet for a second
 person: 300 gold strings drawn uniformly (seed 20261111) with no label, family or verdict (`sheet.html` to fill in a

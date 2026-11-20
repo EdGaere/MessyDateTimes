@@ -28,14 +28,14 @@ def test_every_release_asset_has_a_checksum():
 def test_the_rebuild_files_are_assets_of_the_rebuild_release():
     assert FETCHED_BY_THE_VERBS == sorted(tiers.REBUILD_2024)
     assert {tiers.RELEASE_ASSETS[name] for name in FETCHED_BY_THE_VERBS} == {"wdc-2024-12-rebuild"}
-    assert tiers.RELEASE_ASSETS["messy_datetimes_answers_silver.jsonl.gz"] == "paper-answers"
+    assert tiers.RELEASE_ASSETS["messy_datetimes_answers_silver.jsonl.gz"] == "paper-answers-1.0.14"
 
 
 @pytest.mark.parametrize("name, url", [
     ("wdc_2024-12_extraction_strings.parquet",
      "https://github.com/EdGaere/MessyDateTimes/releases/download/wdc-2024-12-rebuild/wdc_2024-12_extraction_strings.parquet"),
     ("messy_datetimes_answers_subsample.jsonl.gz",
-     "https://github.com/EdGaere/MessyDateTimes/releases/download/paper-answers/messy_datetimes_answers_subsample.jsonl.gz"),
+     "https://github.com/EdGaere/MessyDateTimes/releases/download/paper-answers-1.0.14/messy_datetimes_answers_subsample.jsonl.gz"),
     ("messy_datetimes_gold.jsonl.gz",
      f"https://raw.githubusercontent.com/EdGaere/MessyDateTimes/{tiers.REF}/benchmark/messy_datetimes_gold.jsonl.gz"),
 ])
