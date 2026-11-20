@@ -16,9 +16,16 @@ tier row, scores it as `score` does, and reports
 
     messy-datetimes cascade --tier silver --answers paper                         the twelve cascades of the paper
     messy-datetimes cascade --tier silver --answers paper --first dateparser-strict \\
+        --second anthropic-claude-5.5-haiku__direct1_full --bare-time-filter       with the bare-time pre-filter (5.4)
+    messy-datetimes cascade --tier silver --answers paper --first dateparser-strict \\
         --second anthropic-claude-5.5-haiku__direct1_full --boot 2000 --out answers_cascade.jsonl
     messy-datetimes cascade --tier silver --answers a_parser.jsonl --answers a_model.jsonl --first dateparser-strict \\
         --second qwen3-4b
+
+--bare-time-filter adds, for every pair, the cascade with a pre-filter between the stages: a value the first stage
+leaves unanswered is answered NONE without a model call when it holds a time of day and no other digit
+(rules.bare_time); the rest is routed as before. Its name is cascade__<first>__bare_time__<second>; its routed share
+and composed latency count only the values still routed.
 
 --out writes the cascade's answers in the layout of `run`, so `score` reads them. A first stage that answers in the
 machine's local time (the JavaScript parsers and Natty) is refused: its zone cannot be re-attached to the composed
@@ -29,6 +36,7 @@ import json
 import sys
 from pathlib import Path
 
+from messy_datetimes.rules import bare_time
 from messy_datetimes.tiers import add_data_argument, read_jsonl, read_tier
 from messy_datetimes.verbs import score as S
 
@@ -47,18 +55,21 @@ def add_arguments(p):
     p.add_argument("--boot", type=int, default=0, help="bootstrap replicates for the intervals (the paper: 2000)")
     p.add_argument("--first-ms", type=float, help="the first stage's mean latency per value, ms (one --first)")
     p.add_argument("--second-ms", type=float, help="the second stage's mean latency per value, ms (one --second)")
+    p.add_argument("--bare-time-filter", action="store_true",
+                   help="also compose each cascade with the bare-time pre-filter between the stages (Section 5.4)")
     p.add_argument("--out", help="write the cascades' answers to this file, in the layout of run")
     p.add_argument("--json", help="write every number to this JSON file")
     add_data_argument(p)
 
 
-def name(first: str, second: str) -> str:
-    return f"cascade__{first}__{second}"
+def name(first: str, second: str, filtered: bool = False) -> str:
+    return f"cascade__{first}__bare_time__{second}" if filtered else f"cascade__{first}__{second}"
 
 
-def compose(first: dict, second: dict) -> dict:
-    """the cascade's answers {id: answer}: the first stage's when it is not None, else the second stage's"""
-    return {i: a if a is not None else second.get(i) for i, a in first.items()}
+def compose(first: dict, second: dict, filtered: frozenset = frozenset()) -> dict:
+    """the cascade's answers {id: answer}: the first stage's when it is not None, else NONE for an id the pre-filter
+    catches (filtered: ids whose string is a bare time), else the second stage's"""
+    return {i: a if a is not None else "NONE" if i in filtered else second.get(i) for i, a in first.items()}
 
 
 def latencies(sources) -> dict:
@@ -75,7 +86,7 @@ def latencies(sources) -> dict:
     return out
 
 
-def cascades(rows, systems, firsts, seconds, boot=0, ms=None, first_ms=None, second_ms=None) -> dict:
+def cascades(rows, systems, firsts, seconds, boot=0, ms=None, first_ms=None, second_ms=None, bare_time_filter=False) -> dict:
     """
     :param rows: the tier's rows
     :param systems: score.load_answers() of the stages
@@ -100,19 +111,23 @@ def cascades(rows, systems, firsts, seconds, boot=0, ms=None, first_ms=None, sec
     tot = sum(x for x, _ in w.values())                        # 1 when the tier holds both tasks
     everything = dict(stages)
     info = {}
+    caught = frozenset(r["id"] for r in rows if bare_time(r["input"])) if bare_time_filter else frozenset()
     for f in firsts:
         fa = systems[f]["answers"]
-        for s in seconds:
+        for s, filtered in [(s, x) for s in seconds for x in ((False, True) if bare_time_filter else (False,))]:
             sa = systems[s]["answers"]
-            n = name(f, s)
-            errors = {i: e for i, e in (systems[s].get("errors") or {}).items() if fa.get(i) is None}
-            everything[n] = {"answers": compose(fa, sa), "meta": {}, "errors": errors}
-            everything["oracle__" + n[9:]] = {"answers": {i: sa.get(i) if not ok[f].get(i, True) else a for i, a in fa.items()},
-                                              "meta": {}, "errors": {}}
-            routed = [i for i in w if fa.get(i) is None]
+            n = name(f, s, filtered)
+            pre = caught if filtered else frozenset()
+            errors = {i: e for i, e in (systems[s].get("errors") or {}).items() if fa.get(i) is None and i not in pre}
+            everything[n] = {"answers": compose(fa, sa, pre), "meta": {}, "errors": errors}
+            if not filtered:
+                everything["oracle__" + n[9:]] = {"answers": {i: sa.get(i) if not ok[f].get(i, True) else a for i, a in fa.items()},
+                                                  "meta": {}, "errors": {}}
+            routed = [i for i in w if fa.get(i) is None and i not in pre]
             kept_wrong = [i for i in w if fa.get(i) is not None and not ok[f][i]]
             r = sum(w[i][0] for i in routed) / tot
-            c = {"first": f, "second": s, "routed": r, "routed_rows": len(routed),
+            c = {"first": f, "second": s, "bare_time_filter": filtered, "routed": r, "routed_rows": len(routed),
+                 "filtered": sum(w[i][0] for i in w if fa.get(i) is None and i in pre) / tot,
                  "routed_abstention": sum(w[i][0] for i in routed if w[i][1] == "abstention") / tot,
                  "residual": sum(w[i][0] for i in kept_wrong) / tot,
                  "second_on_routed": sum(w[i][0] * ok[s][i] for i in routed) / (r * tot) if r else None}
@@ -125,7 +140,7 @@ def cascades(rows, systems, firsts, seconds, boot=0, ms=None, first_ms=None, sec
             info[n] = c
     result = S.score(rows, everything, boot)
     for n, c in info.items():
-        c["oracle"] = result.get("both", {}).get("oracle__" + n[9:], {}).get("weighted")
+        c["oracle"] = None if c["bare_time_filter"] else result.get("both", {}).get("oracle__" + n[9:], {}).get("weighted")
     return {"score": result, "cascades": info}
 
 
@@ -175,13 +190,14 @@ def main(a) -> int:
         raise SystemExit(f"no answers for {unknown}; the answers hold {len(systems)} systems, e.g. {sorted(systems)[:5]}")
     if (a.first_ms is not None and len(firsts) > 1) or (a.second_ms is not None and len(seconds) > 1):
         raise SystemExit("--first-ms and --second-ms belong to one --first and one --second")
-    out = cascades(rows, systems, firsts, seconds, a.boot, latencies(a.answers), a.first_ms, a.second_ms)
+    out = cascades(rows, systems, firsts, seconds, a.boot, latencies(a.answers), a.first_ms, a.second_ms, a.bare_time_filter)
     report(out)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:
             for n in out["cascades"]:
                 c = out["cascades"][n]
-                both = compose(systems[c["first"]]["answers"], systems[c["second"]]["answers"])
+                pre = frozenset(r["id"] for r in rows if bare_time(r["input"])) if c["bare_time_filter"] else frozenset()
+                both = compose(systems[c["first"]]["answers"], systems[c["second"]]["answers"], pre)
                 for r in rows:
                     if r["id"] in both:
                         f.write(json.dumps({"id": r["id"], "system": n, "answer": both[r["id"]]}, ensure_ascii=False) + "\n")

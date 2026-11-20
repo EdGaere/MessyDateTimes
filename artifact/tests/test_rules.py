@@ -90,3 +90,13 @@ def test_exclusion_order():
     assert exclusion("24.3.15", "2024-03-15", "f") == "order_ambiguous"
     assert exclusion("2024-10-30T10:00:00Z", "2024-10-30T10:00:00+00:00", "CLEAN ISO VARIANT (out of scope)") == "clean_iso"
     assert exclusion("30 Oct 2024", "2024-10-30", "f") is None
+
+
+def test_bare_time():
+    from messy_datetimes.rules import bare_time
+    for s in ["14:01", "晚上7:49", "۱۰:۳۵", "4 PM", "15:00 Uhr", "14.00 Uhr", "16:00:00-04:00", "16:00:00 -0500",
+              "T08:30:00Z", "12:30h", "11;00", "9:30 AM PDT"]:
+        assert bare_time(s), s
+    for s in ["2024-10-30", "Oct 3, 14:00", "12/2020", "May-2023", "jeudi 10 octobre", "2024-10-30CET00:Oct",
+              "01.10.2024: 19:26", "14.10.2024", "Jue-08-24 12:02 pm", "-03-17T16:56:22Z", "1750s"]:
+        assert not bare_time(s), s

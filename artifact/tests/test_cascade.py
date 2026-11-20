@@ -51,3 +51,23 @@ def test_a_first_stage_in_local_time_is_refused():
     s["p"]["meta"]["local_zone"] = "Europe/Zurich"
     with raises(SystemExit):
         cascades(TIER, s, ["p"], ["m"])
+
+
+def test_bare_time_filter_answers_none_and_routes_less():
+    # b5 (abstention, reference NONE) becomes a bare time; the parser leaves it unanswered, the model dates it
+    tier = [dict(r, input="14:01", value="14:01") if r["id"] == "b5" else r for r in TIER]
+    share = task_share()
+    out = cascades(tier, systems(), ["p"], ["m"], bare_time_filter=True)
+    plain, filt = out["cascades"][name("p", "m")], out["cascades"][name("p", "m", True)]
+    assert plain["routed"] == approx(share["parsing"] * 0.2 + share["abstention"])
+    assert filt["routed"] == approx(share["parsing"] * 0.2)                          # b5 answered by the filter
+    assert filt["filtered"] == approx(share["abstention"]) and filt["oracle"] is None
+    r = out["score"]["tasks"]
+    assert r["abstention"][name("p", "m")]["weighted"] == approx(0.0)                 # the model dates b5
+    assert r["abstention"][name("p", "m", True)]["weighted"] == approx(1.0)           # the filter answers NONE
+    assert r["parsing"][name("p", "m", True)]["weighted"] == approx(0.8)              # parsing unchanged
+
+
+def test_without_the_flag_no_filtered_cascade():
+    out = cascades(TIER, systems(), ["p"], ["m"])
+    assert name("p", "m", True) not in out["cascades"]

@@ -235,3 +235,24 @@ def exclusion(s: str, label: Optional[str], family: str) -> Optional[str]:
     if family == CLEAN_ISO_FAMILY:
         return "clean_iso"
     return None
+
+
+# ---- the bare-time pre-filter of Section 5.4 (paper audit_20261120_second/a15_bare_time_filter.py, the same rule)
+# a time of day: H:MM or H;MM (seconds, then a fraction, optional), H.MM when no third dotted group follows (01.10.2024
+# is a date), HHh / H h, H before an AM/PM marker; a T before it; a numeric offset or Z right after it
+_BARE_TIME = re.compile(r"T?\d{1,2}[:;]\d{2}(?::\d{2}(?:[.,]\d+)?)?|T?\d{1,2}\.\d{2}(?![.\d])|\d{1,2}\s?h(?:\s?\d{2})?\b"
+                        r"|\d{1,2}(?=\s?(?:[AaPp]\.?\s?[Mm]\.?))")
+_BARE_OFFSET = re.compile(r"(?<=\x00)\s?(?:Z|[+-]\d{1,2}(?::?\d{2}){0,2})(?!\d)")
+
+
+def bare_time(s: str) -> bool:
+    """
+    :param s: the string a system reads
+    :return: True when s holds a time of day and, once that time and an offset right after it are removed, no other
+        digit (any script: \\d matches every decimal digit). The rule of the cascade's bare-time pre-filter: such a value
+        holds no complete date, so the filter answers NONE without a model call
+    """
+    if not _BARE_TIME.search(s):
+        return False
+    rest = _BARE_OFFSET.sub(" ", _BARE_TIME.sub("\x00", s)).replace("\x00", " ")
+    return not re.search(r"\d", rest)
