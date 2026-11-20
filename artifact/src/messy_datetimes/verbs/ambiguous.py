@@ -518,14 +518,14 @@ def write_table(path: Path, summary: dict, table_rows: list, records: int, strin
         r"\begin{table}[t]",
         r"\caption{DRAFT. Order-ambiguous numeric dates: what each rule-based configuration answers, as shares (\%) of "
         rf"{records:,} records drawn uniformly from the order-ambiguous records ({strings:,} distinct strings). "
-        r"\emph{Silent}: the answer is the reading in that order, a wrong answer without warning, since the string "
-        r"cannot settle the order. \emph{Misread}: an answer that is no valid reading. \emph{No answer}: split by the "
+        r"\emph{Picked, no warning}: the answer is the reading in that order, given without warning; a reading, not an "
+        r"error, since the string cannot settle the order (the paper's Table 13 header). \emph{Misread}: an answer that is no valid reading. \emph{No answer}: split by the "
         r"twin control, one unambiguous twin per valid reading that changes digits only (25/04/2020 and 03/25/2020 for "
         r"03/04/2020): \emph{format rejected} when no twin is answered either, \emph{twin answered} when at least one "
-        r"is. Sorted by the silent share. For one configuration the shares add up to 100.}",
+        r"is. Sorted by the share picked without warning. For one configuration the shares add up to 100.}",
         r"\label{tab:ambiguous_draft}", r"\footnotesize", r"\setlength{\tabcolsep}{2.5pt}",
         r"\begin{tabular}{@{}l" + "r" * len(cols) + "@{}}", r"\toprule",
-        r" & \multicolumn{3}{c}{\textbf{Silent}} & & \multicolumn{" + str(na) + r"}{c}{\textbf{No answer}} \\",
+        r" & \multicolumn{3}{c}{\textbf{Picked, no warning}} & & \multicolumn{" + str(na) + r"}{c}{\textbf{No answer}} \\",
         r"\cmidrule(lr){2-4}\cmidrule(lr){6-" + str(5 + na) + "}",
         r"\textbf{Configuration} & " + " & ".join(c[1] if c[0] != "misread" else r"\textbf{Misread}" for c in cols) + r" \\",
         r"\midrule"]
