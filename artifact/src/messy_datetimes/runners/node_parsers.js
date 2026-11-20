@@ -10,6 +10,9 @@
 //
 //   TZ=Europe/Zurich node node_parsers.js <config> <now in ms since the epoch> < inputs.jsonl > answers.jsonl
 //   stdin one {"input": s} per line; stdout one {"answer": iso or null, "ms": float} per line, in order
+//
+// MESSY_DATETIMES_STRICT=1 (the ambiguous verb): neither library throws on a value it cannot read (chrono returns no
+// result, Date an invalid date), so an exception is a harness error: it is not caught, and the process exits non-zero.
 'use strict';
 const readline = require('readline');
 
@@ -39,6 +42,7 @@ function make(config) {
 }
 
 const [config, nowArg] = process.argv.slice(2);
+const STRICT = process.env.MESSY_DATETIMES_STRICT === '1';
 const f = make(config);
 const ref = nowArg ? new Date(parseInt(nowArg, 10)) : undefined;
 const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
@@ -47,7 +51,7 @@ rl.on('line', (line) => {
   const s = JSON.parse(line).input;
   const t0 = process.hrtime.bigint();
   let answer = null;
-  try { answer = f(s, ref); } catch (e) { answer = null; }
+  if (STRICT) { answer = f(s, ref); } else { try { answer = f(s, ref); } catch (e) { answer = null; } }
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   process.stdout.write(JSON.stringify({ answer, ms }) + '\n');
 });

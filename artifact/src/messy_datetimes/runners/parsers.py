@@ -16,6 +16,13 @@ the environment (the Docker image sets all of them):
 
     answers = run_parser("dateparser-null", ["13-10-2025", "Mar 2024"], now_ms=1792306800000, tz="Europe/Zurich")
     # [(answer or None, ms), ...] in input order
+
+strict=True (the `ambiguous` verb): no answer only where the library documents a failed parse
+(python_parsers.parse_errors; NULL, NaN, an empty match list); any other exception is a harness error and aborts the
+run (HarnessError here, a non-zero exit of the Node, JVM or DataPrep process, which _feed turns into SystemExit). The
+Node and JVM runners and the DataPrep worker get it as MESSY_DATETIMES_STRICT=1 (Java: -Dmessy.strict=true). A
+diagnostics dict, when given, receives per value the Python warnings and the library's notes (MySQL warnings,
+PostgreSQL notices) and, per run, the subprocess's stderr. strict=False is the paper's call, unchanged.
 """
 import base64
 import json
@@ -23,6 +30,7 @@ import os
 import subprocess
 import sys
 import time
+import warnings
 from contextlib import contextmanager, nullcontext
 from datetime import datetime
 from importlib import resources
@@ -40,6 +48,10 @@ PYTHON = set(python_parsers.CONFIGS)
 ALL = PYTHON | NODE | JVM | DATAPREP
 
 
+class HarnessError(RuntimeError):
+    """an exception no parser documents for a failed parse (strict mode): the run stops, nothing is counted"""
+
+
 def runtime_of(config: str) -> str:
     return ("python" if config in PYTHON else "node" if config in NODE else "jvm" if config in JVM
             else "python3.10" if config in DATAPREP else None)
@@ -49,8 +61,8 @@ def _here(name: str) -> str:
     return str(resources.files("messy_datetimes.runners").joinpath(name))
 
 
-def _env(tz: str) -> dict:
-    return {**os.environ, "TZ": tz}
+def _env(tz: str, strict: bool = False) -> dict:
+    return {**os.environ, "TZ": tz, **({"MESSY_DATETIMES_STRICT": "1"} if strict else {})}
 
 
 def set_local_zone(tz: str):
@@ -75,10 +87,10 @@ def stderr_to_devnull():
         os.close(devnull)
 
 
-def _python(config, inputs, now_ms, tz, warmup):
+def _python(config, inputs, now_ms, tz, warmup, strict=False, diagnostics=None):
     set_local_zone(tz)
     now = None if now_ms is None else datetime.fromtimestamp(now_ms / 1000, ZoneInfo(tz)).replace(tzinfo=None)
-    f = python_parsers.make(config, now)
+    f = python_parsers.make(config, now, strict=strict) if strict else python_parsers.make(config, now)
     panics = getattr(f, "rust_panics", None)                 # fuzzydate: one summary line instead of a panic per value
     with stderr_to_devnull() if panics is not None else nullcontext():
         for s in inputs[:warmup]:
@@ -86,10 +98,30 @@ def _python(config, inputs, now_ms, tz, warmup):
         if panics is not None:
             panics.clear()
         out = []
+        if diagnostics is not None:
+            diagnostics["warnings"], diagnostics["notes"] = [], []
+            diagnostics["server_version"] = getattr(f, "server_version", None)    # PostgreSQL, MySQL, SQLite
         for s in inputs:
-            t0 = perf_counter()
-            a = f(s)
-            out.append((a, 1000 * (perf_counter() - t0)))
+            if not strict and diagnostics is None:
+                t0 = perf_counter()
+                a = f(s)
+                out.append((a, 1000 * (perf_counter() - t0)))
+                continue
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                t0 = perf_counter()
+                try:
+                    a = f(s)
+                except Exception as e:
+                    if strict:
+                        raise HarnessError(f"{config}: {type(e).__name__} on {s!r}, not a documented parse failure "
+                                           f"({e})") from e
+                    raise
+                ms = 1000 * (perf_counter() - t0)
+            out.append((a, ms))
+            if diagnostics is not None:
+                diagnostics["warnings"].append([f"{w.category.__name__}: {w.message}" for w in caught])
+                diagnostics["notes"].append(list(getattr(f, "notes", None) or []))
     if panics:
         value, message = panics[0]
         print(f"{config}: {len(panics)} of {len(inputs)} values made fuzzydate's Rust core panic, no answer (as in the "
@@ -97,10 +129,12 @@ def _python(config, inputs, now_ms, tz, warmup):
     return out
 
 
-def _feed(cmd, lines, env, decode) -> List[Tuple[Optional[str], float]]:
+def _feed(cmd, lines, env, decode, diagnostics=None) -> List[Tuple[Optional[str], float]]:
     """run cmd with the lines on stdin; one output line per input line"""
     p = subprocess.run(cmd, input="".join(l + "\n" for l in lines), capture_output=True, text=True, env=env,
                        encoding="utf-8")
+    if diagnostics is not None:
+        diagnostics["stderr"] = p.stderr
     if p.returncode != 0:
         raise SystemExit(f"{' '.join(cmd[:3])} ... failed ({p.returncode}): {p.stderr[-2000:]}")
     out = [decode(l) for l in p.stdout.splitlines() if l.strip()]
@@ -118,10 +152,10 @@ def _from_json(line):
     return r["answer"], r["ms"]
 
 
-def _node(config, inputs, now_ms, tz, warmup):
+def _node(config, inputs, now_ms, tz, warmup, strict=False, diagnostics=None):
     node = os.environ.get("MESSY_DATETIMES_NODE", "node")
     cmd = [node, _here("node_parsers.js"), config] + ([str(now_ms)] if now_ms is not None else [])
-    out = _feed(cmd, _json_lines(inputs[:warmup] + inputs), _env(tz), _from_json)
+    out = _feed(cmd, _json_lines(inputs[:warmup] + inputs), _env(tz, strict), _from_json, diagnostics)
     return out[warmup:]
 
 
@@ -137,9 +171,9 @@ def classpath(cp: str) -> str:
     return os.pathsep.join(out)
 
 
-def _jvm(config, inputs, now_ms, tz, warmup):
+def _jvm(config, inputs, now_ms, tz, warmup, strict=False, diagnostics=None):
     java = os.environ.get("MESSY_DATETIMES_JAVA", "java")
-    opts = os.environ.get("MESSY_DATETIMES_JAVA_OPTS", "-Xmx8g").split()
+    opts = os.environ.get("MESSY_DATETIMES_JAVA_OPTS", "-Xmx8g").split() + (["-Dmessy.strict=true"] if strict else [])
     if config == "heideltime-nodct":
         cp, conf = os.environ.get("MESSY_DATETIMES_HEIDELTIME_CLASSPATH"), os.environ.get("MESSY_DATETIMES_HEIDELTIME_CONFIG")
         if not cp or not conf:
@@ -158,32 +192,47 @@ def _jvm(config, inputs, now_ms, tz, warmup):
         b, ns = line.split("\t")
         return (base64.b64decode(b).decode("utf-8") if b else None), int(ns) / 1e6
 
-    out = _feed([java, *opts, "-cp", classpath(cp), "ParserRun", config, str(now_ms)], lines, _env(tz), decode)
+    out = _feed([java, *opts, "-cp", classpath(cp), "ParserRun", config, str(now_ms)], lines, _env(tz, strict), decode,
+                diagnostics)
     return out[warmup:]
 
 
-def _dataprep(config, inputs, now_ms, tz, warmup):
+def _dataprep(config, inputs, now_ms, tz, warmup, strict=False, diagnostics=None):
     py = os.environ.get("MESSY_DATETIMES_DATAPREP_PYTHON", "/opt/dataprep/bin/python")
     if not Path(py).exists():
         raise SystemExit(f"dataprep-null needs DataPrep 0.4.4 in a Python 3.10 environment: {py} does not exist "
                          "(set MESSY_DATETIMES_DATAPREP_PYTHON; the Docker image has it)")
-    out = _feed([py, "-I", _here("dataprep_worker.py")], _json_lines(inputs[:warmup] + inputs), _env(tz), _from_json)
+    caught = []
+
+    def decode(line):                                    # strict: each line also carries its call's warnings
+        r = json.loads(line)
+        caught.append(r.get("warnings", []))
+        return r["answer"], r["ms"]
+    out = _feed([py, "-I", _here("dataprep_worker.py")], _json_lines(inputs[:warmup] + inputs), _env(tz, strict),
+                decode, diagnostics)
+    if diagnostics is not None:
+        diagnostics["warnings"] = caught[warmup:]
     return out[warmup:]
 
 
-def run_parser(config: str, inputs: List[str], now_ms: Optional[int], tz: str, warmup: int = 0):
+def run_parser(config: str, inputs: List[str], now_ms: Optional[int], tz: str, warmup: int = 0, strict: bool = False,
+               diagnostics: Optional[dict] = None):
     """
     :param config: a parser configuration (registry parsers.json)
     :param inputs: the strings, as a system reads them
     :param now_ms: the reference time in ms since the epoch, None for the parser's own clock
     :param tz: the local time zone of the run (IANA name)
     :param warmup: number of leading inputs run once, untimed and discarded, before the timed pass
+    :param strict: a harness error aborts the run instead of counting as no answer (see the module's docstring)
+    :param diagnostics: filled with the warnings, notes and stderr of the run (see the module's docstring)
     :return: [(answer or None, ms)] in input order
     """
     runner = {"python": _python, "node": _node, "jvm": _jvm, "python3.10": _dataprep}.get(runtime_of(config))
     if runner is None:
         raise SystemExit(f"not a parser configuration: {config}")
-    return runner(config, list(inputs), now_ms, tz, min(warmup, len(inputs)))
+    if not strict and diagnostics is None:
+        return runner(config, list(inputs), now_ms, tz, min(warmup, len(inputs)))
+    return runner(config, list(inputs), now_ms, tz, min(warmup, len(inputs)), strict, diagnostics)
 
 
 def versions(config: str) -> dict:
@@ -202,7 +251,13 @@ def versions(config: str) -> dict:
         node = os.environ.get("MESSY_DATETIMES_NODE", "node")
         v = {"node": first_line([node, "--version"])}
         if config == "chrononode-null":
-            v["chrono-node"] = first_line([node, "-e", "console.log(require('chrono-node/package.json').version)"])
+            # chrono-node's "exports" does not export package.json (require() fails): read it from the module path
+            v["chrono-node"] = None
+            for d in [p for p in os.environ.get("NODE_PATH", "").split(os.pathsep) if p] + ["node_modules"]:
+                f = Path(d) / "chrono-node" / "package.json"
+                if f.exists():
+                    v["chrono-node"] = json.loads(f.read_text(encoding="utf-8")).get("version")
+                    break
         return v
     if rt == "jvm":
         return {"java": first_line([os.environ.get("MESSY_DATETIMES_JAVA", "java"), "-version"])}

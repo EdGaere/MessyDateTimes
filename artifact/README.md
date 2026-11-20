@@ -48,6 +48,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | `transduce` | Have a language model answer a column's k values in one prompt (transduction) | `--tier --system --plan` | `transduce --tier columns_seed20261101.jsonl.gz --system qwen3-4b` |
 | `infer` | Run a deterministic inferrer per column and k (format once, parse many) | `--system --tier --k --cell` | `infer --system duckdb --tier columns_seed20261101.jsonl.gz` |
 | `coverage` | Recompute the coverage of public tabular files by the web pool from stored counts (not in the paper's table) | `--rule --boot --out` | `coverage --rule A` |
+| `ambiguous` | What the parsers answer on the order-ambiguous dates Section 3.1 removes, scored apart (not in the paper's table) | `--pool --out --systems --records --seed` | `ambiguous --pool pool/ --out ambiguous/` |
 | *Rebuild* | | | |
 | `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3) | `--release --out` | `scan --release 2024-12` |
 | `pool` | Apply the other six filters of Table 3 and build the pool | `--scan --out` | `pool --scan scan/` |
@@ -1057,6 +1058,116 @@ Systems within 100 ms per value and at 99% Both or more under tabular weights: n
 - system meets both thresholds: does not hold
 - bounds more than two points apart: does not hold
 - reported, not a stop: largest source umweltanwendungen.schleswig-holstein.de holds 54.3% of the pool's cells; frontier membership changes.
+
+## Order-ambiguous dates
+
+The values Section 3.1 removes, such as `03/04/2020` (3 April or 4 March), have no single reference and are not
+scored. `ambiguous` measures what each rule-based configuration does with them: no answer, or a silent pick of one
+reading, and which one. It is descriptive and apart from both tasks; no score of `score` depends on it.
+
+```
+messy-datetimes pool --scan 2024-12 --out pool/                       # the pool, from the released scan aggregates
+messy-datetimes ambiguous --pool pool/ --out ambiguous/               # sample, twins, the 27 configurations, report
+messy-datetimes ambiguous --pool pool/ --out ambiguous/ --systems pandas-null,polars-null    # a few (resumes)
+messy-datetimes ambiguous --out ambiguous/ --report-only              # the report from the answers present
+```
+
+**Sample.** The frame is every record of an order-ambiguous string: the pool's strings the pool filter marks
+order-ambiguous (`dm_ambiguous` in `build/pool_full.parquet`, in the retained forms, sentinels aside: 402,296 strings,
+33,798,192 records, the 33.8m of Section 3.1), and the bronze strings the scorer excludes as `order_ambiguous`
+(13,048 strings, 717,857 records: a two-digit year read first, as `31/12/21`, or three numbers the pool filter did not
+take for a date, as `2. 7. 2021`). 2,000 records are drawn uniformly at random with replacement (seed 20261124, in
+`sample.json`), so every share is occurrence-weighted with no further weighting; each distinct string runs once and
+carries its number of draws. Each string keeps its valid readings, Y-M-D, D-M-Y and M-D-Y under the scorer's
+two-digit-year convention (`messy_datetimes.ambiguity`, the reading of `rules.ambiguous_order` and
+`rules.ambiguous_triple`), a year written with two or four digits: `rules.ambiguous_order` also reads a one-digit
+first field as a year, so the scorer excludes `6.6.23` (6 June 2023 either way, or 2006-06-23); here it has one
+reading and is dropped (`sample.json`, `dropped`).
+
+**Twin control.** No answer has three causes a rule-based parser does not tell apart: the value is ambiguous, holds no
+complete date, or has a format the parser rejects. So each string gets one unambiguous twin per valid reading, digits
+changed only: `25/04/2020` (only day first) and `03/25/2020` (only month first) for `03/04/2020`. Every field keeps
+its digit count when it can (`twin_exact`: the twin shares the original's digit-masked format); a one-digit field is
+widened (`1/2/2019` -> `25/2/2019`), and a two-digit year that could also be a day is moved above 31 (`25-07-32`).
+Each twin has exactly one valid reading under the same rule. No answer with every twin rejected is *format rejected*;
+no answer with a twin answered is *twin answered*, the only candidate for real ambiguity handling, listed case by case
+in `cases_twin_answered.csv`.
+
+**Strict runs.** Each configuration runs in strict mode (`runners.parsers.run_parser(strict=True)`): no answer only
+for what the library documents as a failed parse (`python_parsers.parse_errors`; NULL, NaT, NaN, an empty match);
+any other exception is a harness error and stops the run, nothing of it counted. The Node and JVM runners and the
+DataPrep worker take it as `MESSY_DATETIMES_STRICT=1` / `-Dmessy.strict=true`. `run` and `score` keep the paper's
+call (strict off), byte for byte. Each configuration's versions are checked against the registry before its answers
+are kept. Python warnings, MySQL warnings and PostgreSQL notices are kept per value (`warnings.csv`).
+
+**Classes**, per configuration and string, each share record-weighted with a 95% percentile interval from 2,000
+bootstrap replicates over the sampled records (`summary.csv`): *silent* D-M-Y, M-D-Y or Y-M-D (the answer's date is
+that reading: never counted correct, the string cannot settle the order); *misread* (an answer that is no valid
+reading, as DuckDB's `04/05/11` -> year 0004); *no answer, format rejected*; *no answer, twin answered*. The date of
+an answer is read in the parser's own frame, never converted to UTC first. The dateutil sweeps share the rows of
+`dateutil` and `dateutil` fuzzy as in the paper (they answer every string and twin alike), and SQLite's two
+configurations share a row (identical answers).
+
+Outputs: `sample.jsonl`, `sample.json`, `answers/<configuration>.jsonl` (+ `.meta.json`), `results.csv` (one row per
+configuration and string, with the answers on the string and its twins, the class, the records and `twin_exact`),
+`summary.csv`, `summary.json`, `table.tex` (a draft table), `cases_twin_answered.csv`, `misreads.csv`,
+`warnings.csv`.
+
+Run of 19 November 2026 (mtec-mkt-gpu01, the paper's runtimes; 1,054 distinct strings, 1,999 of the 2,000 records,
+2,798 inputs with the twins; 573 strings, 1,473 records, with exact twins), shares of the 1,999 records (%):
+
+| Configuration | D-M-Y | M-D-Y | Y-M-D | Misread | No answer, format rejected | No answer, twin answered |
+|---|---:|---:|---:|---:|---:|---:|
+| dateutil 2.9.0, fuzzy | 1.4 | 98.3 | 0.0 | 0.0 | 0.4 | 0.0 |
+| dateparser 1.4.1 | 1.8 | 97.8 | 0.0 | 0.3 | 0.2 | 0.0 |
+| dateparser 1.4.1, strict | 1.8 | 97.8 | 0.0 | 0.3 | 0.2 | 0.0 |
+| dateutil 2.9.0 | 1.3 | 97.1 | 0.0 | 0.0 | 1.6 | 0.0 |
+| pandas 3.1.1 | 1.3 | 97.1 | 0.0 | 0.1 | 1.6 | 0.0 |
+| PostgreSQL 18.6, DMY | 98.3 | 0.0 | 0.0 | 0.0 | 1.7 | 0.0 |
+| pandas 3.1.1, dayfirst | 98.3 | 0.0 | 0.0 | 0.0 | 1.7 | 0.0 |
+| PostgreSQL 18.6, MDY | 0.0 | 97.0 | 0.0 | 0.0 | 3.0 | 0.0 |
+| chrono-node 2.10.1 | 1.5 | 94.5 | 0.0 | 3.1 | 0.5 | 0.5 |
+| SUTime 4.5.7, doc. time | 9.6 | 86.1 | 0.0 | 0.1 | 4.2 | 0.0 |
+| DataPrep 0.4.4 | 1.3 | 94.1 | 0.0 | 0.1 | 4.6 | 0.0 |
+| Date.parse, Node 24 | 0.0 | 94.1 | 0.0 | 0.1 | 4.7 | 1.2 |
+| SUTime 4.5.7 | 8.0 | 85.8 | 0.0 | 0.0 | 6.2 | 0.0 |
+| Natty 0.13 | 0.0 | 89.3 | 0.0 | 10.7 | 0.0 | 0.0 |
+| Polars 2.1.0 | 70.6 | 0.0 | 0.0 | 0.0 | 29.4 | 0.0 |
+| HeidelTime 2.2.1 | 8.0 | 32.0 | 0.0 | 1.9 | 56.2 | 1.9 |
+| fuzzydate 0.7.0 | 7.8 | 30.0 | 0.0 | 0.0 | 62.3 | 0.0 |
+| MySQL 8.4.11, CAST | 0.0 | 0.0 | 1.9 | 5.7 | 92.4 | 0.0 |
+| MySQL 8.4.11, CAST, strict | 0.0 | 0.0 | 1.7 | 5.7 | 92.6 | 0.0 |
+| DuckDB 1.4.4, TRY_CAST | 0.0 | 0.0 | 0.0 | 0.8 | 99.2 | 0.0 |
+| DuckDB 1.4.4, try_strptime | 0.0 | 0.0 | 0.0 | 0.4 | 99.6 | 0.0 |
+| SQLite 3.54.1, datetime() (both configurations) | 0.0 | 0.0 | 0.0 | 0.0 | 100.0 | 0.0 |
+| java.time 21, 25 patterns | 0.0 | 0.0 | 0.0 | 0.0 | 100.0 | 0.0 |
+| java.time 21, ISO | 0.0 | 0.0 | 0.0 | 0.0 | 100.0 | 0.0 |
+
+**Page language.** A string's language tag (the pool's `lang`: the most common tag among its occurrences) settles a
+convention as in the paper's earlier order-ambiguity run: `en-US` month first, a language written day first (de, fr,
+es, it, pt, ru, pl, nl, ..., en-GB, en-AU, en-IN) day first, any other tag none. Of the 33,483,073 pool records whose
+day and month are ambiguous, 54.6% sit on pages with a settled convention, 87.1% of those on day-first pages (whole
+pool, no sampling; the sample: 928 of its 1,054 draws with a settled convention, 88.0%). The nine configurations that read month first by
+default (dateutil, its fuzzy mode, dateparser and its strict mode, Date.parse, chrono-node, PostgreSQL MDY, pandas,
+DataPrep) answer month first on 98.7-100% of the records on day-first pages: wrong, and without a signal, on 86.9-88.0%
+of all records with a settled convention (95% bootstrap intervals within 84.8-89.9%). Scripts and results:
+`page_convention/` beside the outputs (`lang_draws.py` reproduces the draw with each record's tag and checks it
+against `sample.jsonl`).
+
+**Recheck.** `tests/test_ambiguous_recheck.py` recomputes the results without the code under test: it calls each
+configuration directly as the registry documents it (own PostgreSQL and MySQL servers, `recheck_node.js`,
+`RecheckJvm.java`, `RecheckHeidel.java`), derives the readings afresh, and asserts the answer, its date and the class.
+On a stratified sample (`recheck_ambiguous/cases.jsonl`: every class each configuration was given, 285 cases) and on
+every row of `results.csv` (`build_cases.py --all`, 28,458 rows), all agree; the versions match Table 6. It found the
+one-digit year that the first run read as a year (`2.7.11` -> 2002-07-11; `6.6.23` is now dropped, having one
+reading) and DuckDB's BC answers dated without their era. A second run reproduced every one of the 75,546 answers the
+two runs share.
+
+```
+MESSY_DATETIMES_RECHECK=1 pytest tests/test_ambiguous_recheck.py                     # the stratified sample
+python tests/recheck_ambiguous/build_cases.py ambiguous/ cases_all.jsonl --all
+MESSY_DATETIMES_RECHECK=1 MESSY_DATETIMES_RECHECK_CASES=cases_all.jsonl pytest tests/test_ambiguous_recheck.py
+```
 
 ## The column tier: a parser written per column
 

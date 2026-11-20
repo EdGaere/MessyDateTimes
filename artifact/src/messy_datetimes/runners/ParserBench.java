@@ -40,6 +40,9 @@ public class ParserBench {
 
     interface P { String parse(String s, Date ref) throws Exception; }
 
+    /** -Dmessy.strict=true: an exception in a parse is rethrown (a harness error), not taken as no answer */
+    static final boolean STRICT = Boolean.getBoolean("messy.strict");
+
     static P make(String parser) throws Exception {
         switch (parser) {
             case "javatime-iso": return (s, ref) -> nul(JavaTimeServer.parseIso(s));
@@ -56,7 +59,7 @@ public class ParserBench {
                         // time; the date alone is returned then (2026-11-13)
                         Date d = groups.get(0).getDates().get(0);
                         return groups.get(0).isTimeInferred() ? day.format(d) : iso.format(d);
-                    } catch (Exception e) { return null; }
+                    } catch (Exception e) { if (STRICT) throw e; return null; }
                 };
             }
             case "sutime-nodct":
@@ -77,7 +80,7 @@ public class ParserBench {
                         if (timexes == null || timexes.isEmpty()) return null;
                         String value = timexes.get(0).get(TimeExpression.Annotation.class).getTemporal().getTimexValue();
                         return SUTimeServer.toIso(value);
-                    } catch (Exception e) { return null; }
+                    } catch (Exception e) { if (STRICT) throw e; return null; }
                 };
             }
             case "heideltime-nodct": {
@@ -90,7 +93,7 @@ public class ParserBench {
                         Matcher m = HeidelTimeServer.TIMEX_VALUE.matcher(xml == null ? "" : xml);
                         if (!m.find()) return null;
                         return HeidelTimeServer.toIso(m.group(1));
-                    } catch (Exception e) { return null; }
+                    } catch (Exception e) { if (STRICT) throw e; return null; }
                 };
             }
         }

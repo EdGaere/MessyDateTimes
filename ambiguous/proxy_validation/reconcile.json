@@ -1,0 +1,14 @@
+{
+ "conv_day_month_None": 15307900.232,
+ "conv_day_month_day_first": 15963105.689,
+ "conv_day_month_month_first": 2400972.692,
+ "conv_not_ambiguous_by_rule_None": 3.0,
+ "conv_not_ambiguous_by_rule_day_first": 1.0,
+ "conv_two_digit_year_None": 63023.076,
+ "conv_two_digit_year_day_first": 56192.918,
+ "conv_two_digit_year_month_first": 6993.767,
+ "flag_all": 33798192.374,
+ "reason_day_month": 33671978.613,
+ "reason_not_ambiguous_by_rule": 4.0,
+ "reason_two_digit_year": 126209.761
+}

@@ -10,8 +10,9 @@ from pytest import mark
 
 from messy_datetimes.cli import GROUPS, main
 
-TABLE_6 = ["parsers", "models", "prompts", "compare", "run", "score", "sample", "cascade", "batch", "columns", "generate", "transduce", "infer", "coverage", "scan", "pool", "label"]
-# coverage (review item E11, the README's "Coverage against tabular files") is not in the paper's table
+TABLE_6 = ["parsers", "models", "prompts", "compare", "run", "score", "sample", "cascade", "batch", "columns", "generate", "transduce", "infer", "coverage", "ambiguous", "scan", "pool", "label"]
+# coverage (review item E11, the README's "Coverage against tabular files") is not in the paper's table, nor is ambiguous
+# (the order-ambiguous dates, scored apart: the README's "Order-ambiguous dates")
 
 
 def test_the_verbs_of_table_6():

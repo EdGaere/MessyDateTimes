@@ -1,0 +1,40 @@
+order-ambiguous records 33,798,192; day and month differ 33,797,893; other 299: [('11-09-1 : 21:01', 102, {'year_first': datetime.date(2011, 9, 1)}), ('12-02-3 : 23:54', 102, {'year_first': datetime.date(2012, 2, 3)}), ('10-set-2024 11.09.00', 33, {'year_first': datetime.date(2024, 11, 9)}), ('11-1-1', 45, {'year_first': datetime.date(2011, 1, 1)}), ('11./12.7.1990', 6, {'year_first': datetime.date(2011, 12, 7)}), ('11./12.7.1990 ', 6, {'year_first': datetime.date(2011, 12, 7)}), ('012/10/2019', 3, {}), ('2009.5-01-01', 1, {'year_first': datetime.date(2009, 5, 1)}), ('2012.5-01-01', 1, {'year_first': datetime.date(2012, 5, 1)}), ('008.07.1959', 1, {})]
+settled groups: 18,427,253 records; tag map day-first 86.93%; observed order day-first 76.05% (over 18,427,251 records; groups without visible dates: [('en-in', 2)])
+all groups: 33,797,893 records; tag map day-first 47.40%; observed order day-first 56.95% (over 33,797,891 records; groups without visible dates: [('en-in', 2)])
+  other or none	10,514,258	observed day-first 0.2918
+  en (other)	4,856,382	observed day-first 0.446
+  ru	3,086,936	observed day-first 0.9932
+  en-us	2,407,966	observed day-first 0.081
+  fr	1,920,374	observed day-first 0.8540000000000001
+  pt	1,560,938	observed day-first 0.3954
+  pl	1,540,565	observed day-first 0.9991
+  es	1,316,090	observed day-first 0.9934999999999999
+  nl	1,030,739	observed day-first 0.8582
+  uk	643,164	observed day-first 1.0
+  el	610,803	observed day-first 0.4658
+  cs	541,216	observed day-first 0.9922
+  hr	506,779	observed day-first 1.0
+  id	499,631	observed day-first 0.737
+  de	422,342	observed day-first 0.9834
+  no	331,142	observed day-first 0.9963
+  vi	312,111	observed day-first 0.9416
+  it	288,077	observed day-first 0.8732
+  fa	275,324	observed day-first 0.6970000000000001
+  da	267,275	observed day-first 0.9998
+  ro	260,710	observed day-first 0.7637999999999999
+  bg	213,303	observed day-first 0.9971
+  he	154,476	observed day-first 1.0
+  ar	124,047	observed day-first 0.1532
+  tr	54,090	observed day-first 0.9506999999999999
+  en-gb	46,933	observed day-first 0.5859000000000001
+  sv	4,219	observed day-first 0.8926000000000001
+  fi	2,727	observed day-first 1.0
+  en-au	1,898	observed day-first 0.42719999999999997
+  et	987	observed day-first 0.9981
+  sr	838	observed day-first 0.0
+  hu	619	observed day-first 1.0
+  lv	463	observed day-first 1.0
+  sk	346	observed day-first 1.0
+  sl	83	observed day-first 1.0
+  lt	43	observed day-first 1.0
+  en-in	2	observed day-first None

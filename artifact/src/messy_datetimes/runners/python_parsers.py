@@ -6,6 +6,11 @@ timings/harness/bench_py.py), with the run's fixed reference time as the parser'
     f("13-10-2025")                           # "2025-10-13T00:00:00", or None for no answer
 
 Every function returns the ISO string the library gives (datetime.isoformat()) or None when it raises or declines.
+
+strict=True (the `ambiguous` verb) keeps "no answer" for what the library documents as a failed parse: the exception
+types of parse_errors(), or its own NULL / NaT / None. Any other exception (an API change, a broken connection, a
+missing module) propagates, so that a harness error aborts the run instead of passing for "no answer". The default,
+strict=False, is the paper's call (any exception is no answer) and leaves every answer of `run` unchanged.
 """
 from datetime import datetime, timezone
 from itertools import product
@@ -30,12 +35,40 @@ STRPTIME_FORMATS = [
 ]
 
 
-def make(config: str, now: datetime = None):
+def parse_errors(config: str) -> tuple:
+    """
+    :param config: one of CONFIGS
+    :return: the exception types the library documents for a value it cannot parse (strict mode's "no answer")
+    """
+    lib = config.split("-")[0]
+    if lib == "dateutil":            # dateutil.parser.parse: ParserError (a ValueError) for an unknown format or an
+        return (ValueError, OverflowError)   # impossible date; OverflowError past the largest C integer
+    if lib == "fuzzydate":           # fuzzydate.to_datetime: ValueError when the string cannot be read
+        return (ValueError,)
+    if lib == "pandas":              # to_datetime(errors="coerce"): NaT; DateParseError and OutOfBoundsDatetime are
+        return (ValueError, OverflowError)   # ValueErrors where coerce does not reach
+    if lib == "polars":              # str.to_datetime(strict=False): null; ComputeError when no format can be inferred
+        import polars as pl
+        return (pl.exceptions.ComputeError, pl.exceptions.InvalidOperationError)
+    if lib == "postgres":            # class 22 (data exception): invalid_datetime_format, datetime_field_overflow, ...
+        import psycopg
+        return (psycopg.errors.DataError,)
+    if lib == "mysql":               # CAST answers NULL with a warning; a data error where the server raises one
+        import mysql.connector
+        return (mysql.connector.errors.DataError,)
+    return ()                        # dateparser (None), DuckDB TRY_CAST / try_strptime (NULL), SQLite (NULL)
+
+
+def make(config: str, now: datetime = None, strict: bool = False):
     """
     :param config: one of CONFIGS
     :param now: the reference time, naive, in the run's local zone; None for the library's own clock
-    :return: parse(s) -> ISO string or None
+    :param strict: no answer only for the library's documented parse failures (parse_errors); any other exception
+        propagates (a harness error). False: any exception is no answer, the paper's call
+    :return: parse(s) -> ISO string or None. With strict=True, f.notes holds the messages the library attached to
+        the last call (MySQL's warnings, PostgreSQL's notices); Python warnings are left to the caller to record
     """
+    rejects = parse_errors(config) if strict else Exception
     if config.startswith("dateutil"):
         from dateutil.parser import parse
         fuzzy, best_effort = "fuzzy" in config, "best_effort" in config
@@ -49,11 +82,11 @@ def make(config: str, now: datetime = None):
                     for df, yf in product([False, True], repeat=2):
                         try:
                             return parse(s, dayfirst=df, yearfirst=yf, **kw).isoformat()
-                        except Exception:
+                        except rejects:
                             continue
                     return None
                 return parse(s, **kw).isoformat()
-            except Exception:
+            except rejects:
                 return None
         return f
 
@@ -65,7 +98,7 @@ def make(config: str, now: datetime = None):
             try:
                 d = parse(s, settings=st or None) if now is None else parse(s, settings={"RELATIVE_BASE": now, **st})
                 return None if d is None else d.isoformat()
-            except Exception:
+            except rejects:
                 return None
         return f
 
@@ -78,10 +111,10 @@ def make(config: str, now: datetime = None):
             try:
                 d = fd.to_datetime(s) if now is None else fd.to_datetime(s, now=now.astimezone(timezone.utc))
                 return d.isoformat()
-            except Exception:
+            except rejects:
                 return None
             except BaseException as e:
-                if isinstance(e, (KeyboardInterrupt, SystemExit)):
+                if isinstance(e, (KeyboardInterrupt, SystemExit)) or (strict and isinstance(e, Exception)):
                     raise
                 f.rust_panics.append((s, str(e)))
                 return None
@@ -101,8 +134,13 @@ def make(config: str, now: datetime = None):
             try:
                 row = con.execute(sql, [s] + extra).fetchone()
                 v = row[0] if row else None
+                if strict and isinstance(v, str):
+                    # a timestamp outside Python's years comes back as DuckDB's text ('0002-11-30 (BC) 00:00:00' for
+                    # -1-11-30): strict mode keeps DuckDB's answer; the paper's call (strict=False) lost it as no
+                    # answer (str has no isoformat), and stays as it was
+                    return v
                 return None if v is None else v.isoformat()
-            except Exception:
+            except rejects:
                 return None
         return f
     if config.startswith("postgres"):
@@ -116,11 +154,14 @@ def make(config: str, now: datetime = None):
         con = psycopg.connect(_postgres_dsn(), autocommit=True)
         con.execute("SET timezone = 'UTC'")
         con.execute("SET datestyle = '%s'" % {"postgres-mdy": "ISO, MDY", "postgres-dmy": "ISO, DMY"}[config])
+        if strict:
+            con.add_notice_handler(lambda d: f.notes.append(d.message_primary))
 
         def f(s):
+            f.notes = []
             try:
                 v = con.execute("SELECT (%s::text)::timestamptz::text", [s]).fetchone()[0]
-            except Exception:
+            except rejects:
                 return None
             if v is None:
                 return None
@@ -140,7 +181,7 @@ def make(config: str, now: datetime = None):
         def f(s):
             try:
                 v = con.execute(sql, [s]).fetchone()[0]
-            except Exception:
+            except rejects:
                 return None
             return None if v is None else v.replace(" ", "T", 1) + ("+00:00" if offset.search(s) else "")
         f.server_version = sqlite3.sqlite_version
@@ -154,7 +195,7 @@ def make(config: str, now: datetime = None):
         # MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD) when set, else a throwaway server started from
         # MESSY_DATETIMES_MYSQL_BIN (the image sets it); nothing is created in the server
         import mysql.connector
-        strict = config == "mysql-strict"
+        strict_mode, strict = strict, config == "mysql-strict"
         kw = _mysql_connection()
 
         def session(zone):
@@ -168,11 +209,16 @@ def make(config: str, now: datetime = None):
             try:
                 cur.execute("SELECT CAST(%s AS DATETIME(6))", [s])
                 v = cur.fetchone()[0]
+                if strict_mode and cur is cur0:                 # strict mode: every warning, kept as a note
+                    cur.execute("SHOW WARNINGS")
+                    shown = cur.fetchall()
+                    f.notes = [f"{w[0]} {w[1]}: {w[2]}" for w in shown]
+                    return v, (sum(w[1] == 1292 for w in shown) if warnings and v is not None else 0)
                 if warnings and v is not None:
                     cur.execute("SHOW WARNINGS")
                     return v, sum(w[1] == 1292 for w in cur.fetchall())
                 return v, 0
-            except Exception:
+            except rejects:
                 try:
                     cur.fetchall()
                 except Exception:
@@ -180,6 +226,7 @@ def make(config: str, now: datetime = None):
                 return None, 1
 
         def f(s):
+            f.notes = []
             v, w = cast(cur0, s, strict)
             if v is None or w or not hasattr(v, "isoformat"):
                 return None
@@ -200,9 +247,10 @@ def make(config: str, now: datetime = None):
         def f(s):
             try:
                 with warnings.catch_warnings():              # "Parsing dates in %d/%m/%Y format when dayfirst=False ..."
-                    warnings.simplefilter("ignore")
+                    if not strict:                           # strict: the caller records them
+                        warnings.simplefilter("ignore")
                     v = pd.to_datetime(s, errors="coerce", **kw)
-            except Exception:
+            except rejects:
                 return None
             return None if v is pd.NaT or v is None else v.isoformat()
         return f
@@ -213,7 +261,7 @@ def make(config: str, now: datetime = None):
         def f(s):
             try:
                 v = pl.Series([s]).str.to_datetime(strict=False)[0]
-            except Exception:
+            except rejects:
                 return None
             return None if v is None else v.isoformat()
         return f

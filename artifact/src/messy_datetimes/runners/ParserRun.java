@@ -16,6 +16,9 @@ import java.util.*;
  *
  * configs: javatime-iso javatime-formats natty-null sutime-nodct sutime-dct heideltime-nodct
  * (heideltime-nodct needs -Dheideltime.config=<config.props> and the CoreNLP 3.9.2 classpath)
+ *
+ * -Dmessy.strict=true (the ambiguous verb): an exception is not a parse failure of these libraries (each signals one
+ * with NULL, no match or no time expression), so it is a harness error: it is rethrown and the JVM exits non-zero.
  */
 public class ParserRun {
     public static void main(String[] args) throws Exception {
@@ -31,7 +34,8 @@ public class ParserRun {
             String s = new String(dec.decode(line), StandardCharsets.UTF_8);
             long t0 = System.nanoTime();
             String r;
-            try { r = p.parse(s, ref); } catch (Exception e) { r = null; }
+            if (ParserBench.STRICT) { r = p.parse(s, ref); }
+            else { try { r = p.parse(s, ref); } catch (Exception e) { r = null; } }
             long ns = System.nanoTime() - t0;
             out.print(r == null ? "" : enc.encodeToString(r.getBytes(StandardCharsets.UTF_8)));
             out.print('\t');
