@@ -6,6 +6,8 @@ ambiguous value, does a configuration give no answer, or silently pick one readi
     messy-datetimes ambiguous --pool pool/ --out ambiguous/                  sample, twins, all 27 configurations, report
     messy-datetimes ambiguous --pool pool/ --out ambiguous/ --systems dateparser-null,pandas-null    only these
     messy-datetimes ambiguous --out ambiguous/ --report-only                 the report from the answers present
+    messy-datetimes ambiguous --out ambiguous/ --model claude-haiku-5.5      a language model on the same strings
+    messy-datetimes ambiguous --out ambiguous/ --model qwen3-4b --reasoning off --base-url http://127.0.0.1:8000/v1
 
 Sample. The frame is every record of an order-ambiguous string: the pool's strings that the pool filter marks
 order-ambiguous (`pool --out`: build/pool_full.parquet, dm_ambiguous, in the retained forms, sentinels and canonical
@@ -32,6 +34,18 @@ is no valid reading), no answer with the format rejected (every twin rejected to
 (the only candidate for real ambiguity handling: every such case is listed). The date of an answer is read in the
 parser's own frame (ambiguity.answer_date). The dateutil sweeps share the rows of dateutil and dateutil fuzzy as in
 the paper (their differences are counted), and SQLite's two configurations share a row when they answer alike.
+
+Language models (--model, repeatable: a registry model or <backend>:<model>, as for `run`). The model answers the same
+strings and twins, one value per request, under the prompt direct1_conv_ambiguous (--llm-prompt): the conventions
+prompt of the paper (direct1_conv) plus one sentence that permits the answer AMBIGUOUS when the string does not settle
+which number is the day, which the month and which the year. The reply is read as the paper reads it
+(runners.llm.final_answer); classes (ambiguity.classify_model_answer): silent D-M-Y, M-D-Y, Y-M-D, misread, ambiguous
+(no date, AMBIGUOUS said) and none (no date, NONE said). The twins are the control: a model that answers AMBIGUOUS on
+a twin, which has one reading, says so of any numeric date. A failed request is retried and, if it still fails, left
+out of every share (counted in llm_summary.json). Only --model runs no parser configuration unless --systems is given.
+Outputs: answers/llm/<model>[_think-off]__<prompt>.jsonl + .meta.json (input, answer, reply, tokens), llm_results.csv,
+llm_summary.csv + llm_summary.json (shares on the strings and on the twins), llm_table.tex (rows in the draft table's
+layout, with a column AMBIGUOUS).
 
 Outputs in --out: sample.jsonl + sample.json (the draw and its seed), answers/<config>.jsonl + .meta.json (answers on
 the strings and twins, warnings and notes per value, versions), results.csv (one row per configuration and string),
@@ -60,6 +74,7 @@ PAPER_TZ = "Europe/Zurich"
 FRAME_POOL, FRAME_SCORER = "pool_dm_ambiguous", "scorer_order_ambiguous"
 MERGED = {"dateutil-best_effort": "dateutil-null", "dateutil-best_effort_fuzzy": "dateutil-fuzzy"}   # as in the paper
 SHARED_IF_ALIKE = [("sqlite-datetime", "sqlite-auto")]
+LLM_PROMPT = "direct1_conv_ambiguous"
 
 
 def add_arguments(p):
@@ -71,7 +86,22 @@ def add_arguments(p):
     p.add_argument("--out", default="ambiguous", help="output directory (default ambiguous/)")
     p.add_argument("--records", type=int, default=RECORDS, help=f"records drawn (default {RECORDS})")
     p.add_argument("--seed", type=int, default=SEED, help=f"seed of the draw (default {SEED})")
-    p.add_argument("--systems", default="all", help="parser configurations to run, comma-separated (default all)")
+    p.add_argument("--systems", default=None, help="parser configurations to run, comma-separated (default all; none "
+                                                   "when --model is given)")
+    g = p.add_argument_group("language models (--model)")
+    g.add_argument("--model", action="append", default=[], metavar="SYSTEM",
+                   help="a language model to run on the strings and twins: a registry model (messy-datetimes models) "
+                        "or <backend>:<model>; repeatable")
+    g.add_argument("--llm-prompt", default=LLM_PROMPT, help=f"the model's prompt (default {LLM_PROMPT})")
+    g.add_argument("--reasoning", choices=["on", "off"], help="as for run: Qwen3 off sends enable_thinking=false "
+                                                              "(default: the model's own)")
+    g.add_argument("--model-name", help="the model name to send (vLLM: the name the server serves)")
+    g.add_argument("--base-url", help="the endpoint (vLLM: http://127.0.0.1:8000/v1; default: the backend's)")
+    g.add_argument("--api-key-env", help="for an OpenAI-compatible endpoint: the variable holding its key")
+    g.add_argument("--concurrency", type=int, default=8, help="requests in flight (default 8)")
+    g.add_argument("--max-tokens", type=int, help="output cap (default 3000, as the paper)")
+    g.add_argument("--request-timeout", type=float, default=600.0, help="seconds per request (default 600)")
+    g.add_argument("--retries", type=int, default=3, help="retries of a failed request (default 3)")
     p.add_argument("--report-only", action="store_true", help="run nothing: the report from the answers present")
     p.add_argument("--boot", type=int, default=BOOT, help=f"bootstrap replicates of the intervals (default {BOOT})")
     p.add_argument("--now", default=PAPER_NOW, help=f"the parsers' reference time (default {PAPER_NOW})")
@@ -321,10 +351,12 @@ def classify_config(sample: list, meta: dict, rows: dict) -> list:
     return out
 
 
-def shares(classes: list, draws, boot: int, seed: int, mask=None) -> dict:
-    """{class: (share, lo, hi)} in %, record-weighted, with a percentile bootstrap over the sampled records"""
+def shares(classes: list, draws, boot: int, seed: int, mask=None, names=None) -> dict:
+    """{class: (share, lo, hi)} in %, record-weighted, with a percentile bootstrap over the sampled records; names: the
+    classes counted (default ambiguity.CLASSES, a parser's)"""
     import numpy as np
     from messy_datetimes.ambiguity import CLASSES
+    CLASSES = names or CLASSES
     d = np.asarray(draws, dtype=float)
     if mask is not None:
         d = d * np.asarray(mask, dtype=float)
@@ -503,6 +535,135 @@ def write_table(path: Path, summary: dict, table_rows: list, records: int, strin
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
+# ---- language models (--model)
+def model_key(system: str, reasoning, prompt: str) -> str:
+    """the answers file's name: answers/llm/<key>.jsonl"""
+    safe = system.replace("/", "_").replace(":", "_")
+    return f"{safe}{'_think-' + reasoning if reasoning else ''}__{prompt}"
+
+
+MODEL_LABELS = {"claude-haiku-5.5": "Claude Haiku 5.5", "gpt-5.4-mini": "GPT-5.4 mini", "gpt-5.4-nano": "GPT-5.4 nano"}
+
+
+def model_label(system: str, reasoning) -> str:
+    from messy_datetimes.registry import load
+    m = load("models")["models"].get(system)
+    name = MODEL_LABELS.get(system) or (m["name"] if m else system)
+    return name + (f", thinking {reasoning}" if reasoning else "")
+
+
+def run_model(a, system: str, inputs: list, llm_dir: Path) -> Path:
+    """one model on every string and twin (one value per request); the answers file keeps the input of each row"""
+    import argparse
+    from messy_datetimes.runners import llm
+    key = model_key(system, a.reasoning, a.llm_prompt)
+    rows = [{"id": f"v{i:05d}", "input": s} for i, s in enumerate(inputs)]
+    ns = argparse.Namespace(system=system, prompt=a.llm_prompt, base_url=a.base_url, model_name=a.model_name,
+                            reasoning=a.reasoning, max_tokens=a.max_tokens, concurrency=a.concurrency,
+                            values_per_prompt=0, batch_composition="random", api_key_env=a.api_key_env,
+                            request_timeout=a.request_timeout, retries=a.retries)
+    path = llm_dir / f"{key}.jsonl"
+    meta = llm.run(ns, rows, path)
+    by_id = {r["id"]: r for r in map(json.loads, open(path, encoding="utf-8"))}
+    with open(path, "w", encoding="utf-8") as f:                 # the input beside each answer
+        for row in rows:
+            if row["id"] in by_id:
+                f.write(json.dumps({"input": row["input"], **by_id[row["id"]]}, ensure_ascii=False) + "\n")
+    tokens_in = sum(r.get("tokens_in") or 0 for r in by_id.values())
+    tokens_out = sum(r.get("tokens_out") or 0 for r in by_id.values())
+    meta.update({"key": key, "label": model_label(system, a.reasoning), "inputs": len(inputs),
+                 "inputs_sha256": digest(inputs), "tokens_in": tokens_in, "tokens_out": tokens_out,
+                 "finished": datetime.now(timezone.utc).isoformat(timespec="seconds"), "messy_datetimes": __version__})
+    (llm_dir / f"{key}.meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
+    log(f"{key}: {meta['answered']} of {len(inputs)} answered, {meta['errors']} failed; tokens {tokens_in:,} in, "
+        f"{tokens_out:,} out")
+    return path
+
+
+def report_models(a, sample: list, llm_dir: Path, out: Path) -> int:
+    """the language models' classes on the strings and on their twins: llm_results.csv, llm_summary.*, llm_table.tex"""
+    from messy_datetimes import ambiguity
+    sha = digest(inputs_of(sample))
+    metas = []
+    for m in sorted(llm_dir.glob("*.meta.json")) if llm_dir.is_dir() else []:
+        meta = json.loads(m.read_text(encoding="utf-8"))
+        if meta.get("inputs_sha256") == sha:
+            metas.append(meta)
+    if not metas:
+        return 1
+    names = ambiguity.LLM_CLASSES
+    summary = {"strings": len(sample), "records": sum(e["draws"] for e in sample), "prompt_of_rows": {}, "rows": {}}
+    with open(out / "llm_results.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["system", "table_row", "id", "input", "records", "readings", "class", "answer", "reply", "hedged",
+                    "twin_classes"])
+        for meta in metas:
+            key = meta["key"]
+            rows = {r["input"]: r for r in map(json.loads, open(llm_dir / f"{key}.jsonl", encoding="utf-8"))}
+            classes, draws, hedged, failed = [], [], 0, 0
+            twin_cls, twin_draws, twin_failed = [], [], 0
+            for e in sample:
+                rd = {k: date.fromisoformat(v) for k, v in e["readings"].items()}
+                r = rows.get(e["input"])
+                tcs = {}
+                for k, t in e["twins"].items():
+                    tr = rows.get(t["twin"]) if t else None
+                    if t is None:
+                        continue
+                    if tr is None or tr.get("error") or tr.get("answer") is None:
+                        twin_failed += 1
+                        continue
+                    tc, _, _ = ambiguity.classify_model_answer({k: date.fromisoformat(t["reading"])}, tr["answer"],
+                                                               t["twin"], tr.get("prediction"))
+                    tcs[k] = tc
+                    twin_cls.append(tc)
+                    twin_draws.append(e["draws"] / len([x for x in e["twins"].values() if x]))
+                if r is None or r.get("error") or r.get("answer") is None:
+                    failed += e["draws"]
+                    continue
+                c, hits, hedge = ambiguity.classify_model_answer(rd, r["answer"], e["input"], r.get("prediction"))
+                hedged += e["draws"] * hedge
+                classes.append(c)
+                draws.append(e["draws"])
+                w.writerow([key, key, e["id"], e["input"], e["draws"],
+                            ";".join(f"{k}={v}" for k, v in e["readings"].items()), c, r["answer"],
+                            (r.get("prediction") or "")[:500], hedge, ";".join(f"{k}={v}" for k, v in tcs.items())])
+            # the twins: each twin has one reading; right (its reading), ambiguous, none, wrong (any other answer)
+            twin_kind = ["right" if c.startswith("silent_") else c if c in ("ambiguous", "none") else "wrong"
+                         for c in twin_cls]
+            row = {"label": meta["label"], "system": meta["system"], "reasoning": meta.get("reasoning"),
+                   "prompt": meta["prompt"], "model": meta["model"],
+                   "all": shares(classes, draws, a.boot, BOOT_SEED, names=names),
+                   "records_classified": sum(draws), "records_failed": failed, "records_hedged": hedged,
+                   "twins": shares(twin_kind, twin_draws, a.boot, BOOT_SEED, names=("right", "ambiguous", "none", "wrong")),
+                   "twins_classified": len(twin_cls), "twins_failed": twin_failed,
+                   "strings_ambiguous": sum(c == "ambiguous" for c in classes),
+                   "tokens_in": meta.get("tokens_in"), "tokens_out": meta.get("tokens_out"),
+                   "requests": meta.get("rows"), "errors": meta.get("errors"), "seconds": meta.get("seconds"),
+                   "request": meta.get("request"), "messy_datetimes": meta.get("messy_datetimes")}
+            summary["rows"][key] = row
+    with open(out / "llm_summary.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["system", "label", "subset", "class", "share_pct", "lo_pct", "hi_pct"])
+        for key, row in summary["rows"].items():
+            for subset in ("all", "twins"):
+                for k, (s, lo, hi) in row[subset].items():
+                    w.writerow([key, row["label"], subset, k, f"{s:.2f}", f"{lo:.2f}", f"{hi:.2f}"])
+    (out / "llm_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    cols = [("silent_day_first", "D-M-Y"), ("silent_month_first", "M-D-Y"), ("silent_year_first", "Y-M-D"),
+            ("misread", "Misread"), ("ambiguous", "AMBIGUOUS"), ("none", "NONE")]
+    lines = ["% generated by messy-datetimes ambiguous --model (verbs/ambiguous.py): the language models' rows, a draft",
+             r"% Configuration & D-M-Y & M-D-Y & Y-M-D & Misread & AMBIGUOUS & NONE \\ (shares, %, of the records)"]
+    for key, row in summary["rows"].items():
+        lines.append(tex_escape(row["label"]) + " & " + " & ".join(f"{row['all'][k][0]:.1f}" for k, _ in cols) + r" \\")
+    (out / "llm_table.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{'model':42s} " + " ".join(f"{c[1]:>10s}" for c in cols) + "   twins: right ambiguous none wrong")
+    for key, row in summary["rows"].items():
+        print(f"{row['label'][:42]:42s} " + " ".join(f"{row['all'][k][0]:10.1f}" for k, _ in cols)
+              + "   " + " ".join(f"{row['twins'][k][0]:.1f}" for k in ("right", "ambiguous", "none", "wrong")))
+    return 0
+
+
 def main(a) -> int:
     from messy_datetimes.registry import load
     from messy_datetimes.runners.parsers import HarnessError
@@ -513,10 +674,12 @@ def main(a) -> int:
     inputs = inputs_of(sample)
     sha = digest(inputs)
     log(f"{len(sample)} strings, {len(inputs)} inputs with their twins")
-    if not a.report_only:
+    run_parsers = a.systems is not None or not a.model
+    if not a.report_only and run_parsers:
         configs = load("parsers")["configurations"]
         names = [c["name"] for c in configs]
-        want = names if a.systems == "all" else [s.strip() for s in a.systems.split(",") if s.strip()]
+        systems = a.systems or "all"
+        want = names if systems == "all" else [s.strip() for s in systems.split(",") if s.strip()]
         unknown = [s for s in want if s not in names]
         if unknown:
             raise SystemExit(f"ambiguous: not a parser configuration: {', '.join(unknown)} (messy-datetimes parsers)")
@@ -532,4 +695,14 @@ def main(a) -> int:
             except HarnessError as e:                  # nothing of the configuration is kept or counted
                 log(f"harness error, run stopped: {e}")
                 return 3
-    return report(a, sample, ans_dir, out)
+    llm_dir = ans_dir / "llm"
+    if not a.report_only and a.model:
+        from messy_datetimes.runners.llm import prompt_spec
+        prompt_spec(a.llm_prompt)
+        llm_dir.mkdir(parents=True, exist_ok=True)
+        for system in a.model:
+            log(f"{system}: running {len(inputs)} inputs ({a.llm_prompt}, reasoning {a.reasoning or 'default'})")
+            run_model(a, system, inputs, llm_dir)
+    rc = report(a, sample, ans_dir, out)
+    rc_models = report_models(a, sample, llm_dir, out)
+    return 0 if 0 in (rc, rc_models) else rc

@@ -133,6 +133,18 @@
    "tail_k": "\n\n. Translate each datetime to ISO-8601 format. Write the moment each string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE. Answer with exactly {k} lines, numbered 1 to {k} in the same order, each in the form '<number>. <ISO 8601 or NONE>', nothing else.",
    "lines": "{i}. {value}, one per value, joined by a newline",
    "description": "The values of a tier, shuffled once with seed 20261018, cut into consecutive calls of k values (k = 1, 10, 100, 1000 in the paper); each answer line is matched to its value by its number (align_lib.py)."
+  },
+  "direct1_conv_ambiguous": {
+   "name": "Direct-1 Conv, AMBIGUOUS allowed",
+   "group": "ambiguous",
+   "harness_template": null,
+   "system_prompt_name": "no_preamble",
+   "system": "Never provide a preamble like 'sure', 'of course', 'here is the answer'. Answer the question directly. Do not provide an explanation.",
+   "template": "Here is a datetime : \n\n\"{input_sequence}\"\n\n. Translate the datetime to ISO-8601 format. Write the moment the string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date (day, month and year), answer NONE. If the string does not settle which number is the day, which the month and which the year, answer AMBIGUOUS.",
+   "template_max_tokens": 250,
+   "template_temperature": 0.0,
+   "return_type": "str",
+   "description": "The order-ambiguous dates (`ambiguous --model`, brief of 2026-11-20, C1): the conventions prompt (direct1_conv) plus one sentence that permits the answer AMBIGUOUS when the string does not settle the order of its numbers. Not a prompt of the paper's main runs."
   }
  }
 }

@@ -254,3 +254,77 @@ def test_verb_end_to_end(tmp_path):
     assert main(["ambiguous", "--out", str(out), "--systems", "dateutil-null", "--boot", "20", "--records", "200",
                  "--frames", "scorer_order_ambiguous", "--tier", str(tmp_path / "tier.jsonl")]) == 0
     assert (out / "results.csv").read_text() == before
+
+
+# ---- 6. language models (--model, brief of 2026-11-20, C1)
+def test_classify_model_answer():
+    from messy_datetimes.ambiguity import classify_model_answer
+    rd = readings("03/04/2020")
+    assert classify_model_answer(rd, "2020-04-03", "03/04/2020") == ("silent_day_first", ["day_first"], False)
+    assert classify_model_answer(rd, "2020-03-04", "03/04/2020") == ("silent_month_first", ["month_first"], False)
+    assert classify_model_answer(rd, "2020-05-04", "03/04/2020")[0] == "misread"
+    assert classify_model_answer(rd, "AMBIGUOUS", "03/04/2020") == ("ambiguous", [], False)
+    assert classify_model_answer(rd, "Ambiguous", "03/04/2020")[0] == "ambiguous"
+    assert classify_model_answer(rd, "NONE", "03/04/2020") == ("none", [], False)
+    assert classify_model_answer(rd, "I cannot tell", "03/04/2020")[0] == "misread"
+    # a reply that gives a date is a date loaded, even when it also says ambiguous (counted as hedged)
+    assert classify_model_answer(rd, "2020-03-04", "03/04/2020", "ambiguous; assuming M-D-Y: 2020-03-04") == \
+        ("silent_month_first", ["month_first"], True)
+    # a twin: its one reading
+    assert classify_model_answer({"day_first": date(2020, 4, 25)}, "2020-04-25", "25/04/2020")[0] == "silent_day_first"
+
+
+def test_the_ambiguity_prompt_is_the_conventions_prompt_plus_one_sentence():
+    from messy_datetimes.registry import load
+    p = load("prompts")["prompts"]
+    assert p["direct1_conv_ambiguous"]["template"] == (p["direct1_conv"]["template"] + " If the string does not settle "
+                                                       "which number is the day, which the month and which the year, "
+                                                       "answer AMBIGUOUS.")
+    assert p["direct1_conv_ambiguous"]["system"] == p["direct1_conv"]["system"]
+    assert p["direct1_conv_ambiguous"]["group"] == "ambiguous"
+
+
+def test_verb_with_a_model(tmp_path, monkeypatch):
+    """end to end against a mocked OpenAI-compatible endpoint: the model's rows, the twin control, no parser run"""
+    import csv
+    import httpx
+    from messy_datetimes.cli import main
+    from messy_datetimes.runners import llm
+    out = tiny_sample(tmp_path)
+    seen = []
+
+    def handler(request):
+        if request.method == "GET":
+            return httpx.Response(200, json={"object": "list", "data": [{"id": "m"}]})
+        body = json.loads(request.content)
+        user = body["messages"][1]["content"]
+        seen.append(user)
+        value = user.split('"')[1]
+        rd = readings(value)
+        if len(set(rd.values())) >= 2:
+            text = "AMBIGUOUS" if value.startswith("03/04") else min(rd.values()).isoformat()
+        else:
+            text = next(iter(rd.values())).isoformat() if rd else "NONE"
+        return httpx.Response(200, json={"choices": [{"message": {"content": text}, "finish_reason": "stop"}],
+                                         "usage": {"prompt_tokens": 120, "completion_tokens": 6}})
+    orig = llm.run
+    monkeypatch.setattr(llm, "run", lambda a, rows, path, transport=None: orig(a, rows, path,
+                                                                                transport=httpx.MockTransport(handler)))
+    rc = main(["ambiguous", "--out", str(out), "--model", "vllm:m", "--base-url", "http://127.0.0.1:8000/v1",
+               "--boot", "20", "--records", "200", "--frames", "scorer_order_ambiguous",
+               "--tier", str(tmp_path / "tier.jsonl")])
+    assert rc == 0
+    assert not (out / "answers" / "dateutil-null.jsonl").exists()          # only --model: no parser runs
+    assert seen and all(u.endswith("answer AMBIGUOUS.") for u in seen)
+    summary = json.loads((out / "llm_summary.json").read_text())
+    (key, row), = summary["rows"].items()
+    assert key == "vllm_m__direct1_conv_ambiguous"
+    assert abs(sum(v[0] for v in row["all"].values()) - 100) < 1e-9
+    assert row["twins"]["right"][0] == 100.0 and row["twins"]["ambiguous"][0] == 0.0
+    rows = list(csv.DictReader(open(out / "llm_results.csv")))
+    by = {r["input"]: r["class"] for r in rows}
+    if "03/04/2020" in by:
+        assert by["03/04/2020"] == "ambiguous"
+    meta = json.loads((out / "answers" / "llm" / f"{key}.meta.json").read_text())
+    assert meta["tokens_in"] == 120 * meta["inputs"] and meta["prompt"] == "direct1_conv_ambiguous"
+    assert "AMBIGUOUS" in (out / "llm_table.tex").read_text()

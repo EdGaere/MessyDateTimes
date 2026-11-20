@@ -33,6 +33,9 @@ Classes of an answer on an ambiguous string (a silent pick is never counted corr
     no_answer_twin_answered     no answer, but a twin answered: the only candidate for real ambiguity handling
     no_answer_no_twin    no answer and no twin could be built (reported apart; expected to be empty or nearly)
 
+A language model's answer (`ambiguous --model`) has two more classes, ambiguous (the reply says AMBIGUOUS, the prompt
+direct1_conv_ambiguous permits it) and none (it says NONE): classify_model_answer.
+
 The date of an answer is taken in the parser's own frame, as written: never converted to UTC first. Only when the
 input itself carries a UTC offset is the answer brought to that offset before its date is read (an answer in local
 time gets the run's zone first, as the scorer re-attaches local_zone), so that the comparison is the comparator's.
@@ -256,6 +259,42 @@ def classify(reading_dates: Dict[str, date], got: Optional[date], answered: bool
         return ("no_answer_twin_answered" if any(twin_answered) else "no_answer_format_rejected"), []
     hits = [r for r in READINGS if r in reading_dates and reading_dates[r] == got] if got is not None else []
     return (CLASS_OF_READING[hits[0]] if hits else "misread"), hits
+
+
+# ---- language models (`ambiguous --model`, brief of 2026-11-20, C1): a model may also answer AMBIGUOUS
+# Classes of a model's answer on an ambiguous string, under the prompt direct1_conv_ambiguous:
+#     silent_day_first / silent_month_first / silent_year_first   the answer's date is that reading (as for a parser)
+#     misread      a date that is no valid reading, or a reply with no date, no NONE and no AMBIGUOUS
+#     ambiguous    no date, and the reply says AMBIGUOUS: the model signals the ambiguity
+#     none         no date, and the reply says NONE (the conventions' token for an incomplete date)
+# The answer is read as the paper reads a model's reply (runners.llm.final_answer): a reply that gives a date is a date
+# loaded, even when it also says the value is ambiguous (counted apart as hedged); the AMBIGUOUS token counts only in a
+# reply that gives no date.
+LLM_CLASSES = ("silent_day_first", "silent_month_first", "silent_year_first", "misread", "ambiguous", "none")
+AMBIGUOUS_TOKEN = re.compile(r"\bambiguous\b", re.I)
+NONE_ANSWER = re.compile(r"\bNONE\b")
+
+
+def classify_model_answer(reading_dates: Dict[str, date], answer: str, value: str,
+                          prediction: Optional[str] = None) -> Tuple[str, List[str], bool]:
+    """
+    :param reading_dates: the string's valid readings {reading: date}; for a twin, its one reading
+    :param answer: the model's answer as the paper reads it (final_answer of the cleaned reply); never None here (a
+        failed request is no answer of the model and is not classified)
+    :param value: the string the model answered
+    :param prediction: the cleaned reply, for the AMBIGUOUS token and the hedge (default: the answer)
+    :return: (class, the readings the answer's date equals, hedged: a date given by a reply that also says ambiguous)
+    """
+    text = prediction if prediction is not None else answer
+    got, _ = answer_date(answer, value)
+    if got is not None:
+        hits = [r for r in READINGS if r in reading_dates and reading_dates[r] == got]
+        return (CLASS_OF_READING[hits[0]] if hits else "misread"), hits, bool(AMBIGUOUS_TOKEN.search(text or ""))
+    if AMBIGUOUS_TOKEN.search(answer) or AMBIGUOUS_TOKEN.search(text or ""):
+        return "ambiguous", [], False
+    if NONE_ANSWER.search(answer):
+        return "none", [], False
+    return "misread", [], False
 
 
 def mentions_ambiguity(message: str) -> bool:

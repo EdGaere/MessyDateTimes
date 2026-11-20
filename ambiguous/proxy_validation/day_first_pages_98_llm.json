@@ -1,0 +1,45 @@
+{
+ "cut_off_pct": 98.0,
+ "tags": [
+  "bg",
+  "cs",
+  "da",
+  "de",
+  "es",
+  "et",
+  "fi",
+  "he",
+  "hr",
+  "hu",
+  "lt",
+  "lv",
+  "nb",
+  "no",
+  "pl",
+  "ru",
+  "sk",
+  "sl",
+  "uk"
+ ],
+ "records_on_these_pages": 9028556,
+ "records_all": 33797896,
+ "sampled_records": 519,
+ "sampled_strings": 163,
+ "month_first_pct": {
+  "Claude Haiku 5.5": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "GPT-5.4 mini": [
+   1.54,
+   0.57,
+   3.13
+  ],
+  "Qwen3 4B, thinking off": [
+   18.88,
+   7.3,
+   33.67
+  ]
+ }
+}

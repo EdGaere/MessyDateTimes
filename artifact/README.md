@@ -48,7 +48,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | `transduce` | Have a language model answer a column's k values in one prompt (transduction) | `--tier --system --plan` | `transduce --tier columns_seed20261101.jsonl.gz --system qwen3-4b` |
 | `infer` | Run a deterministic inferrer per column and k (format once, parse many) | `--system --tier --k --cell` | `infer --system duckdb --tier columns_seed20261101.jsonl.gz` |
 | `coverage` | Recompute the coverage of public tabular files by the web pool from stored counts (not in the paper's table) | `--rule --boot --out` | `coverage --rule A` |
-| `ambiguous` | What the parsers answer on the order-ambiguous dates Section 3.1 removes, scored apart (not in the paper's table) | `--pool --out --systems --records --seed` | `ambiguous --pool pool/ --out ambiguous/` |
+| `ambiguous` | What the parsers answer on the order-ambiguous dates Section 3.1 removes, scored apart (not in the paper's table) | `--pool --out --systems --records --seed --model --reasoning --base-url` | `ambiguous --pool pool/ --out ambiguous/` |
 | *Rebuild* | | | |
 | `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3) | `--release --out` | `scan --release 2024-12` |
 | `pool` | Apply the other six filters of Table 3 and build the pool | `--scan --out` | `pool --scan scan/` |
@@ -1153,6 +1153,34 @@ DataPrep) answer month first on 98.7-100% of the records on day-first pages: wro
 of all records with a settled convention (95% bootstrap intervals within 84.8-89.9%). Scripts and results:
 `page_convention/` beside the outputs (`lang_draws.py` reproduces the draw with each record's tag and checks it
 against `sample.jsonl`).
+
+**Language models** (`--model`, version 1.0.14). The same strings and twins, one value per request, under the prompt
+`direct1_conv_ambiguous`: the conventions prompt of the paper (`direct1_conv`) plus one sentence, "If the string does
+not settle which number is the day, which the month and which the year, answer AMBIGUOUS." The reply is read as the
+paper reads it (`runners.llm.final_answer`); a reply that gives a date is a date loaded, even if it also calls the value
+ambiguous (counted as hedged; none was). Classes (`ambiguity.classify_model_answer`): silent D-M-Y, M-D-Y, Y-M-D,
+misread, AMBIGUOUS, NONE. The twins are the control: a twin has one reading, so AMBIGUOUS there is a false alarm.
+
+```
+messy-datetimes ambiguous --out ambiguous/ --model claude-haiku-5.5
+messy-datetimes ambiguous --out ambiguous/ --model gpt-5.4-mini
+messy-datetimes ambiguous --out ambiguous/ --model qwen3-4b --reasoning off --model-name Qwen/Qwen3-4B --base-url http://127.0.0.1:8000/v1
+```
+
+Run of 20 November 2026 (Claude and GPT through the vendors' realtime APIs, default reasoning; Qwen3 4B under vLLM
+0.16, fp16, greedy, on one RTX 6000 Ada), shares of the 1,999 records (%), every request answered:
+
+| Model | D-M-Y | M-D-Y | Y-M-D | Misread | AMBIGUOUS | NONE | Twins: AMBIGUOUS | Day-first pages: M-D-Y |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Claude Haiku 5.5 | 2.4 | 0.7 | 0.0 | 0.1 | 96.9 | 0.0 | 0.4 | 0.0 |
+| GPT-5.4 mini | 10.5 | 20.1 | 0.1 | 0.1 | 69.2 | 0.1 | 2.8 | 1.5 |
+| Qwen3 4B, thinking off | 51.6 | 39.0 | 0.0 | 0.0 | 7.7 | 1.7 | 3.7 | 18.9 |
+
+Twins: the share of the twin records answered AMBIGUOUS (each twin weighted by its string's draws over its number of
+twins). Day-first pages: as the paper's column, the share read month first among the 519 records on pages whose tag
+writes at least 98% of its visible dates day first (`proxy_validation/day_first_pages.py 98 llm_results.csv
+llm_summary.json llm`). Outputs: `answers/llm/`, `llm_results.csv`, `llm_summary.csv`, `llm_summary.json`,
+`llm_table.tex`.
 
 **Recheck.** `tests/test_ambiguous_recheck.py` recomputes the results without the code under test: it calls each
 configuration directly as the registry documents it (own PostgreSQL and MySQL servers, `recheck_node.js`,
