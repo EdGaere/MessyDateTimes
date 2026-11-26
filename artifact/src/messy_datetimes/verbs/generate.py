@@ -1,13 +1,13 @@
 """
 generate: a language model writes the parser (induction) for each column of the column tier and each k, and for each
-in-prompt batch of Figure 3 (composition X); the functions are stored, one file each, with their metadata.
+in-prompt batch of the batching experiment (composition X); the functions are stored, one file each, with their metadata.
 
     messy-datetimes generate --tier columns_seed20261101.jsonl.gz --system vllm:Qwen/Qwen3-Coder-30B-A3B-Instruct \\
         --base-url http://127.0.0.1:8012/v1 --revision b2cff646 --host TPU --out functions
     messy-datetimes generate --tier columns_seed20261101.jsonl.gz --system claude-haiku-5.5 --host API --out functions \\
         --plan "m1-same:100,m2-same:100"
 
-A step of --plan is <cell>:<k>, with * for every cell not named before at that k and X for the Figure 3 batches (the
+A step of --plan is <cell>:<k>, with * for every cell not named before at that k and X for the the batching experiment batches (the
 silver tier shuffled once with seed 20261018 and cut into calls of k, as `run --batch k`). A column enters a step when
 it has at least k prompt strings; its k values are its first k prompt strings. The default plan is the paper's order:
 the k = 100 cells first (m = 1, m = 2, m = 10 across families, then the rest), then k = 10, 1,000 and 1, then X.

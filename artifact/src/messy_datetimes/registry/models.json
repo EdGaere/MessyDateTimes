@@ -1,5 +1,5 @@
 {
- "notes": "The language models of the paper (Section 4.3) and their settings, from the authors' harness. Every request sends a system prompt and a user prompt (prompts.json). Answers: the open models on the whole silver tier with all eight prompts; the proprietary models on the whole silver tier with two direct prompts and on the second-stage subsample (2,414 strings) with all eight. Latency (latency_ms_p50): one value at a time, the median over the first 200 strings of the first release's subsample, open models on one RTX 6000 Ada (mtec-mkt-gpu01, card 0), proprietary models as the API round trip from mtec-mkt-gpu01 (Zurich). paper_rows: the model's rows of the paper's main results table (Table 6), one per thinking setting: the prompt with the highest accuracy on both parsing and abstaining (Both) on the second-stage subsample (prompt_selection_both, among prompts_compared), scored on the silver strings outside the subsample (both, parsing, abstention, %). run uses a row's prompt and thinking setting by default.",
+ "notes": "The language models of the paper (section 'Language models') and their settings, from the authors' harness. Every request sends a system prompt and a user prompt (prompts.json). Answers: the open models on the whole silver tier with all eight prompts; the proprietary models on the whole silver tier with two direct prompts and on the second-stage subsample (2,414 strings) with all eight. Latency (latency_ms_p50): one value at a time, the median over the first 200 strings of the first release's subsample, open models on one RTX 6000 Ada (mtec-mkt-gpu01, card 0), proprietary models as the API round trip from mtec-mkt-gpu01 (Zurich). paper_rows: the model's rows of the paper's main results table, one per thinking setting: the prompt with the highest accuracy on both parsing and abstaining (Both) on the second-stage subsample (prompt_selection_both, among prompts_compared), scored on the silver strings outside the subsample (both, parsing, abstention, %). run uses a row's prompt and thinking setting by default.",
  "hardware": {
   "host": "mtec-mkt-gpu01",
   "cpu": "AMD EPYC 7313P 16-core",
@@ -840,7 +840,7 @@
  "readers": {
   "gemma-4-31b": {
    "name": "Gemma 4 31B",
-   "role": "first reader: the labels of every tier (Section 3.2)",
+   "role": "first reader: the labels of every tier (section 'Labelling and validation')",
    "backend": "vllm",
    "model": "gemma-4-31B-it (served name)",
    "request": {
@@ -852,7 +852,7 @@
   },
   "claude-opus-5.5": {
    "name": "Claude Opus 5.5",
-   "role": "second reader of the strings flagged as suspect (Section 3.2)",
+   "role": "second reader of the strings flagged as suspect (section 'Labelling and validation')",
    "backend": "anthropic",
    "model": "claude-opus-5-5",
    "request": {

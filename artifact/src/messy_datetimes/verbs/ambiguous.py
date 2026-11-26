@@ -1,5 +1,5 @@
 """
-ambiguous: what the rule-based configurations do with the order-ambiguous numeric dates that Section 3.1 removes
+ambiguous: what the rule-based configurations do with the order-ambiguous numeric dates that section "Record filtering" removes
 (03/04/2020: 3 April or 4 March). Descriptive, and scored apart from the two tasks: no score of `score` changes. On an
 ambiguous value, does a configuration give no answer, or silently pick one reading, and which one?
 
@@ -25,7 +25,7 @@ keeps the digit count of every field (a one-digit field is widened otherwise: 13
 Runs. Each configuration answers the strings and their twins in strict mode (runners.parsers): a parser's documented
 parse failure is no answer, and any other exception (an API change, an import error, a broken server) is a harness
 error that stops the run; nothing of it is counted. The versions each configuration runs are checked against the
-registry (Table 6 of the paper) before its answers are kept; --allow-version-mismatch records a difference instead.
+registry (the paper's main results table) before its answers are kept; --allow-version-mismatch records a difference instead.
 A configuration whose answers are present for the same inputs is not run again (the run resumes).
 
 Classes (ambiguity.classify), per configuration and string: silent day-first, silent month-first, silent year-first
@@ -247,7 +247,7 @@ def digest(inputs: list) -> str:
 
 # ---- the runs
 def version_check(c: dict, versions: dict, diag: dict) -> list:
-    """the differences between what ran and the registry's version (Table 6), [] when it is the same"""
+    """the differences between what ran and the registry's version (the paper's main results table), [] when it is the same"""
     import re
     want, lib, got = c["version"], c["library"], None
     rt = c["runtime"]
@@ -519,7 +519,7 @@ def write_table(path: Path, summary: dict, table_rows: list, records: int, strin
         r"\caption{DRAFT. Order-ambiguous numeric dates: what each rule-based configuration answers, as shares (\%) of "
         rf"{records:,} records drawn uniformly from the order-ambiguous records ({strings:,} distinct strings). "
         r"\emph{Picked, no warning}: the answer is the reading in that order, given without warning; a reading, not an "
-        r"error, since the string cannot settle the order (the paper's Table 13 header). \emph{Misread}: an answer that is no valid reading. \emph{No answer}: split by the "
+        r"error, since the string cannot settle the order (the header of the paper's order-ambiguous table). \emph{Misread}: an answer that is no valid reading. \emph{No answer}: split by the "
         r"twin control, one unambiguous twin per valid reading that changes digits only (25/04/2020 and 03/25/2020 for "
         r"03/04/2020): \emph{format rejected} when no twin is answered either, \emph{twin answered} when at least one "
         r"is. Sorted by the share picked without warning. For one configuration the shares add up to 100.}",

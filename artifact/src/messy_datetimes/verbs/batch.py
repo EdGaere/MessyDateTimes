@@ -1,5 +1,5 @@
 """
-batch: in-prompt batching, k values in one prompt (Section 5.5): run it, and score it with its own failures.
+batch: in-prompt batching, k values in one prompt (the README's batching section): run it, and score it with its own failures.
 
 With --system the verb sends the tier to a language model k values per prompt, once per --k, as `run
 --values-per-prompt` does (one call in flight, the batched prompt, each call timed), and scores the answers; with

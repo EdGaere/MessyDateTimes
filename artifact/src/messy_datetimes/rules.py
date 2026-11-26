@@ -1,5 +1,5 @@
 """
-rules.py: the rules over the readings (Section 3.2) and the exclusions at scoring (Section 4.4), as the paper's scorer
+rules.py: the rules over the readings (section "Labelling and validation") and the exclusions at scoring (section "Scoring"), as the paper's scorer
 applies them. One function per rule; tests/test_rules.py holds an example of each, and tests/test_rules_equivalence.py
 re-derives every bronze row's label source and exclusion from them.
 
@@ -48,7 +48,7 @@ def midnight_offset_cut(s: str, label: str) -> Optional[str]:
     return m.group(1) if m and no_clock(s) else None
 
 
-# ---- the conventions of Section 3.2 (Hard cases) that a rule on the string can apply
+# ---- the conventions of section "Labelling and validation" (Hard cases) that a rule on the string can apply
 MONTH_FOR_MINUTES = re.compile(r"^(\d{4}-\d{2}-\d{2})[A-Z]{3,5}\d{2}:[^\d\s:]+$")
 HOUR_TWICE = re.compile(r"^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{2})-(\d{2})-(\d{2})-(\d{2})$")
 Z_OFFSET = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)s?Z([+-])(\d{1,2})(?::?(\d{2}))?$")
@@ -237,7 +237,7 @@ def exclusion(s: str, label: Optional[str], family: str) -> Optional[str]:
     return None
 
 
-# ---- the bare-time pre-filter of Section 5.4 (paper audit_20261120_second/a15_bare_time_filter.py, the same rule)
+# ---- the bare-time pre-filter of the cascade sections ("Cascades"; "A rule-based parser followed by a language model") (paper audit_20261120_second/a15_bare_time_filter.py, the same rule)
 # a time of day: H:MM or H;MM (seconds, then a fraction, optional), H.MM when no third dotted group follows (01.10.2024
 # is a date), HHh / H h, H before an AM/PM marker; a T before it; a numeric offset or Z right after it
 _BARE_TIME = re.compile(r"T?\d{1,2}[:;]\d{2}(?::\d{2}(?:[.,]\d+)?)?|T?\d{1,2}\.\d{2}(?![.\d])|\d{1,2}\s?h(?:\s?\d{2})?\b"

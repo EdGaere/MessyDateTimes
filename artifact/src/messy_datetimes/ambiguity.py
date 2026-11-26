@@ -1,5 +1,5 @@
 """
-ambiguity.py: the order-ambiguous numeric dates that Section 3.1 removes (03/04/2020: 3 April or 4 March), and what a
+ambiguity.py: the order-ambiguous numeric dates that section "Record filtering" removes (03/04/2020: 3 April or 4 March), and what a
 system does with one: the valid readings of a string under the scorer's rule, its unambiguous twins, and the class of
 an answer. The `ambiguous` verb (verbs/ambiguous.py) runs it; tests/test_ambiguous.py holds the cases.
 
@@ -18,7 +18,7 @@ and 6.6.23 (6 June 2023, either way) is dropped from the sample as having fewer 
 Twins. For each valid reading of a string, a twin that changes digits only, so that this reading is its one valid
 reading: the reading's day field set above 12 (25/04/2020, only day first; 04/25/2020, only month first), else its
 year field, else its month field, first one field and then two. Every field
-keeps its digit count when it can (twin_exact): the twin then shares the original's digit-masked format (Section 3.2).
+keeps its digit count when it can (twin_exact): the twin then shares the original's digit-masked format (section "Labelling and validation").
 A one-digit field cannot exceed 12 (1/2/2019), so the twin widens that field (13/2/2019) and is not exact. A
 two-digit year that could also be read as a day (25-07-24 is also 2025-07-24) is moved above 31 (25-07-32). Every twin
 is checked to have exactly one valid reading under the same rule.

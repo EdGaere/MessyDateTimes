@@ -1,5 +1,5 @@
 """
-cascade: a rule-based parser followed by a language model, composed from the answers both gave alone (Section 5.4).
+cascade: a rule-based parser followed by a language model, composed from the answers both gave alone (the cascade sections ('Cascades'; 'A rule-based parser followed by a language model')).
 
 A cascade answers with the first stage's answer when it gives one and with the second stage's otherwise. A parser's
 "no answer" covers its loud failures and its correct abstentions, which it cannot tell apart, so both are routed. No
@@ -56,7 +56,7 @@ def add_arguments(p):
     p.add_argument("--first-ms", type=float, help="the first stage's mean latency per value, ms (one --first)")
     p.add_argument("--second-ms", type=float, help="the second stage's mean latency per value, ms (one --second)")
     p.add_argument("--bare-time-filter", action="store_true",
-                   help="also compose each cascade with the bare-time pre-filter between the stages (Section 5.4)")
+                   help="also compose each cascade with the bare-time pre-filter between the stages (the cascade sections ('Cascades'; 'A rule-based parser followed by a language model'))")
     p.add_argument("--out", help="write the cascades' answers to this file, in the layout of run")
     p.add_argument("--json", help="write every number to this JSON file")
     add_data_argument(p)

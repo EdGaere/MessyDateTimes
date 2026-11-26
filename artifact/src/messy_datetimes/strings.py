@@ -1,5 +1,5 @@
 """
-The paper's paragraph "Strings" (Section 3.4), measured on a tier: `score --strings`.
+The paper's paragraph "Strings" (section "Grouping into formats and families"), measured on a tier: `score --strings`.
 
 The paragraph: each distinct string is kept as published, with no Unicode normalization (NFC, NFKC, NFKD), case folding
 or transliteration; N-Quads escapes are decoded, a line break or tab inside a value stays as the characters \\n or \\t,
@@ -16,7 +16,7 @@ For each clause, the rows the clause touches (EFFECTS) and:
 
 and, per transformation the paragraph declines (MERGES), how many distinct strings it would merge: the tier's rows are
 its distinct values as published; trimming merges values into the strings the systems read, and each normalization
-merges those further. On bronze these are the pool's counts (Section 3.4: the distinct strings).
+merges those further. On bronze these are the pool's counts (section "Grouping into formats and families": the distinct strings).
 
 A comparison of touched rows with other rows compares different strings: a gap is an association, not the effect of
 normalizing. What does bound an effect: a transformation can change a system's score only on the rows it changes, so

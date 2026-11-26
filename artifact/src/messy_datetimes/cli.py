@@ -2,9 +2,9 @@
 cli.py: messy-datetimes <verb>, the verbs of the paper's container table, in three groups.
 
     Inspect     parsers, models, prompts, compare     the systems, their settings and the comparator
-    Reproduce   run, score, sample, columns,          the scores on the released tiers; the column tier;
-                generate, transduce, infer, coverage, the order-ambiguous dates, scored apart
-                ambiguous
+    Reproduce   run, score, sample, cascade, batch,   the scores on the released tiers; the column tier; the
+                columns, generate, transduce, infer,  contamination samples; the order-ambiguous dates, scored apart
+                coverage, contamination, ambiguous
     Rebuild     scan, pool, label                      bronze and silver from a WDC release
 
 Each verb is a module of messy_datetimes.verbs with HELP, add_arguments(parser) and main(args) -> exit code; it is
@@ -17,29 +17,30 @@ import sys
 from messy_datetimes import __version__
 
 GROUPS = [
-    ("Inspect", [("parsers", "List the 23 parser configurations and their settings"),
-                 ("models", "List the language models and their settings"),
-                 ("prompts", "Print the eight prompts verbatim"),
-                 ("compare", "Compare one answer with one reference (the regex comparator)")]),
+    ("Inspect", [("parsers", "List the 27 parser configurations and their settings"),
+                 ("models", "List the 15 language models and their settings, one line per row of the paper's results"),
+                 ("prompts", "Print every prompt verbatim: the eight of the language models and those of the construction"),
+                 ("compare", "Compare one answer with one reference (the paper's comparator)")]),
     ("Reproduce", [("run", "Run a system over a tier, timing each value"),
-                   ("score", "Score answers as in Section 4.4"),
+                   ("score", "Score answers on a tier or on the column tier, as the paper's section 'Scoring'"),
                    ("sample", "Draw a stratified sample; the defaults redraw silver"),
-                   ("cascade", "Compose a parser followed by a language model from their answers (Section 5.4)"),
-                   ("batch", "Run and score in-prompt batching, k values per prompt (Section 5.5)"),
+                   ("cascade", "Compose a parser followed by a language model from their answers (section 'Cascades')"),
+                   ("batch", "Run and score in-prompt batching, k values per prompt (the README's batching section)"),
                    ("columns", "Draw the column tier: columns of m formats, prompt and held-out strings"),
                    ("generate", "Have a language model write a parser per column and k (induction)"),
                    ("transduce", "Have a language model answer a column's k values in one prompt (transduction)"),
                    ("infer", "Run a deterministic inferrer per column and k (format once, parse many)"),
                    ("coverage", "Recompute the coverage of public tabular files by the web pool from stored counts"),
+                   ("contamination", "Score answers on the original and the rewritten contamination samples (section 'Contamination analysis')"),
                    ("ambiguous", "What the parsers answer on order-ambiguous dates (03/04/2020), scored apart")]),
-    ("Rebuild", [("scan", "Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3)"),
-                 ("pool", "Apply the other six filters of Table 3 and build the pool"),
-                 ("label", "Label a tier: reader, second reader, conventions (Section 3.2)")]),
+    ("Rebuild", [("scan", "Read the datetime values of a WDC release and keep the non-canonical ones (section 'Record filtering')"),
+                 ("pool", "Apply the other filters of section 'Record filtering' and build the pool"),
+                 ("label", "Label a tier: reader, second reader, conventions (section 'Labelling and validation')")]),
 ]
 
 
 def build_parser() -> argparse.ArgumentParser:
-    epilog = "\n".join(f"{group}:\n" + "\n".join(f"  {verb:9s} {text}" for verb, text in verbs) for group, verbs in GROUPS)
+    epilog = "\n".join(f"{group}:\n" + "\n".join(f"  {verb:13s} {text}" for verb, text in verbs) for group, verbs in GROUPS)
     ap = argparse.ArgumentParser(
         prog="messy-datetimes", formatter_class=argparse.RawDescriptionHelpFormatter,
         description="MESSY DATETIMES: inspect the systems and the comparator, reproduce the scores on the released "

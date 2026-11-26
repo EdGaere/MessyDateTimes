@@ -1,5 +1,5 @@
 """
-scan: read the datetime values of a WDC schema.org release (Section 3.1): stream every class-specific N-Quads part,
+scan: read the datetime values of a WDC schema.org release (section "Record filtering"): stream every class-specific N-Quads part,
 classify every literal of the 78 date-typed properties, count every non-canonical form, keep exemplar rows of the forms
 not already known, then sum the parts into the pool's inputs (OUT/agg). Resumable: a part with a counts file is done,
 and a run repeats passes until every part has one (or --passes run out). Nothing of a part is kept on disk but its

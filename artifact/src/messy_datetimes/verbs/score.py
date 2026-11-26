@@ -1,5 +1,5 @@
 """
-score: score a system's answers on a tier as the paper does (Section 4.4).
+score: score a system's answers on a tier as the paper does (section 'Scoring').
 
 A tier row is scored unless `excluded` is set; a task's score is sum(score_weight * correct) over its rows (the weights
 of a task sum to 1: each family weighs its share of the task's records, and inside a family each sampled form weighs
@@ -29,7 +29,7 @@ as it refuses a missing row, unless --allow-missing.
     messy-datetimes score --tier gold --answers paper --json gold_scores.json
     messy-datetimes score --tier silver --no-answer --boot 2000
 
---strings measures the paper's paragraph Strings (Section 3.4) instead of scoring: on any tier, the rows and records
+--strings measures the paper's paragraph Strings (section 'Grouping into formats and families') instead of scoring: on any tier, the rows and records
 each clause touches (trimming, escapes kept, NFC/NFKC/NFKD, case folding, non-ASCII characters, no further cleaning)
 and the distinct strings each declined transformation would merge (on bronze: the pool's distinct values as published
 and the distinct strings the systems read, and the strings whose copies were labelled differently); on silver or gold also the share of each task's weight touched, which
@@ -71,13 +71,13 @@ ZONED = re.compile(r"[+-]\d{2}:\d{2}$|Z$")
 
 
 def add_arguments(p):
-    p.add_argument("--tier", required=True, help="gold, silver, bronze, or a file in the tiers' layout (e.g. from sample)")
+    p.add_argument("--tier", required=True, help="gold, silver, bronze, contamination-original, contamination-rewritten, or a file in the tiers' layout (e.g. from sample)")
     p.add_argument("--answers", action="append",
                    help="an answers file (repeatable), or 'paper' / 'paper-subsample' for the paper's own answers")
     p.add_argument("--no-answer", action="store_true",
                    help="also score the system 'no-answer', which returns nothing for every value (the paper's row No answer)")
     p.add_argument("--strings", action="store_true",
-                   help="measure the paper's paragraph Strings (Section 3.4) on the tier: the rows each clause touches, "
+                   help="measure the paper's paragraph Strings (section 'Grouping into formats and families') on the tier: the rows each clause touches, "
                         "the distinct strings each declined normalization merges and, with --answers, the accuracy on "
                         "the touched rows (messy_datetimes.strings)")
     p.add_argument("--show", action="append", default=[], help="with --strings: systems printed one by one")
@@ -166,7 +166,7 @@ def zone_alternatives(value: str, label: str) -> tuple:
     """
     A zone abbreviation with more than one UTC offset (CST: -06:00, -05:00, +08:00) does not fix the instant: for a
     string that names one and writes no numeric offset, the label's wall-clock time with any of the abbreviation's
-    offsets is accepted (the paper, Section 4.4).
+    offsets is accepted (the paper, section 'Scoring').
 
     :param value: the string as a system reads it (a tier row's input)
     :param label: the row's label
@@ -198,7 +198,7 @@ def _fields(s: str):
 
 def error_class(label: str, answer: Optional[str]) -> str:
     """
-    The error class of a wrong answer, the first that applies (the paper, Section 4.4): a datetime answered to a NONE
+    The error class of a wrong answer, the first that applies (the paper, section 'Scoring'): a datetime answered to a NONE
     label; no answer (nothing, or no ISO 8601 date in it); day and month swapped; wrong year; another date; a time
     invented for a date alone; a time lost or wrong; a zone lost; a zone wrong.
 

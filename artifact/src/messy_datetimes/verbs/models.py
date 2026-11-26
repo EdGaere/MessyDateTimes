@@ -1,7 +1,7 @@
 """
-models: the language models of the paper and their settings (Section 4.3; registry/models.json).
+models: the language models of the paper and their settings (section "Language models"; registry/models.json).
 
-    messy-datetimes models                          one line per row of the paper's Table 6: the thinking setting, the
+    messy-datetimes models                          one line per row of the paper's main results table: the thinking setting, the
                                                     prompt the paper reports and the row's scores
     messy-datetimes models --show phi-4-mini        every setting of one model: revision, serving, request, runs, latency
     messy-datetimes models --show gemma-4-31b       a reader of the labels (Gemma 4 31B, Claude Opus 5.5)
@@ -64,7 +64,7 @@ def main(a) -> int:
     if reg.get("generators"):
         print("generators of parsers (induction, the column tier): "
               + ", ".join(f"{k} ({v['name']})" for k, v in reg["generators"].items()))
-    print("one line per row of the paper's main results table (Table 6). prompt: the one with the highest accuracy on "
+    print("one line per row of the paper's main results table. prompt: the one with the highest accuracy on "
           "both parsing and abstaining (Both) on the second-stage subsample; both, parsing, abstain: weighted accuracy (%) "
           "on the silver strings outside the subsample. `run --system <id>` uses the row's prompt and thinking setting "
           "(--reasoning off for the other row); `prompts --show <prompt>` prints a prompt verbatim")

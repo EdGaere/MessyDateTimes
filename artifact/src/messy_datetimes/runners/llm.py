@@ -1,5 +1,5 @@
 """
-llm.py: the language models as a back end of the run verb (Section 4.3): one request per value (or per k values, the
+llm.py: the language models as a back end of the run verb (section "Language models"): one request per value (or per k values, the
 in-prompt batching experiment), timed, the reply read as the paper reads it.
 
 A reply becomes an answer in two steps, both as the authors' harness did:
@@ -503,7 +503,7 @@ def paper_prompt(model: Dict, reasoning: str = None) -> str:
     """
     :param model: a registry model (registry/models.json)
     :param reasoning: on, off or None (the model's default, on)
-    :return: the prompt of the model's row of the paper's Table 6 under that thinking setting; for a setting the paper
+    :return: the prompt of the model's row of the paper's main results table under that thinking setting; for a setting the paper
         did not run (Claude Haiku 5.5 with thinking off), the prompt of its row
     """
     rows = {r["reasoning"]: r["prompt"] for r in model["paper_rows"]}
@@ -519,7 +519,7 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
     :return: the run's meta (system, backend, model, prompt, request settings, counts, timing)
     """
     out_path = Path(out_path)
-    # 1.0.15: a registry model runs, by default, as a row of the paper's Table 6 (registry paper_rows): Qwen3 14B, run
+    # 1.0.15: a registry model runs, by default, as a row of the paper's main results table (registry paper_rows): Qwen3 14B, run
     # with thinking off only, defaults to off; the row's prompt is the default prompt (paper_prompt below)
     _reg = load("models")["models"].get(a.system)
     if _reg and getattr(a, "reasoning", None) is None and {r["reasoning"] for r in _reg["paper_rows"]} == {"off"}:

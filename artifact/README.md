@@ -34,25 +34,26 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 |---|---|---|---|
 | *Inspect* | | | |
 | `parsers` | List the 27 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
-| `models` | List the language models: one line per row of the paper's Table 6 (thinking setting, prompt, scores); `--show` gives every setting of one model | `--show` | `models --show phi-4-mini` |
+| `models` | List the 15 language models: one line per row of the paper's main results table (thinking setting, prompt, scores); `--show` gives every setting of one model | `--show` | `models --show phi-4-mini` |
 | `prompts` | Print the eight prompts verbatim, and the two prompts of the construction (the filter's questionnaire, the reader's labelling instructions) | `--show` | `prompts --show direct2`, `prompts --show questionnaire` |
 | `compare` | Compare one answer with one reference (the regex comparator) | reference, answer | `compare 2024-10-30 "2024-10-30 00:00"` |
 | *Reproduce* | | | |
 | `run` | Run a system over a tier, timing each value | `--system --tier --prompt --base-url` | `run --system dateparser --tier silver` |
-| `score` | Score answers as in Section 4.4 | `--tier --answers --boot` | `score --tier silver --answers a.jsonl` |
+| `score` | Score answers on a tier or on the column tier, as the paper's section 'Scoring' | `--tier --answers --boot` | `score --tier silver --answers a.jsonl` |
 | `sample` | Draw a stratified sample; the defaults redraw silver | `--by --per-stratum --seed` | `sample --by language --seed 7` |
-| `cascade` | Compose a parser followed by a language model from their answers (Section 5.4) | `--tier --answers --first --second --boot --bare-time-filter` | `cascade --tier silver --answers paper` |
-| `batch` | Run and score in-prompt batching, k values per prompt (Section 5.5) | `--tier --answers --system --k --composition` | `batch --tier silver --answers paper` |
+| `cascade` | Compose a parser followed by a language model from their answers (section 'Cascades') | `--tier --answers --first --second --boot --bare-time-filter` | `cascade --tier silver --answers paper` |
+| `batch` | Run and score in-prompt batching, k values per prompt (below: "Batching values in the prompt") | `--tier --answers --system --k --composition` | `batch --tier silver --answers paper` |
 | `columns` | Draw the column tier: columns of m formats, prompt and held-out strings | `--m --scope --seed --columns` | `columns` |
 | `generate` | Have a language model write a parser per column and k (induction) | `--tier --system --plan --host` | `generate --tier columns_seed20261101.jsonl.gz --system claude-haiku-5.5` |
 | `transduce` | Have a language model answer a column's k values in one prompt (transduction) | `--tier --system --plan` | `transduce --tier columns_seed20261101.jsonl.gz --system qwen3-4b` |
 | `infer` | Run a deterministic inferrer per column and k (format once, parse many) | `--system --tier --k --cell` | `infer --system duckdb --tier columns_seed20261101.jsonl.gz` |
-| `coverage` | Recompute the coverage of public tabular files by the web pool from stored counts (not in the paper's table) | `--rule --boot --out` | `coverage --rule A` |
-| `ambiguous` | What the parsers answer on the order-ambiguous dates Section 3.1 removes, scored apart (not in the paper's table) | `--pool --out --systems --records --seed --model --reasoning --base-url` | `ambiguous --pool pool/ --out ambiguous/` |
+| `coverage` | Recompute the coverage of public tabular files by the web pool from stored counts | `--rule --boot --out` | `coverage --rule A` |
+| `contamination` | Score answers on the original and the rewritten contamination samples (section 'Contamination analysis'; below: "The contamination check") | `--answers paper --original --rewritten --system --json` | `contamination --answers paper` |
+| `ambiguous` | What the parsers answer on the order-ambiguous dates the filter removes, scored apart (section 'Order-ambiguous dates') | `--pool --out --systems --records --seed --model --reasoning --base-url` | `ambiguous --pool pool/ --out ambiguous/` |
 | *Rebuild* | | | |
-| `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (first filter of Table 3) | `--release --out` | `scan --release 2024-12` |
-| `pool` | Apply the other six filters of Table 3 and build the pool | `--scan --out` | `pool --scan scan/` |
-| `label` | Label a tier: reader, second reader, conventions (Section 3.2) | `--tier --reader-url --reader-model` | `label --tier bronze --reader-url URL` |
+| `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (section 'Record filtering') | `--release --out` | `scan --release 2024-12` |
+| `pool` | Apply the other filters of section 'Record filtering' and build the pool | `--scan --out` | `pool --scan scan/` |
+| `label` | Label a tier: reader, second reader, conventions (section 'Labelling and validation') | `--tier --reader-url --reader-model` | `label --tier bronze --reader-url URL` |
 
 `messy-datetimes <verb> --help` gives every option and more examples.
 
@@ -71,19 +72,19 @@ probability (Horvitz-Thompson), shared by its strings. `correct` is the paper's 
 every ISO 8601 sequence in the answer is a candidate; wall clock on a label without a zone, the instant on a label with
 one (an answer that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Where a string names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST: `src/messy_datetimes/data/zone_abbrev.json`, from the IANA database) and no numeric offset, the label's time under any of these offsets is correct.
 The intervals come from a bootstrap that repeats the sample's design inside each family (forms resampled with
-replacement, each keeping its strings). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.0%, abstention 16.0%: `src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's Section 4.4: a wrong answer takes the first class that applies).
+replacement, each keeping its strings). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.0%, abstention 16.0%: `src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's section 'Scoring': a wrong answer takes the first class that applies).
 
 **Reproducing the paper.** The paper's own answers are release files too:
 `messy-datetimes score --tier silver --answers paper --boot 2000` scores every system of the paper on silver,
 `--subsample --answers paper-subsample` the proprietary models' prompts on the second-stage subsample (marked †
-in the language-model table), and `--tier gold --answers paper` the gold-tier scores of Section 3.2.
+in the language-model table), and `--tier gold --answers paper` the gold-tier scores of section 'Labelling and validation'.
 
-**The bare-time pre-filter of Section 5.4.** `messy-datetimes cascade --tier silver --answers paper --first
+**The bare-time pre-filter of section 'A rule-based parser followed by a language model'.** `messy-datetimes cascade --tier silver --answers paper --first
 dateparser-strict --second anthropic-claude-5.5-haiku__direct1_full --bare-time-filter` composes each cascade also with
 a pre-filter between the stages: a value the parser leaves unanswered is answered `NONE` without a model call when it
 holds a time of day and no other digit (`rules.bare_time`, any script). On silver it catches 15.0% of the records, all
 with a `NONE` label, and the parser then routes 9.1% instead of 24.1%; the cascade with Claude Haiku 5.5 keeps its
-accuracy. The paper's "59% less latency" composes as Section 4.4 does: the parser's mean (16.3 ms) plus the routed
+accuracy. The paper's "59% less latency" composes as section 'Cascades' states: the parser's mean (16.3 ms) plus the routed
 share times the model's mean on routed strings (1,011 ms times the routed-string ratio, 1.20, of the timing check):
 310 ms without the filter, 127 ms with it (`--first-ms`, `--second-ms` take the two means).
 
@@ -207,7 +208,7 @@ Parsing: accuracy (%, occurrence-weighted) and latency per value (mean; --: not 
 | SUTime 4.5.7 | 68.5 [60.0, 72.3] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | `2023-03-07T15:27:00` | 2.8 |
 | DataPrep 0.4.4 | 64.3 [56.9, 68.7] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 19 |
 | OLMo 2 1B, vLLM 0.16 | 64.2 [55.6, 72.9] | *numeric Y-M-D \| 24h \| zone* | 9.4 | `2024-08-05CEST17:53` | `2024-08-05T17:53:00+02:00` | `2024-08-05 17:53` | 52 |
-| fuzzydate 0.7.0 | 50.7 [44.5, 57.9] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | -- |
+| fuzzydate 0.7.0 | 50.7 [44.5, 57.9] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 0.03 |
 | HeidelTime 2.2.1 | 48.4 [42.2, 55.7] | *broken ISO \| 24h \| zone* | 0.0 | `2023-03-07T15:27+3:00` | `2023-03-07T15:27:00+03:00` | *no answer* | 2.1 |
 | Polars 2.1.0 | 21.2 [13.9, 23.9] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | *no answer* | 0.02 |
 | MySQL 8.4.11, CAST | 10.2 [5.6, 11.4] | *name M-D-Y \| Latin \| no time* | 0.0 | `September 12, 2014` | `2014-09-12` | *no answer* | 0.08 |
@@ -253,7 +254,7 @@ Abstention: accuracy (%, occurrence-weighted) and latency per value, with each s
 | Llama 3.2 3B, vLLM 0.16 | 74.9 [51.5, 81.1] | *no date \| 12h* | 49.6 | `1:31 PM` | `NONE` | `2023-03-09T13:31` | 113 |
 | GPT-5.4 nano, API | 71.3 [49.5, 81.0] | *no date \| 12h* | 44.6 | `1:19 PM` | `NONE` | `2010-01-01T13:19:00` | 1,058 |
 | SQLite 3.54.1, datetime() | 51.1 [46.3, 94.9] | *no date \| 24h* | 9.3 | `23:34` | `NONE` | `2000-01-01T23:34:00` | 0.001 |
-| fuzzydate 0.7.0 | 34.4 [20.0, 76.5] | *no date \| 24h* | 4.9 | `23:34` | `NONE` | `2026-10-18T23:34:00+00:00` | -- |
+| fuzzydate 0.7.0 | 34.4 [20.0, 76.5] | *no date \| 24h* | 4.9 | `23:34` | `NONE` | `2026-10-18T23:34:00+00:00` | 0.03 |
 | Gemma 3 1B, vLLM 0.16 | 29.3 [10.2, 44.0] | *partial date \| Latin \| no time* | 7.2 | `March, 2017` | `NONE` | `2017-03-20` | 68 |
 | SmolLM2 1.7B, vLLM 0.16 | 18.0 [8.6, 48.4] | *no date \| 24h* | 3.7 | `23:34` | `NONE` | `2021-07-26T23:34:00` | 103 |
 | DataPrep 0.4.4 | 8.6 [5.5, 35.3] | *no date \| 24h* | 3.0 | `23:34` | `NONE` | `2000-01-01T23:34:00` | 19 |
@@ -280,7 +281,7 @@ The date-typed records of WDC 2024-12 by outcome of the filters of the paper's f
 | **In the *pool*** | 220,070,731 | 4.4 |
 | Date-typed records | 5,058,773,222 | 100.0 |
 
-### Section 5 Main results: each system's losses on the parsing task by error class
+### Main results: each system's losses on the parsing task by error class
 
 Both tasks together, and how each system loses occurrences on the parsing task. *Both*: the share of the pool's occurrences answered correctly (%), parsing and abstention families together, with its 95% bootstrap interval; *Pars.* and *Abst.*: the scores on the two tasks; *ms*: latency per value (mean; --: not timed). The remaining columns split the occurrences lost on the parsing task by the error classes of Section 4.3 of the paper, each as a share of the task's occurrences (%; a row sums to 100 minus *Pars.*). A language model's prompt is the one with the highest Both on the second-stage subsample, and its row is scored on the silver strings outside the subsample. Last row: Gemma 4 31B's own reading under the labelling instructions, scored on the 1,000 values of the gold tier only, since the silver references start from it; not timed.
 
@@ -320,7 +321,7 @@ Both tasks together, and how each system loses occurrences on the parsing task. 
 | SUTime 4.5.7, doc. time | 58.9 [52.0, 63.5] | 68.7 | 7.2 | 2.9 | 23.5 | 0 | 0 | 0 | 1.7 | 0.1 | 1.4 | 4.5 | 0 |
 | HeidelTime 2.2.1 | 56.6 [51.3, 62.7] | 48.4 | 99.5 | 2.1 | 46.1 | 0 | 0 | 0.3 | 0 | 0.1 | 4.3 | 0.8 | 0 |
 | DataPrep 0.4.4 | 55.5 [49.4, 60.1] | 64.3 | 8.6 | 19 | 30.3 | 0 | 0 | 0 | 0 | 0 | 4.2 | 1.1 | 0 |
-| fuzzydate 0.7.0 | 48.1 [42.6, 56.4] | 50.7 | 34.4 | -- | 49.3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| fuzzydate 0.7.0 | 48.1 [42.6, 56.4] | 50.7 | 34.4 | 0.03 | 49.3 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Polars 2.1.0 | 33.6 [27.5, 35.9] | 21.2 | 99.5 | 0.02 | 78.8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | MySQL 8.4.11, CAST | 24.4 [20.5, 25.4] | 10.2 | 99.4 | 0.08 | 81.2 | 0 | 0 | 0.1 | 1.6 | 0.2 | 5.0 | 1.7 | 0 |
 | MySQL 8.4.11, CAST, strict | 24.3 [20.4, 25.3] | 10.1 | 99.5 | 0.09 | 88.2 | 0 | 0 | 0 | 1.6 | 0.2 | 0 | 0 | 0 |
@@ -331,7 +332,7 @@ Both tasks together, and how each system loses occurrences on the parsing task. 
 | SQLite 3.54.1, datetime() | 8.5 [7.6, 15.4] | 0.5 | 51.1 | 0.001 | 99.5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Gemma 4 31B, gold tier only | 99.8 | 99.7 | 99.9 | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
 
-### Section 5.2 Silent fabrication: bare times and partial dates, twelve systems
+### Silent fabrication: bare times and partial dates, twelve systems
 
 Abstention split into bare times and partial dates: accuracy (%, occurrence-weighted), with each class's share of the task's occurrences. *No answer*: the score of a system answering no value, as some values of the partial-date families hold a complete date. Systems and prompts as in the paper's main results table.
 
@@ -352,7 +353,7 @@ Abstention split into bare times and partial dates: accuracy (%, occurrence-weig
 | DuckDB 1.4.4, TRY_CAST | 100.0 | 90.3 |
 | *No answer* | 100.0 | 90.3 |
 
-### Sections 5.3 and 6: accuracy by family and system, every system
+### Accuracy by family and system, every system (dispersion and failure analysis)
 
 Accuracy by family and system (%, occurrence-weighted within the family; the darker the cell, the lower the accuracy): the 12 parsing and 4 abstention families with at least 1% of their task, each with its share of the task's occurrences (%). Systems and prompts and their order as in the paper's main results table.
 
@@ -403,20 +404,20 @@ Accuracy by family and system (%, occurrence-weighted within the family; the dar
 | java.time 21, ISO | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 100 | 100 | 100 | 72 |
 | SQLite 3.54.1, datetime() | 0 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 6 | 0 | 9 | 100 | 100 | 52 |
 
-### Section 5.4 A rule-based parser followed by a language model: every cascade, fuzzy dateutil included
+### A rule-based parser followed by a language model: every cascade, fuzzy dateutil included
 
-Cascades, a rule-based parser followed by a language model, composed per string on the whole silver tier. *Pars.*, *Abst.*, *Both*: accuracy (%, occurrence-weighted; \pm: half the width of the 95% interval). *Routed*: share of occurrences sent to the model. *Resid.*: share the parser answers wrongly (the paper's table of silent and rejected values also counts unanswered dated strings of abstention families). *Oracle*: Both when every wrong parser answer is routed. *ms*, *$/M*: composed latency and cost (Section 4.4 of the paper); Qwen3 4B with one request in flight ($1.41 at saturation, the paper's table of time and cost per million values). *conv.*: the conventions prompt. The models alone are scored on the whole tier with the prompts named, so their rows differ from the paper's main results table.
+Cascades, a rule-based parser followed by a language model, composed per string on the whole silver tier. *Pars.*, *Abst.*, *Both*: accuracy (%, occurrence-weighted; \pm: half the width of the 95% interval). *Routed*: share of occurrences sent to the model. *Resid.*: share the parser answers wrongly. *Oracle*: Both when every wrong parser answer is routed. *ms*, *$/M*: composed latency and cost (Sections systems_cascade and 4.4 of the paper); Qwen3 4B with one request in flight. *conv.*: the conventions prompt. The models alone are scored on the whole tier with the prompts named, so their rows differ from the paper's main results table. Bold: the best value of each accuracy column.
 
 | **Configuration** | **Pars.** | **Abst.** | **Both** | **Routed** | **Resid.** | **Oracle** | **ms** | **$/M** |
 |---|---|---|---|---|---|---|---|---|
 | dateparser, strict | 90.0 | 99.2 | 91.4_{\pm 2.4} |  |  |  | 16 |  |
 | dateparser | 89.9 | 1.1 | 75.8_{\pm 2.4} |  |  |  | 8.2 |  |
 | dateutil, fuzzy | 85.5 | 0.5 | 72.0_{\pm 2.9} |  |  |  | 0.03 |  |
-| Claude Haiku 5.5 | 99.4 | 99.5 | 99.4_{\pm 0.7} |  |  |  | 1011 | 58 |
-| Claude Haiku 5.5, conventions prompt | 99.1 | 99.9 | 99.3_{\pm 0.8} |  |  |  | 921 | 71 |
+| Claude Haiku 5.5 | **99.4** | 99.5 | \mathbf{99.4}_{\pm 0.7} |  |  |  | 1011 | 58 |
+| Claude Haiku 5.5, conventions prompt | 99.1 | **99.9** | 99.3_{\pm 0.8} |  |  |  | 921 | 71 |
 | Qwen3 4B, thinking off | 98.7 | 92.1 | 97.6_{\pm 2.0} |  |  |  | 221 | 61 |
 | Qwen3 4B, thinking off, conventions prompt | 89.6 | 99.1 | 91.1_{\pm 3.7} |  |  |  | 208 | 57 |
-| dateparser, strict -> Claude | 99.0 | 99.2 | 99.1_{\pm 0.8} | 24.1 | 0.4 | 99.6 | 310 | 14 |
+| dateparser, strict -> Claude | 99.0 | 99.2 | 99.1_{\pm 0.8} | 24.1 | 0.4 | **99.6** | 310 | 14 |
 | dateparser, strict -> Claude, conv. | 98.8 | 99.6 | 98.9_{\pm 0.8} | 24.1 | 0.4 | 99.4 | 280 | 17 |
 | dateparser, strict -> Qwen3 4B | 98.8 | 91.8 | 97.7_{\pm 2.1} | 24.1 | 0.4 | 99.5 | 65 | 13 |
 | dateparser, strict -> Qwen3 4B, conv. | 97.4 | 98.8 | 97.7_{\pm 2.1} | 24.1 | 0.4 | 98.1 | 55 | 11 |
@@ -454,7 +455,7 @@ Batching k values in one prompt, on the silver tier: accuracy (%, occurrence-wei
 | 100 | 91.2_{\pm 4.5} | 96.2_{\pm 0.6} | 92.0_{\pm 3.8} | 253 | 69 |
 | 1,000 | 67.3_{\pm 5.4} | 95.6_{\pm 0.7} | 71.8_{\pm 4.5} | 301 | 83 |
 
-### Section 5.5 Batching values in the prompt: the failures only batching has (missing, duplicated, misaligned)
+### Batching values in the prompt: the failures only batching has (missing, duplicated, misaligned)
 
 Batching k values in one prompt, on the silver tier. *Pars.*, *Abst.*, *Both*: accuracy (%, occurrence-weighted) with 95% intervals. *Miss.*, *Dupl.*, *Misal.*: the failures only batching has (% of occurrences): a value with no answer line, or with a line holding neither a datetime nor `NONE` (missing); a wrong answer equal to the answer of the line before (duplicated); a wrong answer that is the answer the model gives alone to a value at most five lines away (misaligned).
 
@@ -475,7 +476,7 @@ Batching k values in one prompt, on the silver tier. *Pars.*, *Abst.*, *Both*: a
 |  | 100 | 91.2 [85.2, 94.2] | 96.2 [95.6, 96.9] | 92.0 [87.0, 94.5] | 0.07 | 0.00 | 1.13 | 253 | 69 |
 |  | 1,000 | 67.3 [63.2, 73.9] | 95.6 [94.8, 96.3] | 71.8 [68.3, 77.3] | 8.15 | 0.90 | 0.26 | 301 | 83 |
 
-### Section 5.5 Batching values in the prompt: the models scored from the answers of 24 October 2026
+### Batching values in the prompt: the models scored from the answers of 24 October 2026
 
 Batching k values in one prompt, on the silver tier: the three models scored from their answers of 24 October 2026 (not re-timed). *Pars.*, *Abst.*, *Both*: accuracy (%, occurrence-weighted) with 95% intervals. *Miss.*, *Dupl.*, *Misal.*: the failures only batching has (% of occurrences): a value with no answer line, or with a line holding neither a datetime nor `NONE` (missing); a wrong answer equal to the answer of the line before (duplicated); a wrong answer that is the answer the model gives alone to a value at most five lines away (misaligned).
 
@@ -494,7 +495,7 @@ Batching k values in one prompt, on the silver tier: the three models scored fro
 |  | 100 | 29.0 [22.7, 33.4] | 0.3 [0.0, 0.9] | 24.4 [19.1, 28.1] | 0.28 | 7.60 | 6.25 | -- | -- |
 |  | 1,000 | 3.4 [1.1, 4.9] | 0.1 [0.0, 0.6] | 2.8 [0.9, 4.1] | 0 | 93.7 | 0.01 | -- | -- |
 
-### Section 4.2 Language models: all eight prompts per model
+### Language models: all eight prompts per model
 
 Language models on the family sample, occurrence-weighted accuracy (%) on the parsing and abstention tasks, higher is better. *Direct* is the direct prompt with the output conventions, *Reasoning* the step-by-step prompt with two examples; *Best* and *Worst* are the best and worst parsing scores over all eight prompts, with the prompt. Throughput is strings per second in batch mode (128 requests in flight on one RTX 6000 Ada for the open models; the Message Batches API for Claude, end to end); latency is the mean of one request at a time, direct prompt. ^\daggerOn the second-stage subsample.
 
@@ -521,7 +522,7 @@ Language models on the family sample, occurrence-weighted accuracy (%) on the pa
 | Qwen3 14B, no reasoning | 14B | 95.8 | 99.3 | 97.6 | 99.4 | 98.2 (`direct2`) | 95.8 (`direct1{_}conv`) | -- | -- |
 | `dateparser` | -- | 89.9 | 1.1 |  |  |  |  |  |  |
 
-### Section 4.2 Language models: every prompt of every model, and the prompt selected
+### Language models: every prompt of every model, and the prompt selected
 
 A model's prompt is the one with the highest accuracy on both parsing and abstaining (Both) on the second-stage subsample; its row in the paper is scored on the silver strings outside the subsample (`select_prompts.py`). A proprietary model chooses among its two prompts run on the whole sample; its eight prompts on the subsample are in the table above. Accuracy in %, occurrence-weighted.
 
@@ -654,7 +655,7 @@ A model's prompt is the one with the highest accuracy on both parsing and abstai
 | smollm2_1.7b | fs1 | 29.0 | 33.2 | 26.8 | 8.6 | 29.1 |  |
 | smollm2_1.7b | fs2 | 30.9 | 34.2 | 25.1 | 17.5 | 28.2 |  |
 
-### Section 5.7 A parser written per column: the two systems read one value at a time, re-scored
+### A parser written per column: the two systems read one value at a time, re-scored
 
 Single-format columns, k = 100, parsing: 6,800 held-out strings in 68 columns, of which 25 are strings of the silver tier (`columns/e9_tier_gap.py`). The two systems score lower than in the paper's main results table because a column's held-out strings count equally; the label test is not conclusive on so few silver strings.
 
@@ -663,7 +664,7 @@ Single-format columns, k = 100, parsing: 6,800 held-out strings in 68 columns, o
 | claude-haiku-5.5 | 97.7 | 98.4 | 97.9 | 96.7 | 97.7 |
 | dateparser-strict | 87.4 | 97.4 | 88.8 | 93.2 | 87.4 |
 
-### Section 3.3 Sampling strategy: the ranking with every format counting once
+### Sampling strategy: the ranking with every format counting once
 
 Spearman rank correlation with the occurrence-weighted ranking: 0.93 (`ranking_robustness.py`).
 
@@ -717,63 +718,63 @@ Spearman rank correlation with the occurrence-weighted ranking: 0.93 (`ranking_r
 
 Sentences cut from the paper for its page limit (cut plan of 13 November 2026), each under the paper section it left.
 
-### Section 1.1 The importance of datetime parsing
+### The importance of datetime parsing
 
 The over-eager date parser of a spreadsheet, which read the gene symbol `SEPT2` as 2 September, had corrupted the supplementary data of 20% of the genomics papers with Excel gene lists published from 2005 to 2015 (Ziemann, Eren and El-Osta, Genome Biology 17:177, 2016).
 
-### Section 3 Benchmark construction: the crawl
+### Benchmark construction: the crawl
 
 The 2024-12 release of Web Data Commons was extracted from the Common Crawl's October 2024 crawl, whose pages the Common Crawl fetched between 3 and 16 October 2024 (https://webdatacommons.org/structureddata/2024-12/stats/stats.html; https://commoncrawl.org/blog/october-2024-crawl-archive-now-available). The date-typed values are most often the publication or modification date of a page or post, or the end of an offer's validity.
 
-### Section 3.1 Record filtering: near-canonical ISO 8601
+### Record filtering: near-canonical ISO 8601
 
 The near-canonical values are 22% of the non-canonical records, the space alone 17%. On the control sample of them, dateutil reads 99.9% and dateparser 99.4%, DuckDB's cast 85.8% and the ISO parser of `java.time` none. The boundary is a choice: RFC 3339 itself notes the space as a readable separator. Broken ISO is where dateparser loses 66% of what it loses.
 
-### Section 3.1 Record filtering: order-ambiguous numeric dates
+### Record filtering: order-ambiguous numeric dates
 
 `03.04.98` is ambiguous too, 3 April or 4 March 1998, a two-digit year being read as 2000–2069 or 1970–1999, the convention the reference readers were given. The following examples, verbatim from the gold tier, may look ambiguous but are not: `1/1/2021`, since both orders name the same day; `2020. 10. 2.`, since 2020 can be neither a day nor a month and year-month-day is the only valid order; and `Wed - 04/20/22 - 12:52 PM`, since 20 can only be a day and 22 only a year, which leaves 20 April 2022, a Wednesday, as the weekday confirms. No locale writes a numeric date with the year first and the day before the month; six (Kazakh, Kyrgyz, Latvian, Uyghur, Uzbek, Old Prussian) do so with a month name, a different case. Checked over the 4,328 date patterns of the 1,082 CLDR locales in Babel 2.18.
 
-### Section 3.1 Record filtering: benchmark pool
+### Record filtering: benchmark pool
 
 Of the 2.7m distinct strings, 1.41m carry a month or weekday name; they hold 102m of the pool's 220m records (46%). 0.72m of them, 16.5m records (7.5% of the pool), carry a name that is not English; names come from more than 60 languages.
 
-### Section 3.1 Order-ambiguous values (was Section 5.7)
+### Order-ambiguous values (was Section 5.7)
 
 The order-ambiguous values have no single correct reading and are not scored; this is the reading each system returns. They are drawn as their own sample of 1,000 distinct values, in proportion to their occurrences, each labelled with both readings. A page's convention is established from the language tag the N-Quad attaches to the value. The tag `en-US` is taken as month first, a tag of a language written day first as day first, and any other tag as no convention. The convention serves as a yardstick for the answers only, and no reference depends on the tag. Fourteen of the 27 rule-based configurations read most of these values month first, whatever the language of the page. Claude Haiku 5.5 matches the page's convention on 58.8% of the values, below the best parser and below a rule that always reads day first.
 
-### Section 3.2 From strings to families: Figure "From records to families"
+### From strings to families: Figure "From records to families"
 
 The figure showed four levels. Records: `November 30, 2023`, `November 01, 2022`, `fevereiro 27, 2024`, `Feb 20, 2024`. Formats (digits masked): `November 99, 9999`, `fevereiro 99, 9999`, `Feb 99, 9999`. Patterns (month and weekday names become CLDR field symbols): `MMMM 99, 9999`, `MMM 99, 9999`. Family (grouped by date order, script, weekday, clock and zone): *name M-D-Y | Latin | no time*. The pool holds 220,070,731 records, 144,500 formats, 13,936 patterns and 100 families. The TikZ source is `Figures/wild_hierarchy.tex` in the paper's sources.
 
-### Section 3.4 Labelling and validation: hard cases
+### Labelling and validation: hard cases
 
 A character that breaks an otherwise valid datetime is replaced by the smallest change that makes it valid: the letter O in `2022-03-2OT09:30` is read as a zero. A doubled sign, as in `2005-05-20T22:03:00–700`, is read as one minus, though a plus cannot be ruled out. Words are read in their language: the Greek ΠΜ is AM, though it looks like PM.
 
-### Section 4.3 Scoring: correctness
+### Scoring: correctness
 
 `23:21:22+05:30` and `17:51:22Z` are the same moment. Accepting any offset of a zone abbreviation with several offsets moves no system's overall score by more than 0.2%.
 
-### Section 4.4 Latency, cost and hardware: cascades and batches
+### Latency, cost and hardware: cascades and batches
 
 The model's mean latency on routed strings is its mean latency times a ratio, measured by running the model alone and behind each parser on the 200 strings of the model timing run: its mean on the strings the parser routes over its mean on all 200; a parser routes 32 to 61 of them. In a batch, the prompt states the conventions and asks for one numbered answer line per value; at 1,000 values per prompt, above the largest family, the tier is grouped by family. A duplicated or misaligned answer is not the answer the system gave the value alone, and a wrong `NONE` is in no class. Latency per value is the time of the calls, one call in flight, over the number of values; cost is at the rates of the cascade.
 
-### Section 4.4 Latency, cost and hardware: per million values
+### Latency, cost and hardware: per million values
 
 A value is one call: a record if every record is sent, a distinct string if each string of the pool is sent once. Latencies and tokens are those of each model's prompt in the paper's main results table. Saturation of the local model: requests in flight raised until the values per second stop rising (the lowest count within 5% of the highest); parsing at saturation equals that of the run one value at a time, to the first decimal. Strict dateparser at saturation was timed on 2026-11-13 with a load average below 0.5 at the start of each run.
 
-### Section 4.4 Latency, cost and hardware: hardware
+### Latency, cost and hardware: hardware
 
 The scan (1.7 TB) and the parsers' accuracy runs were made on two 8-core Intel Xeon E5-2620 v4, the pool and the scoring on two 16-core Xeon Gold 6242; Claude Opus 5.5 read through its API. Qwen3-Coder 30B-A3B wrote its parsers on one of the Cloud TPU hosts. From the timing machine, a request sent without an API key comes back with an error after a median of 153 ms at Anthropic and 152 ms at OpenAI: roughly the network's share of an API call.
 
-### Section 5.5 Batching values in the prompt: the answers of 24 October 2026
+### Batching values in the prompt: the answers of 24 October 2026
 
 The paper's table keeps Claude Haiku 5.5 and Qwen3 4B, re-run and re-timed. GPT-5.4 mini, GPT-5.4 nano and Phi-4 Mini were scored from their answers of 24 October 2026 on the current strings and not re-timed (table below). In those answers, GPT-5.4 mini loses abstention accuracy and answer lines from a hundred values on, and Phi-4 Mini repeats the answer of the line before. The curve of the paper's former figure plots the column Both of the two tables against the number of values per prompt (`Figures/wild_batched_curve.tex`).
 
-### Section 7 Limitations: systems
+### Limitations: systems
 
 HeidelTime's standalone distribution requires TreeTagger, whose licence excludes commercial use (https://cis.uni-muenchen.de/ schmid/tools/TreeTagger/); the manual notes that running without a tagger lowers results. The cascades' latency rests on a ratio measured on 200 strings. Batching is run and timed for two models, with random batches and batches of one family; a column of real data may mix its values differently. The local models' values per second at saturation stop rising at 256 requests in flight, the number of sequences the vLLM server runs at once under its default settings; a server set to run more may read more. No rate is measured for the proprietary models, whose rate is set by the account's limit. The generation time of the open-weight generator was measured on a Cloud TPU host and depends on that host. `strptime` format strings in place of a function were not tested.
 
-### Section 5 Batching values in the prompt (moved out on 18 November 2026; its table is the batching table above)
+### Batching values in the prompt (moved out on 18 November 2026; its table is the batching table above)
 
 Per-value latency falls when many values share one prompt (the paper's batching table; method: Section 4.4 of the paper). With up to a thousand numbered values per prompt, Claude Haiku 5.5 keeps its accuracy on random-mix batches, 98.6% of the parsing task at a thousand, and none of its answers falls into the three failures that only batching has (a missing, duplicated or misaligned answer; by system: artefact README). Claude's latency and cost per value fall at every step of the batch size. Qwen3 4B, the local model, parses 84.1% at ten values per prompt, and its latency per value barely falls. At a thousand values, most of its calls end at the context limit. Batching is thus safe only with a model measured at the batch size it will run at, as the loss is model-specific and silent. The composition of the batch matters for the local model and not for Claude. With the values of one family in each prompt, Claude Haiku 5.5 scores as with random batches. Qwen3 4B reaches 92.0% over both tasks at a hundred values, above its score with random batches and below its score at one value per prompt.
 
@@ -819,7 +820,7 @@ Rule B: 2,236,085 cells to neither a date nor a time, 273,105 cells to datetime 
 
 ### Rule A: column name
 
-Filter table (the analogue of Table 3; % of the candidate cells; the web's canonical share is 84.1%). The filter on four schema.org property names has no tabular analogue and removes nothing.
+Filter table (the analogue of the paper's filtering table; % of the candidate cells; the web's canonical share is 84.1%). The filter on four schema.org property names has no tabular analogue and removes nothing.
 
 | | Common Crawl CSV | GitTables | data.europa.eu | opendata.swiss | All four frames |
 |---|---:|---:|---:|---:|---:|
@@ -912,7 +913,7 @@ Residue: the 30 patterns not in the web pool that occur in the most sources, tie
 
 ### Rule B: cell content (robustness; never pooled with rule A)
 
-Filter table (the analogue of Table 3; % of the candidate cells; the web's canonical share is 84.1%). The filter on four schema.org property names has no tabular analogue and removes nothing.
+Filter table (the analogue of the paper's filtering table; % of the candidate cells; the web's canonical share is 84.1%). The filter on four schema.org property names has no tabular analogue and removes nothing.
 
 | | Common Crawl CSV | GitTables | data.europa.eu | opendata.swiss | All four frames |
 |---|---:|---:|---:|---:|---:|
@@ -1056,7 +1057,7 @@ No new inference: the per-family accuracies of the silver tier, weighted by the 
 Order: of the 741 pairs of systems, 103 change order between web and tabular weights; for 11 of them the 95% interval of the difference between the two systems excludes zero under both weightings, on opposite sides. Rank correlation of the two orders 0.88 [0.82, 0.92].
 The supported changes with the widest margin: Date.parse, Node 24 leads DataPrep 0.4.4 by 19.3 [12.1, 24.4] points under web weights and trails it by 19.0 [9.4, 35.2] under tabular weights; PostgreSQL 18.6, MDY leads pandas 3.1.1, dayfirst by 12.7 [5.3, 15.4] points under web weights and trails it by 16.8 [7.5, 32.8] under tabular weights; Date.parse, Node 24 leads SUTime 4.5.7, doc. time by 15.9 [7.1, 21.4] points under web weights and trails it by 14.2 [3.0, 37.1] under tabular weights; Llama 3.2 1B, vLLM 0.16 leads pandas 3.1.1 by 6.9 [2.5, 10.6] points under web weights and trails it by 7.6 [1.9, 13.4] under tabular weights; Date.parse, Node 24 leads pandas 3.1.1, dayfirst by 9.1 [1.4, 12.3] points under web weights and trails it by 24.7 [15.4, 40.9] under tabular weights.
 
-Frontier of Section 5.1 under tabular weights: Date.parse, Node 24 (53.7%, 0.000744 ms); Polars 2.1.0 (54.0%, 0.0179 ms); chrono-node 2.10.1 (80.6%, 0.0293 ms); dateparser 1.4.1, strict (92.4%, 16.3 ms); Qwen3 4B, thinking off, vLLM 0.16 (92.7%, 221 ms); Claude Haiku 5.5, API (99.1%, 1,010 ms).
+The paper's latency frontier under tabular weights: Date.parse, Node 24 (53.7%, 0.000744 ms); Polars 2.1.0 (54.0%, 0.0179 ms); chrono-node 2.10.1 (80.6%, 0.0293 ms); dateparser 1.4.1, strict (92.4%, 16.3 ms); Qwen3 4B, thinking off, vLLM 0.16 (92.7%, 221 ms); Claude Haiku 5.5, API (99.1%, 1,010 ms).
 Entered: Polars 2.1.0; chrono-node 2.10.1. Left: PostgreSQL 18.6, MDY; Llama 3.2 3B, vLLM 0.16; Qwen3 14B, thinking off, vLLM 0.16.
 Systems within 100 ms per value and at 99% Both or more under tabular weights: none. Best within the latency threshold: dateparser 1.4.1, strict (92.4%). Within 100 ms, no interval reaches 99%: the highest upper bound is 97.5% (dateparser 1.4.1, strict); 0 of the 2,000 draws have a system that meets both thresholds.
 
@@ -1070,7 +1071,7 @@ Systems within 100 ms per value and at 99% Both or more under tabular weights: n
 
 ## Order-ambiguous dates
 
-The values Section 3.1 removes, such as `03/04/2020` (3 April or 4 March), have no single reference and are not
+The values the record filter removes (section 'Record filtering'), such as `03/04/2020` (3 April or 4 March), have no single reference and are not
 scored. `ambiguous` measures what each rule-based configuration does with them: no answer, or a silent pick of one
 reading, and which one. It is descriptive and apart from both tasks; no score of `score` depends on it.
 
@@ -1083,7 +1084,7 @@ messy-datetimes ambiguous --out ambiguous/ --report-only              # the repo
 
 **Sample.** The frame is every record of an order-ambiguous string: the pool's strings the pool filter marks
 order-ambiguous (`dm_ambiguous` in `build/pool_full.parquet`, in the retained forms, sentinels aside: 402,296 strings,
-33,798,192 records, the 33.8m of Section 3.1), and the bronze strings the scorer excludes as `order_ambiguous`
+33,798,192 records, the 33.8m of section 'Record filtering'), and the bronze strings the scorer excludes as `order_ambiguous`
 (13,048 strings, 717,857 records: a two-digit year read first, as `31/12/21`, or three numbers the pool filter did not
 take for a date, as `2. 7. 2021`). 2,000 records are drawn uniformly at random with replacement (seed 20261124, in
 `sample.json`), so every share is occurrence-weighted with no further weighting; each distinct string runs once and
@@ -1112,7 +1113,7 @@ are kept. Python warnings, MySQL warnings and PostgreSQL notices are kept per va
 **Classes**, per configuration and string, each share record-weighted with a 95% percentile interval from 2,000
 bootstrap replicates over the sampled records (`summary.csv`): *picked, no warning*, D-M-Y, M-D-Y or Y-M-D (the
 answer's date is that reading, given without warning: a reading, not an error, as the string cannot settle the order;
-the paper's Table 13; the CSV keeps the keys `silent_*`); *misread* (an answer that is no valid
+the order-ambiguous table of an earlier version of the paper; the CSV keeps the keys `silent_*`); *misread* (an answer that is no valid
 reading, as DuckDB's `04/05/11` -> year 0004); *no answer, format rejected*; *no answer, twin answered*. The date of
 an answer is read in the parser's own frame, never converted to UTC first. The dateutil sweeps share the rows of
 `dateutil` and `dateutil` fuzzy as in the paper (they answer every string and twin alike), and SQLite's two
@@ -1196,7 +1197,7 @@ llm_summary.json llm`). Outputs: `answers/llm/`, `llm_results.csv`, `llm_summary
 configuration directly as the registry documents it (own PostgreSQL and MySQL servers, `recheck_node.js`,
 `RecheckJvm.java`, `RecheckHeidel.java`), derives the readings afresh, and asserts the answer, its date and the class.
 On a stratified sample (`recheck_ambiguous/cases.jsonl`: every class each configuration was given, 285 cases) and on
-every row of `results.csv` (`build_cases.py --all`, 28,458 rows), all agree; the versions match Table 6. It found the
+every row of `results.csv` (`build_cases.py --all`, 28,458 rows), all agree; the versions match the paper's main results table. It found the
 one-digit year that the first run read as a year (`2.7.11` -> 2002-07-11; `6.6.23` is now dropped, having one
 reading) and DuckDB's BC answers dated without their era. A second run reproduced every one of the 75,546 answers the
 two runs share.
@@ -1223,9 +1224,37 @@ messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers answers_duc
 messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers <answers> --on prompt   # the fitted k values
 ```
 
+`score` on a column tier applies the rule of the other tiers to a string that names a zone abbreviation with more than
+one UTC offset (CDT, CST, IST, PST) and no numeric offset: the label's time under any of these offsets is correct
+(1.0.16; before, the column tier compared with the label's offset alone, which moved one cell of the paper's column
+table by 0.1: dateparser in strict mode, ten formats within a family, 88.5 to 88.6).
+
 `generate` sends the k values and the conventions, never a label; the reply's function runs in a sandbox (standard
 library only, 2 s per call) and is repaired once on an exception. `infer` runs single-threaded. The image pins pandas
 3.1.1 as for the per-value parsers; the paper's column runs of 2026-11-02 used pandas 3.1.0.
+
+## The contamination check
+
+WDC is web data a language model may have been trained on. Each parsing string of an earlier family sample (5,193
+strings) is rewritten with another date in exactly its own surface form, so that `Πέμπτη, 12 Σεπτεμβρίου 2024 14:11`
+becomes `Κυριακή, 11 Απριλίου 2032 14:11`, a value no one has published. The two samples are the tiers
+`contamination-original` and `contamination-rewritten` (benchmark/, the same ids: a row and its rewrite pair by id);
+a rewritten string carries the first reader's reading of it as its label and the original string as `orig_input`.
+`contamination` scores a system's answers on both, as `score` scores a tier, on the parsing task:
+
+```
+messy-datetimes contamination --answers paper                      # the paper's 31 systems
+messy-datetimes run --system dateparser-null --tier contamination-original --out orig.jsonl
+messy-datetimes run --system dateparser-null --tier contamination-rewritten --out rewr.jsonl
+messy-datetimes contamination --original orig.jsonl --rewritten rewr.jsonl
+```
+
+The paper's answers on both samples ship in benchmark/ (`messy_datetimes_answers_contamination_*.jsonl.gz`), the
+systems of its contamination check: the rule-based parsers, a control whose accuracy the rewrite should not move (at
+most 1.1 points), and the language models, among them the four strongest (at most 0.5 points). chrono-node and Natty
+answer with the inferred-hour adapters, as on silver. The scores apply the zone-abbreviation rule of every other tier;
+the paper's own scorer, run without it on these samples, differs by at most 0.05 points (dateparser) and prints the
+same figures.
 
 ## Rebuilding the benchmark
 
@@ -1258,8 +1287,8 @@ the paper's 10,877,603.
 
 ## Latency
 
-`timings/` (this directory) holds the per-value timings behind Figure 2 (parsers on one core, open models on one GPU, API round trips),
-the timing harness and the hardware record (Section 4.4).
+`timings/` (this directory) holds the per-value timings behind the paper's latency figure (parsers on one core, open models on one GPU, API round trips),
+the timing harness and the hardware record (section 'Hardware and cost').
 
 ## Layout
 

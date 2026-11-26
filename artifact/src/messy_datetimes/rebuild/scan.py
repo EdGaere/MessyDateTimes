@@ -1,5 +1,5 @@
 """
-scan.py: the scan of a WDC schema.org release (Section 3.1, "Construction"): stream every class-specific N-Quads part and
+scan.py: the scan of a WDC schema.org release (section "Record filtering"): stream every class-specific N-Quads part and
 classify every literal of every schema.org property whose range includes Date, DateTime or Time (data/date_properties.txt,
 78 properties) on any subject type. The paper's scan_nquads_full.py, unchanged in what it reads and writes; the release,
 the known forms and the cap are arguments instead of constants.

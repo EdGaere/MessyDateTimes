@@ -16,7 +16,13 @@ The paper's own answers (`score --answers paper`) are assets of the GitHub relea
 rebuild the 2024-12 pool and bronze tier without the scan (`pool --scan 2024-12`, `label ... 2024-12`) are assets of
 the release `wdc-2024-12-rebuild`.
 
-A tier argument is gold, silver, bronze, or the path of a file in the tiers' layout (a sample drawn by `sample`).
+    contamination-original    messy_datetimes_contamination_original.jsonl.gz   5,193 parsing strings of an earlier
+                                                                                 family sample (the contamination check)
+    contamination-rewritten   messy_datetimes_contamination_rewritten.jsonl.gz  the same strings, each date rewritten in
+                                                                                 exactly its own surface form
+
+A tier argument is gold, silver, bronze, contamination-original, contamination-rewritten, or the path of a file in the
+tiers' layout (a sample drawn by `sample`).
 """
 import gzip
 import hashlib
@@ -49,6 +55,9 @@ RELEASE_ASSETS = {**{name: "paper-answers-1.0.14" for name in ("messy_datetimes_
                   **{name: "wdc-2024-12-rebuild" for name in REBUILD_2024}}     # {asset: release tag}
 BRONZE_PARTS = [f"messy_datetimes_bronze-{i:05d}-of-00004.jsonl.gz" for i in range(1, 5)]
 TIERS = {"gold": ["messy_datetimes_gold.jsonl.gz"], "silver": ["messy_datetimes_silver.jsonl.gz"], "bronze": BRONZE_PARTS}
+# 1.0.16: the two samples of the contamination check (verb contamination), read like a tier by run and score
+TIERS.update({"contamination-original": ["messy_datetimes_contamination_original.jsonl.gz"],
+              "contamination-rewritten": ["messy_datetimes_contamination_rewritten.jsonl.gz"]})
 
 
 def data_dir(override: str = None) -> Path:
@@ -114,11 +123,11 @@ def fetch(name: str, data: str = None) -> Path:
 
 
 def tier_paths(tier: str, data: str = None) -> List[Path]:
-    """:param tier: gold, silver, bronze or a path; :return: the files to read, in order"""
+    """:param tier: a name of TIERS or a path; :return: the files to read, in order"""
     if tier in TIERS:
         return [fetch(n, data) for n in TIERS[tier]]
     if not Path(tier).exists():
-        raise SystemExit(f"no tier {tier}: gold, silver, bronze, or a file in the tiers' layout (e.g. from sample)")
+        raise SystemExit(f"no tier {tier}: {', '.join(TIERS)}, or a file in the tiers' layout (e.g. from sample)")
     return [Path(tier)]
 
 

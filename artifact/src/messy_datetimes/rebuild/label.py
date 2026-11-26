@@ -1,5 +1,5 @@
 """
-label.py: the labels of a tier (Section 3.2, "Label generation"), the paper's bronze pipeline (full/bronze/) and the
+label.py: the labels of a tier (section "Labelling and validation"), the paper's bronze pipeline (full/bronze/) and the
 scorer's rules, in its order:
 
     1. first reading   the reader (Gemma 4 31B, temperature 0) writes the moment each string denotes in ISO 8601, or
@@ -13,7 +13,7 @@ scorer's rules, in its order:
                        the reader flagged as guessed, whose label it then gives (the sample's procedure)
     5. carried labels  a string of a kept tier (--keep-labels-from silver) takes that tier's label, so the tiers never
                        disagree on a string; the kept tier's second readings and hand checks carry over by input string
-    6. the rules       the RFC 3339 midnight-offset rule, then the conventions of Section 3.2 (rules.convention)
+    6. the rules       the RFC 3339 midnight-offset rule, then the conventions of section "Labelling and validation" (rules.convention)
     7. exclusions      unlabelled, sentinel, placeholder, order-ambiguous, clean ISO control (rules.exclusion)
 
 Each stage writes its file in the work directory and skips the rows it already holds, so a run resumes, and a stage's
@@ -336,7 +336,7 @@ SOURCE = {"ok": "gemma", "rescued": "gemma", "claude": "claude_broken_template",
 
 
 def hard_case(s: str):
-    """the hard-case pattern of Section 3.2 (Table 4) the string matches, or None"""
+    """the hard-case pattern of section "Labelling and validation" the string matches, or None"""
     from messy_datetimes.rebuild.hard_cases import PATTERNS
     return next((key for key, _, _, _, rule in PATTERNS if rule(s)), None)
 

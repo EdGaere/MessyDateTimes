@@ -51,7 +51,7 @@ def _llm():
 def add_arguments(p):
     p.add_argument("--system", required=True,
                    help="a parser configuration or library (messy-datetimes parsers), or a language model (messy-datetimes models)")
-    p.add_argument("--tier", default="silver", help="gold, silver, bronze, or a file in the tiers' layout (default silver)")
+    p.add_argument("--tier", default="silver", help="gold, silver, bronze, contamination-original, contamination-rewritten, or a file in the tiers' layout (default silver)")
     p.add_argument("--prompt", help="language models: the prompt (messy-datetimes prompts)")
     p.add_argument("--base-url", help="language models: an OpenAI-compatible endpoint (vLLM: http://host:8000/v1)")
     p.add_argument("--out", help="the answers file (default answers_<system>_<tier>.jsonl)")

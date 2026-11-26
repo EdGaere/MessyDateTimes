@@ -1,5 +1,5 @@
 """
-pool: apply the other six filters of Table 3 and build the pool from a scan (`scan --out`): the properties holding a time
+pool: apply the other six filters of the paper's filtering table (section "Record filtering") and build the pool from a scan (`scan --out`): the properties holding a time
 or a count (left out by the scan's aggregation), placeholder dates and epochs (rules on the form), surrounding text or
 several dates and neither a date nor a time (the reader's questionnaire on each form), near-canonical ISO 8601 (a rule
 on the form; class A forms become the scored-apart control), order-ambiguous numeric dates (dtlex, per string). Then

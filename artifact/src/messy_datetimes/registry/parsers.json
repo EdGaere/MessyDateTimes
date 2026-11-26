@@ -1,5 +1,5 @@
 {
- "about": "The 27 parser configurations of the paper (16 systems; Section 4.2), as the paper ran them. Every configuration receives the trimmed benchmark string (the tier's input); no cleaning, format hint or normalization is applied first. A parser that raises or declines gives no answer.",
+ "about": "The 27 parser configurations of the paper (16 systems; section 'Rule-based parsers'), as the paper ran them. Every configuration receives the trimmed benchmark string (the tier's input); no cleaning, format hint or normalization is applied first. A parser that raises or declines gives no answer.",
  "paper_run": {
   "reference_time": "2026-10-18T07:00:00Z (1792306800000 ms; 09:00 in Europe/Zurich), the same for every value",
   "timezone": "Europe/Zurich (TZ), the machine's local time for every runtime",

@@ -1,5 +1,5 @@
 """
-hard_cases.py: the hard cases of Section 3.2 (Table 4), the values whose label rests on a convention: one detector per
+hard_cases.py: the hard cases of section "Labelling and validation", the values whose label rests on a convention: one detector per
 pattern met in the hand check, each a rule on the string a system reads. The paper's full/bronze/hard_cases.py
 without its counting pass; a tier row's hard_case is the key of the first pattern that matches.
 """

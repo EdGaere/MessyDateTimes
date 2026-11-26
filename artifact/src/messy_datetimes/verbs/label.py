@@ -1,7 +1,7 @@
 """
-label: label a tier (Section 3.2): the reader on every string, format repair and a verbatim re-reading of its failures,
+label: label a tier (section "Labelling and validation"): the reader on every string, format repair and a verbatim re-reading of its failures,
 the second reader on the strings still unlabelled, then the RFC 3339 midnight-offset rule, the conventions of
-Section 3.2 and the exclusions at scoring. Writes the tier in the release's layout, so `score` and `sample` read it.
+section "Labelling and validation" and the exclusions at scoring. Writes the tier in the release's layout, so `score` and `sample` read it.
 
     messy-datetimes label --tier pool/ --reader-url http://127.0.0.1:8000/v1        a new pool's bronze tier
     messy-datetimes label --tier bronze --reader-url URL --keep-labels-from silver   relabel, keeping the checked labels

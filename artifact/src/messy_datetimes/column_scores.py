@@ -5,7 +5,9 @@ with --on prompt, answers per (column, k, k value) instead: a column's first k p
 (`transduce`) answers them and as an induction function reads them (fitted).
 
 Each scored string is scored with the paper's comparator against its label, in its own task (its family's: parsing
-or abstention). A column's accuracy in a task is the mean over its scored strings of that task; a cell's, at a k, is
+or abstention); a string that names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST) and no
+numeric offset is correct under the label's time with any of these offsets, as on the other tiers (`score`, 1.0.4;
+in the column tier since 1.0.16). A column's accuracy in a task is the mean over its scored strings of that task; a cell's, at a k, is
 the column-weighted mean over the columns that enter the k and hold strings of the task (column_weight, renormalized
 over them). Also reported: the share of those strings with no answer, weighted the same way. Intervals: a two-stage
 percentile bootstrap, the columns resampled within the cell, then each drawn column's scored strings (a binomial draw
@@ -25,6 +27,7 @@ from typing import Dict, List, Optional
 import numpy as np
 
 from messy_datetimes.comparator import compare
+from messy_datetimes.verbs.score import zone_alternatives
 from messy_datetimes.tiers import read_jsonl
 
 SEED = 20261018
@@ -91,7 +94,10 @@ def score_columns(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, all
                                 raise SystemExit(f"{s}: no answer for {key}; every column that enters k = {k} needs "
                                                  f"its {on.replace('_', '-')} strings answered (or --allow-missing)")
                             a = ans.get(key)
-                            x += compare(h["label"], a)
+                            ok = compare(h["label"], a)
+                            if not ok and a is not None:   # 1.0.16: the zone-abbreviation rule of the other tiers
+                                ok = any(compare(alt, a) for alt in zone_alternatives(h["input"], h["label"]))
+                            x += ok
                             nn += a is None
                         correct.append(x)
                         none.append(nn)

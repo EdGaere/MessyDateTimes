@@ -1,5 +1,5 @@
 """
-compare: one answer against one reference, with the paper's comparator (Section 4.4; messy_datetimes.comparator).
+compare: one answer against one reference, with the paper's comparator (section "Scoring"; messy_datetimes.comparator).
 
     messy-datetimes compare 2024-10-30 "2024-10-30 00:00"          correct
     messy-datetimes compare 2022-01-11T23:21:22+05:30 2022-01-11T17:51:22Z --details

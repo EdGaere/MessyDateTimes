@@ -1,7 +1,7 @@
 """
-prompts: the eight prompts of the paper, verbatim (Section 4.3; registry/prompts.json), with the two ablation prompts
+prompts: the eight prompts of the paper, verbatim (section 'Language models'; registry/prompts.json), with the two ablation prompts
 and the batched prompt of the in-prompt batching experiment; and the two prompts of the benchmark's construction, the
-filter's questionnaire (Section 3.2, verb pool) and the reader's labelling instructions (Section 3.4, verb label).
+filter's questionnaire (section 'LLM inspection', verb pool) and the reader's labelling instructions (section 'Labelling and validation', verb label).
 
     messy-datetimes prompts                                   one line per prompt
     messy-datetimes prompts --show direct2                    its system prompt and user prompt, verbatim
@@ -18,8 +18,8 @@ from messy_datetimes.registry import load
 from messy_datetimes.runners.llm import render, render_batched
 
 # the two prompts of the construction, verbatim from the code that sends them (never a copy): id -> name, verb
-CONSTRUCTION = {"questionnaire": ("The filter's questionnaire, answered once per format (Section 3.2)", "pool"),
-                "reading": ("The reader's labelling instructions, first and second reader (Section 3.4)", "label")}
+CONSTRUCTION = {"questionnaire": ("The filter's questionnaire, answered once per format (section 'LLM inspection')", "pool"),
+                "reading": ("The reader's labelling instructions, first and second reader (section 'Labelling and validation')", "label")}
 
 
 def construction(pid: str, value: str = None) -> tuple:

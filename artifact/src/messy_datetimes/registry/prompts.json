@@ -1,5 +1,5 @@
 {
- "notes": "The prompts of the paper (Section 4.3), verbatim from the authors' harness (phd/configs/prompts.json). A prompt is a system prompt and a user prompt; the user prompt is the template with {input_sequence} replaced by the tier row's input (the value without padding). Requests also send the experiment's max_tokens (3000) and the model's sampling settings (models.json).",
+ "notes": "The prompts of the paper (section 'Language models'), verbatim from the authors' harness (phd/configs/prompts.json). A prompt is a system prompt and a user prompt; the user prompt is the template with {input_sequence} replaced by the tier row's input (the value without padding). Requests also send the experiment's max_tokens (3000) and the model's sampling settings (models.json).",
  "prompts": {
   "direct1": {
    "name": "Direct-1",

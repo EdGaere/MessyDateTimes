@@ -1,5 +1,5 @@
 """
-comparator.py: the paper's comparator (Section 4.4), one answer against one reference.
+comparator.py: the paper's comparator (section "Scoring"), one answer against one reference.
 
 Every ISO 8601 sequence in the answer is a candidate, and the answer is correct when any candidate matches the reference
 on every component the reference carries:

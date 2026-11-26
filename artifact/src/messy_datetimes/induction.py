@@ -3,7 +3,7 @@ induction.py: a language model writes the parser instead of answering the values
 
 The model reads k values, the same k values the batched prompt shows (transduction), and writes one Python function,
 `def parse(s: str) -> str`, which returns the ISO 8601 answer or NONE; the function then reads the k values (fitted)
-and the column's held-out values (unseen). The prompt states the output conventions of Section 3.2 verbatim, as the
+and the column's held-out values (unseen). The prompt states the output conventions of section "Labelling and validation" verbatim, as the
 conventions prompt does, and says nothing of where the values come from, so one prompt serves every composition.
 
 Acceptance: the function runs without an exception on the k values. On an exception the model gets one repair round,
@@ -41,7 +41,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 PROMPT_ID = "induction_conv_1"
 SYSTEM = "Never provide a preamble like 'sure', 'of course', 'here is the answer'."
-# the output conventions of Section 3.2, verbatim as the conventions prompt (direct1_conv) and the batched prompt
+# the output conventions of section "Labelling and validation", verbatim as the conventions prompt (direct1_conv) and the batched prompt
 CONV = ("Write the moment each string denotes in ISO 8601: YYYY-MM-DDTHH:MM:SS for a date and time, YYYY-MM-DD for a "
         "date without a time. Keep a fraction of a second exactly as shown. If the string shows a time zone, append it "
         "as an offset +HH:MM or -HH:MM (Z, UTC and GMT are +00:00). If the string does not give a complete calendar date "

@@ -25,7 +25,7 @@ samples, and rebuilds the benchmark from a newer WDC release. See the paper for 
 | Tier | Strings | Label |
 |---|---|---|
 | gold | 1,000 | checked by hand by the authors |
-| silver | 10,760 | the scored sample: every score in the paper is computed on these rows; Gemma 4 31B, re-read by Claude Opus 5.5 where suspect, the conventions of Section 3.2, the hand check |
+| silver | 10,760 | the scored sample: every score in the paper is computed on these rows; Gemma 4 31B, re-read by Claude Opus 5.5 where suspect, the conventions of section 'Labelling and validation', the hand check |
 | bronze | 2,729,795 | every distinct value of the pool as published (2,500,044 distinct strings once trimmed); Gemma 4 31B and the conventions |
 
 Every gold value is a silver value and every silver value a bronze value, and a value carries the same label in every
@@ -68,7 +68,7 @@ messy-datetimes score --tier silver --answers my_answers.jsonl --boot 2000
 messy-datetimes score --tier silver --answers paper --system dateparser-null
 ```
 
-The comparator, the weights and the exclusions are those of the paper (Section 4.4); see
+The comparator, the weights and the exclusions are those of the paper (section 'Scoring'); see
 [artifact/README.md](artifact/README.md) for every verb, and `messy-datetimes compare 2024-10-30 "2024-10-30 00:00"` for
 the comparator alone.
 

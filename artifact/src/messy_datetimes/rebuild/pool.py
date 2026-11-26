@@ -1,5 +1,5 @@
 """
-pool.py: the pool (Section 3.1, "Benchmark pool") and the bronze reader input. The paper's full/build_pool.py and
+pool.py: the pool (section "Record filtering") and the bronze reader input. The paper's full/build_pool.py and
 full/bronze/build_bronze_pool.py, unchanged in what they compute, with the extraction harvest optional.
 
 Every string of the pool weighs records of the scan. A form's records come from the scan, every N-Quad counted; the

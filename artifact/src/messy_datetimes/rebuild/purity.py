@@ -1,5 +1,5 @@
 """
-purity.py: the filters of Section 3.1 that judge a whole digit-masked form, and the families (Section 3.1, Figure 2).
+purity.py: the filters of section "Record filtering" that judge a whole digit-masked form, and the families (sections "Record filtering" and "Grouping into formats and families").
 The paper's purity/ scripts, unchanged in what they compute:
 
     rate(example)        rules_purity.py: the deterministic rater, dtlex's flags mapped onto the questionnaire, plus the

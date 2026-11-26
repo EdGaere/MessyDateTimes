@@ -1,6 +1,6 @@
 """
-transduce: a language model answers k values in one prompt (transduction, the Figure 3 method), for each column of the
-column tier and each k, and for each in-prompt batch of Figure 3 (composition X).
+transduce: a language model answers k values in one prompt (transduction, the the batching experiment method), for each column of the
+column tier and each k, and for each in-prompt batch of the batching experiment (composition X).
 
     messy-datetimes transduce --tier columns_seed20261101.jsonl.gz --system vllm:microsoft/Phi-4-mini-instruct \\
         --base-url http://127.0.0.1:9010/v1 --revision cfbefacb99257ffa30c83adab238a50856ac3083 --host local
@@ -8,9 +8,9 @@ column tier and each k, and for each in-prompt batch of Figure 3 (composition X)
         --base-url http://127.0.0.1:9011/v1 --host local --plan "*:100,*:10,*:1000,*:1,X:100,X:10,X:1000,X:1"
 
 The prompt is the batched prompt verbatim (the k values numbered, one per line, `run --values-per-prompt`); the reply's
-lines are aligned by number as Figure 3's (runners.llm.align): a value whose line is lost gets an answer no reference
+lines are aligned by number as the batching experiment's (runners.llm.align): a value whose line is lost gets an answer no reference
 holds, wrong on both tasks. A step of --plan is <cell>:<k> as in `generate` (* for every cell not named before at that
-k, X for the Figure 3 batches); a column enters a step when it has at least k prompt strings, and its k values are its
+k, X for the the batching experiment batches); a column enters a step when it has at least k prompt strings, and its k values are its
 first k prompt strings. The output cap is 40 tokens per value + 50, at most 32,000 (as `run --values-per-prompt`), and
 on a vLLM server at most the context the prompt leaves; a call cut at the cap keeps the lines it wrote.
 
@@ -47,9 +47,9 @@ def add_arguments(p):
     p.add_argument("--host", default="", help="where the model ran, recorded: TPU, local, API, hosted")
     p.add_argument("--plan", default=PAPER_PLAN,
                    help="the steps, <cell>:<k> comma-separated (default the column cells in generate's order; add "
-                        "X:<k> for the Figure 3 batches)")
+                        "X:<k> for the the batching experiment batches)")
     p.add_argument("--max-tokens-by-k", default="",
-                   help="the output cap per k, k:tokens comma-separated (e.g. Figure 3's Claude run: "
+                   help="the output cap per k, k:tokens comma-separated (e.g. the batching experiment's Claude run: "
                         "1:3000,10:4000,100:8000,1000:64000); a k not named keeps 40 tokens per value + 50, at most "
                         "32,000")
     p.add_argument("--concurrency", type=int, default=32, help="requests in flight (default 32)")

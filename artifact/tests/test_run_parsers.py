@@ -100,7 +100,7 @@ def test_unknown_system_names_the_closest(tmp_path):
 
 
 def test_missing_tier_file_is_one_line(tmp_path):
-    with raises(SystemExit, match="no tier .*none.jsonl: gold, silver, bronze, or a file in the tiers' layout"):
+    with raises(SystemExit, match="no tier .*none.jsonl: gold, silver, bronze, contamination-original, contamination-rewritten, or a file in the tiers' layout"):
         main(["run", "--system", "dateutil", "--tier", str(tmp_path / "none.jsonl")])
 
 
