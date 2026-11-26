@@ -144,12 +144,21 @@ def test_vllm_request_is_the_papers(tmp_path):
     assert body["model"] == "microsoft/Phi-4-mini-instruct"
     assert {k: body[k] for k in ("max_tokens", "temperature", "seed")} == {"max_tokens": 3000, "temperature": 0, "seed": 42}
     assert body["messages"][0]["role"] == "system" and body["messages"][1]["role"] == "user"
-    assert meta["prompt"] == "cot_fs1"                                 # the model's paper prompt by default
+    assert meta["prompt"] == "cot"                                     # the model's paper prompt by default (Table 6; cot_fs1 until 1.0.14)
     out = [json.loads(l) for l in open(tmp_path / "a.jsonl")]
     assert [r["id"] for r in out] == ["b1", "b2"]                      # tier order
     assert out[0]["prediction"] == "2025-10-13" and out[0]["answer"] == "2025-10-13"   # translate dropped the dot
     assert out[1]["answer"] == "NONE" and out[0]["ms"] >= 0
     assert meta["answered"] == 2 and meta["errors"] == 0
+
+
+def test_qwen3_14b_runs_as_its_paper_row(tmp_path):
+    """1.0.15: Qwen3 14B ran with thinking off only, so run defaults to off and to that row's prompt"""
+    seen = []
+    meta = llm.run(args(system="qwen3-14b", reasoning=None, prompt=None), ROWS[:1], tmp_path / "a.jsonl",
+                   transport=openai_transport(seen))
+    assert seen[0][2]["chat_template_kwargs"] == {"enable_thinking": False}
+    assert meta["prompt"] == "cot_fs1" and meta["reasoning"] == "off"
 
 
 def test_qwen3_reasoning_off(tmp_path):

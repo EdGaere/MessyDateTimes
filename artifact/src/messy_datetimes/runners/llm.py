@@ -499,6 +499,17 @@ def _done_ids(out_path: Path) -> Dict[str, Dict]:
     return done
 
 
+def paper_prompt(model: Dict, reasoning: str = None) -> str:
+    """
+    :param model: a registry model (registry/models.json)
+    :param reasoning: on, off or None (the model's default, on)
+    :return: the prompt of the model's row of the paper's Table 6 under that thinking setting; for a setting the paper
+        did not run (Claude Haiku 5.5 with thinking off), the prompt of its row
+    """
+    rows = {r["reasoning"]: r["prompt"] for r in model["paper_rows"]}
+    return rows.get(reasoning or "on") or next(iter(rows.values()))
+
+
 def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
     """
     :param a: the run verb's arguments: system, prompt, base_url and this module's options
@@ -508,6 +519,11 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
     :return: the run's meta (system, backend, model, prompt, request settings, counts, timing)
     """
     out_path = Path(out_path)
+    # 1.0.15: a registry model runs, by default, as a row of the paper's Table 6 (registry paper_rows): Qwen3 14B, run
+    # with thinking off only, defaults to off; the row's prompt is the default prompt (paper_prompt below)
+    _reg = load("models")["models"].get(a.system)
+    if _reg and getattr(a, "reasoning", None) is None and {r["reasoning"] for r in _reg["paper_rows"]} == {"off"}:
+        a.reasoning = "off"
     spec = resolve(a.system, getattr(a, "model_name", None), getattr(a, "reasoning", None))
     registry = load("models")["models"].get(spec["registry"]) if spec["registry"] else None
     k = getattr(a, "values_per_prompt", 0) or 0
@@ -517,7 +533,7 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
             raise SystemExit("--values-per-prompt uses the batched prompt; leave --prompt out")
         prompt = "batched"
     else:
-        prompt = prompt or (registry["paper_prompt"] if registry else "direct2")
+        prompt = prompt or (paper_prompt(registry, getattr(a, "reasoning", None)) if registry else "direct2")
         if prompt == "batched":
             k = 1
     composition = getattr(a, "batch_composition", None) or "random"

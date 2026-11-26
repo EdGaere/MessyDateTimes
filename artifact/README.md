@@ -34,7 +34,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 |---|---|---|---|
 | *Inspect* | | | |
 | `parsers` | List the 27 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
-| `models` | List the language models and their settings | `--show` | `models --show phi-4-mini` |
+| `models` | List the language models: one line per row of the paper's Table 6 (thinking setting, prompt, scores); `--show` gives every setting of one model | `--show` | `models --show phi-4-mini` |
 | `prompts` | Print the eight prompts verbatim, and the two prompts of the construction (the filter's questionnaire, the reader's labelling instructions) | `--show` | `prompts --show direct2`, `prompts --show questionnaire` |
 | `compare` | Compare one answer with one reference (the regex comparator) | reference, answer | `compare 2024-10-30 "2024-10-30 00:00"` |
 | *Reproduce* | | | |
@@ -523,136 +523,136 @@ Language models on the family sample, occurrence-weighted accuracy (%) on the pa
 
 ### Section 4.2 Language models: every prompt of every model, and the prompt selected
 
-A model's prompt is the one with the highest parsing score on the second-stage subsample; its row in the paper is scored on the silver strings outside the subsample (`select_prompts.py`). A proprietary model chooses among its two prompts run on the whole sample; its eight prompts on the subsample are in the table above. Accuracy in %, occurrence-weighted.
+A model's prompt is the one with the highest accuracy on both parsing and abstaining (Both) on the second-stage subsample; its row in the paper is scored on the silver strings outside the subsample (`select_prompts.py`). A proprietary model chooses among its two prompts run on the whole sample; its eight prompts on the subsample are in the table above. Accuracy in %, occurrence-weighted.
 
-| Model and setting | Prompt | Parsing, subsample (selection) | Parsing, outside the subsample | Abstention, outside | Parsing, whole sample | Selected |
-|---|---|---|---|---|---|---|
-| anthropic-claude-5.5-haiku | direct1_conv | 98.5 | 99.5 | 99.9 | 99.1 |  |
-| anthropic-claude-5.5-haiku | direct1 | 99.7 | 99.3 | 99.5 | 99.4 | yes |
-| openai-gpt-5.4-mini | direct1_conv | 98.0 | 98.1 | 99.5 | 98.1 |  |
-| openai-gpt-5.4-mini | direct2 | 99.7 | 99.6 | 97.3 | 99.7 | yes |
-| openai-gpt-5.4-nano | direct1_conv | 67.3 | 64.1 | 99.4 | 65.7 |  |
-| openai-gpt-5.4-nano | direct2 | 99.1 | 99.2 | 71.3 | 99.1 | yes |
-| falcon_3b | cot | 46.5 | 47.2 | 98.9 | 46.2 |  |
-| falcon_3b | cot_fs1 | 94.5 | 87.6 | 94.8 | 89.6 | yes |
-| falcon_3b | cot_fs2 | 89.6 | 91.1 | 83.7 | 90.8 |  |
-| falcon_3b | direct1 | 88.7 | 84.8 | 79.6 | 86.0 |  |
-| falcon_3b | direct1_conv | 39.2 | 41.6 | 95.3 | 40.6 |  |
-| falcon_3b | direct2 | 92.7 | 92.0 | 69.4 | 92.2 |  |
-| falcon_3b | fs1 | 77.5 | 74.6 | 74.9 | 74.6 |  |
-| falcon_3b | fs2 | 81.4 | 80.2 | 75.7 | 80.0 |  |
-| gemma_3_1b | cot | 30.5 | 29.2 | 48.3 | 29.5 |  |
-| gemma_3_1b | cot_fs1 | 22.8 | 14.9 | 17.9 | 17.6 |  |
-| gemma_3_1b | cot_fs2 | 37.3 | 29.6 | 30.8 | 31.9 |  |
-| gemma_3_1b | direct1 | 83.5 | 83.4 | 29.3 | 83.3 | yes |
-| gemma_3_1b | direct1_conv | 38.8 | 38.7 | 1.0 | 38.2 |  |
-| gemma_3_1b | direct2 | 84.8 | 85.2 | 5.9 | 84.9 |  |
-| gemma_3_1b | fs1 | 44.9 | 47.8 | 1.0 | 46.8 |  |
-| gemma_3_1b | fs2 | 49.9 | 49.0 | 22.4 | 49.0 |  |
-| gemma_3_4b | cot | 95.7 | 94.2 | 92.7 | 94.7 | yes |
-| gemma_3_4b | cot_fs1 | 97.5 | 95.7 | 31.0 | 96.2 |  |
-| gemma_3_4b | cot_fs2 | 96.7 | 96.2 | 3.5 | 96.3 |  |
-| gemma_3_4b | direct1 | 92.2 | 93.1 | 2.3 | 92.7 |  |
-| gemma_3_4b | direct1_conv | 96.1 | 96.6 | 21.8 | 96.4 |  |
-| gemma_3_4b | direct2 | 96.3 | 96.5 | 27.6 | 96.4 |  |
-| gemma_3_4b | fs1 | 94.7 | 94.7 | 1.5 | 94.6 |  |
-| gemma_3_4b | fs2 | 95.6 | 95.1 | 43.7 | 95.2 |  |
-| llama_3.2_1B | cot | 55.6 | 55.6 | 34.2 | 56.2 |  |
-| llama_3.2_1B | cot_fs1 | 55.8 | 48.4 | 19.7 | 51.0 |  |
-| llama_3.2_1B | cot_fs2 | 33.4 | 27.2 | 7.9 | 29.6 |  |
-| llama_3.2_1B | direct1 | 86.8 | 88.7 | 7.4 | 88.0 |  |
-| llama_3.2_1B | direct1_conv | 72.1 | 73.6 | 28.5 | 73.5 |  |
-| llama_3.2_1B | direct2 | 92.5 | 92.8 | 2.2 | 92.7 | yes |
-| llama_3.2_1B | fs1 | 36.8 | 39.6 | 24.3 | 39.5 |  |
-| llama_3.2_1B | fs2 | 35.1 | 33.7 | 39.7 | 34.6 |  |
-| llama_3.2_3B | cot | 57.6 | 61.8 | 89.7 | 61.3 |  |
-| llama_3.2_3B | cot_fs1 | 43.3 | 51.3 | 60.8 | 48.5 |  |
-| llama_3.2_3B | cot_fs2 | 71.1 | 62.7 | 89.1 | 65.5 |  |
-| llama_3.2_3B | direct1 | 89.7 | 90.0 | 51.1 | 89.8 |  |
-| llama_3.2_3B | direct1_conv | 66.9 | 72.9 | 0.6 | 70.8 |  |
-| llama_3.2_3B | direct2 | 98.0 | 97.7 | 74.9 | 97.7 | yes |
-| llama_3.2_3B | fs1 | 71.6 | 72.7 | 0.6 | 72.3 |  |
-| llama_3.2_3B | fs2 | 74.6 | 66.9 | 5.7 | 69.2 |  |
-| olmo_1b | cot | 64.2 | 64.5 | 1.3 | 64.4 |  |
-| olmo_1b | cot_fs1 | 0.9 | 1.2 | 0.0 | 1.1 |  |
-| olmo_1b | cot_fs2 | 14.7 | 13.7 | 0.0 | 14.0 |  |
-| olmo_1b | direct1 | 74.6 | 77.1 | 25.1 | 76.6 |  |
-| olmo_1b | direct1_conv | 75.7 | 64.2 | 84.8 | 67.5 | yes |
-| olmo_1b | direct2 | 78.6 | 79.9 | 5.7 | 79.9 |  |
-| olmo_1b | fs1 | 18.9 | 19.3 | 0.0 | 19.2 |  |
-| olmo_1b | fs2 | 22.9 | 23.6 | 0.3 | 23.2 |  |
-| phi_4_mini | cot | 97.8 | 94.5 | 87.0 | 95.6 | yes |
-| phi_4_mini | cot_fs1 | 98.3 | 98.4 | 2.2 | 98.3 |  |
-| phi_4_mini | cot_fs2 | 98.4 | 98.5 | 0.8 | 98.3 |  |
-| phi_4_mini | direct1 | 97.1 | 95.1 | 3.0 | 95.6 |  |
-| phi_4_mini | direct1_conv | 98.1 | 98.1 | 3.0 | 98.0 |  |
-| phi_4_mini | direct2 | 96.5 | 96.4 | 0.5 | 96.3 |  |
-| phi_4_mini | fs1 | 98.1 | 98.0 | 8.2 | 97.9 |  |
-| phi_4_mini | fs2 | 97.8 | 97.2 | 2.7 | 97.4 |  |
-| qwen3_0.6b | cot | 36.6 | 37.2 | 98.2 | 36.6 |  |
-| qwen3_0.6b | cot_fs1 | 31.6 | 40.8 | 89.7 | 36.9 |  |
-| qwen3_0.6b | cot_fs2 | 66.6 | 68.7 | 88.1 | 68.0 |  |
-| qwen3_0.6b | direct1 | 70.4 | 66.1 | 83.6 | 67.2 |  |
-| qwen3_0.6b | direct1_conv | 82.8 | 82.5 | 79.2 | 82.5 | yes |
-| qwen3_0.6b | direct2 | 58.5 | 61.6 | 89.7 | 59.8 |  |
-| qwen3_0.6b | fs1 | 80.8 | 85.7 | 29.9 | 83.8 |  |
-| qwen3_0.6b | fs2 | 78.1 | 75.6 | 33.6 | 77.3 |  |
-| qwen3_0.6b, thinking off | cot | 69.9 | 66.0 | 5.5 | 67.4 |  |
-| qwen3_0.6b, thinking off | cot_fs1 | 46.7 | 38.1 | 0.5 | 40.3 |  |
-| qwen3_0.6b, thinking off | cot_fs2 | 48.5 | 39.4 | 0.6 | 42.0 |  |
-| qwen3_0.6b, thinking off | direct1 | 85.5 | 82.0 | 96.9 | 83.3 | yes |
-| qwen3_0.6b, thinking off | direct1_conv | 53.3 | 58.1 | 93.7 | 56.8 |  |
-| qwen3_0.6b, thinking off | direct2 | 70.1 | 69.6 | 97.0 | 69.8 |  |
-| qwen3_0.6b, thinking off | fs1 | 25.0 | 24.2 | 1.3 | 24.4 |  |
-| qwen3_0.6b, thinking off | fs2 | 42.1 | 25.8 | 6.4 | 30.7 |  |
-| qwen3_1.7b | cot | 84.5 | 94.6 | 99.4 | 91.4 |  |
-| qwen3_1.7b | cot_fs1 | 84.5 | 89.5 | 99.4 | 88.2 |  |
-| qwen3_1.7b | cot_fs2 | 85.3 | 87.4 | 99.4 | 86.7 |  |
-| qwen3_1.7b | direct1 | 94.8 | 95.6 | 34.5 | 95.3 |  |
-| qwen3_1.7b | direct1_conv | 96.4 | 93.0 | 99.4 | 94.1 | yes |
-| qwen3_1.7b | direct2 | 93.0 | 94.5 | 26.7 | 93.8 |  |
-| qwen3_1.7b | fs1 | 87.8 | 93.3 | 99.6 | 91.4 |  |
-| qwen3_1.7b | fs2 | 95.4 | 89.6 | 99.6 | 91.6 |  |
-| qwen3_1.7b, thinking off | cot | 76.1 | 71.9 | 99.6 | 73.3 |  |
-| qwen3_1.7b, thinking off | cot_fs1 | 58.8 | 55.4 | 89.0 | 56.6 |  |
-| qwen3_1.7b, thinking off | cot_fs2 | 84.5 | 75.5 | 98.8 | 78.0 | yes |
-| qwen3_1.7b, thinking off | direct1 | 84.0 | 85.4 | 4.4 | 85.1 |  |
-| qwen3_1.7b, thinking off | direct1_conv | 33.2 | 28.9 | 99.4 | 30.6 |  |
-| qwen3_1.7b, thinking off | direct2 | 85.1 | 86.1 | 0.6 | 85.9 |  |
-| qwen3_1.7b, thinking off | fs1 | 77.0 | 76.1 | 96.6 | 76.4 |  |
-| qwen3_1.7b, thinking off | fs2 | 79.1 | 78.3 | 96.3 | 78.5 |  |
-| qwen3_14b, thinking off | cot | 97.9 | 97.6 | 99.5 | 97.8 |  |
-| qwen3_14b, thinking off | cot_fs1 | 98.5 | 97.4 | 99.4 | 97.8 | yes |
-| qwen3_14b, thinking off | cot_fs2 | 98.0 | 97.4 | 99.4 | 97.6 |  |
-| qwen3_14b, thinking off | direct1 | 98.0 | 97.7 | 64.3 | 97.8 |  |
-| qwen3_14b, thinking off | direct1_conv | 95.6 | 95.7 | 99.3 | 95.8 |  |
-| qwen3_14b, thinking off | direct2 | 98.8 | 97.9 | 43.6 | 98.2 |  |
-| qwen3_14b, thinking off | fs1 | 97.8 | 97.3 | 99.4 | 97.5 |  |
-| qwen3_14b, thinking off | fs2 | 97.5 | 97.2 | 99.4 | 97.3 |  |
-| qwen3_4b | cot | 97.8 | 96.3 | 99.9 | 96.8 |  |
-| qwen3_4b | cot_fs1 | 97.1 | 96.0 | 100.0 | 96.3 |  |
-| qwen3_4b | cot_fs2 | 97.0 | 96.5 | 99.9 | 96.6 |  |
-| qwen3_4b | direct1 | 96.5 | 96.4 | 56.5 | 96.5 |  |
-| qwen3_4b | direct1_conv | 95.7 | 97.3 | 99.9 | 96.8 |  |
-| qwen3_4b | direct2 | 97.7 | 97.7 | 74.5 | 97.7 |  |
-| qwen3_4b | fs1 | 98.0 | 97.5 | 100.0 | 97.7 | yes |
-| qwen3_4b | fs2 | 97.6 | 97.5 | 99.7 | 97.5 |  |
-| qwen3_4b, thinking off | cot | 51.6 | 55.3 | 99.7 | 54.1 |  |
-| qwen3_4b, thinking off | cot_fs1 | 86.3 | 86.2 | 99.5 | 86.1 |  |
-| qwen3_4b, thinking off | cot_fs2 | 97.7 | 96.1 | 99.4 | 96.6 |  |
-| qwen3_4b, thinking off | direct1 | 98.0 | 98.3 | 88.0 | 98.1 |  |
-| qwen3_4b, thinking off | direct1_conv | 92.8 | 88.2 | 99.1 | 89.6 |  |
-| qwen3_4b, thinking off | direct2 | 98.8 | 98.6 | 90.5 | 98.7 | yes |
-| qwen3_4b, thinking off | fs1 | 97.7 | 96.9 | 99.2 | 97.1 |  |
-| qwen3_4b, thinking off | fs2 | 97.7 | 96.8 | 93.3 | 97.0 |  |
-| smollm2_1.7b | cot | 67.3 | 48.2 | 1.4 | 54.3 |  |
-| smollm2_1.7b | cot_fs1 | 66.6 | 66.8 | 11.6 | 66.9 |  |
-| smollm2_1.7b | cot_fs2 | 61.1 | 55.2 | 62.1 | 57.6 |  |
-| smollm2_1.7b | direct1 | 79.7 | 83.7 | 8.4 | 82.5 |  |
-| smollm2_1.7b | direct1_conv | 16.4 | 16.3 | 60.2 | 16.4 |  |
-| smollm2_1.7b | direct2 | 89.7 | 91.0 | 18.0 | 90.7 | yes |
-| smollm2_1.7b | fs1 | 33.2 | 26.8 | 8.6 | 29.1 |  |
-| smollm2_1.7b | fs2 | 34.2 | 25.1 | 17.5 | 28.2 |  |
+| Model and setting | Prompt | Both, subsample (selection) | Parsing, subsample | Parsing, outside the subsample | Abstention, outside | Parsing, whole sample | Selected |
+|---|---|---|---|---|---|---|---|
+| anthropic-claude-5.5-haiku | direct1_conv | 98.7 | 98.5 | 99.5 | 99.9 | 99.1 |  |
+| anthropic-claude-5.5-haiku | direct1 | 99.6 | 99.7 | 99.3 | 99.5 | 99.4 | yes |
+| openai-gpt-5.4-mini | direct1_conv | 98.3 | 98.0 | 98.1 | 99.5 | 98.1 |  |
+| openai-gpt-5.4-mini | direct2 | 98.7 | 99.7 | 99.6 | 97.3 | 99.7 | yes |
+| openai-gpt-5.4-nano | direct1_conv | 72.4 | 67.3 | 64.1 | 99.4 | 65.7 |  |
+| openai-gpt-5.4-nano | direct2 | 93.5 | 99.1 | 99.2 | 71.3 | 99.1 | yes |
+| falcon_3b | cot | 54.8 | 46.5 | 47.2 | 98.9 | 46.2 |  |
+| falcon_3b | cot_fs1 | 95.0 | 94.5 | 87.6 | 94.8 | 89.6 | yes |
+| falcon_3b | cot_fs2 | 88.7 | 89.6 | 91.1 | 83.7 | 90.8 |  |
+| falcon_3b | direct1 | 85.1 | 88.7 | 84.8 | 79.6 | 86.0 |  |
+| falcon_3b | direct1_conv | 46.4 | 39.2 | 41.6 | 95.3 | 40.6 |  |
+| falcon_3b | direct2 | 88.6 | 92.7 | 92.0 | 69.4 | 92.2 |  |
+| falcon_3b | fs1 | 75.2 | 77.5 | 74.6 | 74.9 | 74.6 |  |
+| falcon_3b | fs2 | 79.0 | 81.4 | 80.2 | 75.7 | 80.0 |  |
+| gemma_3_1b | cot | 27.4 | 30.5 | 29.2 | 48.3 | 29.5 |  |
+| gemma_3_1b | cot_fs1 | 21.2 | 22.8 | 14.9 | 17.9 | 17.6 |  |
+| gemma_3_1b | cot_fs2 | 34.1 | 37.3 | 29.6 | 30.8 | 31.9 |  |
+| gemma_3_1b | direct1 | 72.5 | 83.5 | 83.4 | 29.3 | 83.3 | yes |
+| gemma_3_1b | direct1_conv | 32.7 | 38.8 | 38.7 | 1.0 | 38.2 |  |
+| gemma_3_1b | direct2 | 71.8 | 84.8 | 85.2 | 5.9 | 84.9 |  |
+| gemma_3_1b | fs1 | 37.8 | 44.9 | 47.8 | 1.0 | 46.8 |  |
+| gemma_3_1b | fs2 | 43.0 | 49.9 | 49.0 | 22.4 | 49.0 |  |
+| gemma_3_4b | cot | 96.1 | 95.7 | 94.2 | 92.7 | 94.7 | yes |
+| gemma_3_4b | cot_fs1 | 90.0 | 97.5 | 95.7 | 31.0 | 96.2 |  |
+| gemma_3_4b | cot_fs2 | 88.3 | 96.7 | 96.2 | 3.5 | 96.3 |  |
+| gemma_3_4b | direct1 | 77.9 | 92.2 | 93.1 | 2.3 | 92.7 |  |
+| gemma_3_4b | direct1_conv | 81.8 | 96.1 | 96.6 | 21.8 | 96.4 |  |
+| gemma_3_4b | direct2 | 82.7 | 96.3 | 96.5 | 27.6 | 96.4 |  |
+| gemma_3_4b | fs1 | 86.5 | 94.7 | 94.7 | 1.5 | 94.6 |  |
+| gemma_3_4b | fs2 | 87.1 | 95.6 | 95.1 | 43.7 | 95.2 |  |
+| llama_3.2_1B | cot | 48.3 | 55.6 | 55.6 | 34.2 | 56.2 |  |
+| llama_3.2_1B | cot_fs1 | 50.3 | 55.8 | 48.4 | 19.7 | 51.0 |  |
+| llama_3.2_1B | cot_fs2 | 28.8 | 33.4 | 27.2 | 7.9 | 29.6 |  |
+| llama_3.2_1B | direct1 | 74.2 | 86.8 | 88.7 | 7.4 | 88.0 |  |
+| llama_3.2_1B | direct1_conv | 65.1 | 72.1 | 73.6 | 28.5 | 73.5 |  |
+| llama_3.2_1B | direct2 | 78.6 | 92.5 | 92.8 | 2.2 | 92.7 | yes |
+| llama_3.2_1B | fs1 | 31.9 | 36.8 | 39.6 | 24.3 | 39.5 |  |
+| llama_3.2_1B | fs2 | 37.5 | 35.1 | 33.7 | 39.7 | 34.6 |  |
+| llama_3.2_3B | cot | 63.3 | 57.6 | 61.8 | 89.7 | 61.3 |  |
+| llama_3.2_3B | cot_fs1 | 43.4 | 43.3 | 51.3 | 60.8 | 48.5 |  |
+| llama_3.2_3B | cot_fs2 | 73.1 | 71.1 | 62.7 | 89.1 | 65.5 |  |
+| llama_3.2_3B | direct1 | 83.1 | 89.7 | 90.0 | 51.1 | 89.8 |  |
+| llama_3.2_3B | direct1_conv | 56.3 | 66.9 | 72.9 | 0.6 | 70.8 |  |
+| llama_3.2_3B | direct2 | 92.7 | 98.0 | 97.7 | 74.9 | 97.7 | yes |
+| llama_3.2_3B | fs1 | 60.4 | 71.6 | 72.7 | 0.6 | 72.3 |  |
+| llama_3.2_3B | fs2 | 63.0 | 74.6 | 66.9 | 5.7 | 69.2 |  |
+| olmo_1b | cot | 54.2 | 64.2 | 64.5 | 1.3 | 64.4 |  |
+| olmo_1b | cot_fs1 | 0.7 | 0.9 | 1.2 | 0.0 | 1.1 |  |
+| olmo_1b | cot_fs2 | 12.4 | 14.7 | 13.7 | 0.0 | 14.0 |  |
+| olmo_1b | direct1 | 70.3 | 74.6 | 77.1 | 25.1 | 76.6 |  |
+| olmo_1b | direct1_conv | 77.2 | 75.7 | 64.2 | 84.8 | 67.5 | yes |
+| olmo_1b | direct2 | 67.2 | 78.6 | 79.9 | 5.7 | 79.9 |  |
+| olmo_1b | fs1 | 15.9 | 18.9 | 19.3 | 0.0 | 19.2 |  |
+| olmo_1b | fs2 | 19.3 | 22.9 | 23.6 | 0.3 | 23.2 |  |
+| phi_4_mini | cot | 97.8 | 97.8 | 94.5 | 87.0 | 95.6 | yes |
+| phi_4_mini | cot_fs1 | 83.6 | 98.3 | 98.4 | 2.2 | 98.3 |  |
+| phi_4_mini | cot_fs2 | 82.8 | 98.4 | 98.5 | 0.8 | 98.3 |  |
+| phi_4_mini | direct1 | 82.4 | 97.1 | 95.1 | 3.0 | 95.6 |  |
+| phi_4_mini | direct1_conv | 83.8 | 98.1 | 98.1 | 3.0 | 98.0 |  |
+| phi_4_mini | direct2 | 81.3 | 96.5 | 96.4 | 0.5 | 96.3 |  |
+| phi_4_mini | fs1 | 83.8 | 98.1 | 98.0 | 8.2 | 97.9 |  |
+| phi_4_mini | fs2 | 82.5 | 97.8 | 97.2 | 2.7 | 97.4 |  |
+| qwen3_0.6b | cot | 45.8 | 36.6 | 37.2 | 98.2 | 36.6 |  |
+| qwen3_0.6b | cot_fs1 | 41.9 | 31.6 | 40.8 | 89.7 | 36.9 |  |
+| qwen3_0.6b | cot_fs2 | 70.0 | 66.6 | 68.7 | 88.1 | 68.0 |  |
+| qwen3_0.6b | direct1 | 71.8 | 70.4 | 66.1 | 83.6 | 67.2 |  |
+| qwen3_0.6b | direct1_conv | 83.9 | 82.8 | 82.5 | 79.2 | 82.5 | yes |
+| qwen3_0.6b | direct2 | 62.9 | 58.5 | 61.6 | 89.7 | 59.8 |  |
+| qwen3_0.6b | fs1 | 70.7 | 80.8 | 85.7 | 29.9 | 83.8 |  |
+| qwen3_0.6b | fs2 | 65.9 | 78.1 | 75.6 | 33.6 | 77.3 |  |
+| qwen3_0.6b, thinking off | cot | 59.2 | 69.9 | 66.0 | 5.5 | 67.4 |  |
+| qwen3_0.6b, thinking off | cot_fs1 | 39.4 | 46.7 | 38.1 | 0.5 | 40.3 |  |
+| qwen3_0.6b, thinking off | cot_fs2 | 40.9 | 48.5 | 39.4 | 0.6 | 42.0 |  |
+| qwen3_0.6b, thinking off | direct1 | 87.1 | 85.5 | 82.0 | 96.9 | 83.3 | yes |
+| qwen3_0.6b, thinking off | direct1_conv | 59.0 | 53.3 | 58.1 | 93.7 | 56.8 |  |
+| qwen3_0.6b, thinking off | direct2 | 74.3 | 70.1 | 69.6 | 97.0 | 69.8 |  |
+| qwen3_0.6b, thinking off | fs1 | 21.5 | 25.0 | 24.2 | 1.3 | 24.4 |  |
+| qwen3_0.6b, thinking off | fs2 | 36.1 | 42.1 | 25.8 | 6.4 | 30.7 |  |
+| qwen3_1.7b | cot | 86.9 | 84.5 | 94.6 | 99.4 | 91.4 |  |
+| qwen3_1.7b | cot_fs1 | 86.9 | 84.5 | 89.5 | 99.4 | 88.2 |  |
+| qwen3_1.7b | cot_fs2 | 87.5 | 85.3 | 87.4 | 99.4 | 86.7 |  |
+| qwen3_1.7b | direct1 | 82.4 | 94.8 | 95.6 | 34.5 | 95.3 |  |
+| qwen3_1.7b | direct1_conv | 96.9 | 96.4 | 93.0 | 99.4 | 94.1 | yes |
+| qwen3_1.7b | direct2 | 81.5 | 93.0 | 94.5 | 26.7 | 93.8 |  |
+| qwen3_1.7b | fs1 | 89.7 | 87.8 | 93.3 | 99.6 | 91.4 |  |
+| qwen3_1.7b | fs2 | 96.0 | 95.4 | 89.6 | 99.6 | 91.6 |  |
+| qwen3_1.7b, thinking off | cot | 79.8 | 76.1 | 71.9 | 99.6 | 73.3 |  |
+| qwen3_1.7b, thinking off | cot_fs1 | 63.2 | 58.8 | 55.4 | 89.0 | 56.6 |  |
+| qwen3_1.7b, thinking off | cot_fs2 | 86.7 | 84.5 | 75.5 | 98.8 | 78.0 | yes |
+| qwen3_1.7b, thinking off | direct1 | 70.8 | 84.0 | 85.4 | 4.4 | 85.1 |  |
+| qwen3_1.7b, thinking off | direct1_conv | 43.7 | 33.2 | 28.9 | 99.4 | 30.6 |  |
+| qwen3_1.7b, thinking off | direct2 | 71.7 | 85.1 | 86.1 | 0.6 | 85.9 |  |
+| qwen3_1.7b, thinking off | fs1 | 79.6 | 77.0 | 76.1 | 96.6 | 76.4 |  |
+| qwen3_1.7b, thinking off | fs2 | 81.4 | 79.1 | 78.3 | 96.3 | 78.5 |  |
+| qwen3_14b, thinking off | cot | 98.2 | 97.9 | 97.6 | 99.5 | 97.8 |  |
+| qwen3_14b, thinking off | cot_fs1 | 98.6 | 98.5 | 97.4 | 99.4 | 97.8 | yes |
+| qwen3_14b, thinking off | cot_fs2 | 98.2 | 98.0 | 97.4 | 99.4 | 97.6 |  |
+| qwen3_14b, thinking off | direct1 | 92.1 | 98.0 | 97.7 | 64.3 | 97.8 |  |
+| qwen3_14b, thinking off | direct1_conv | 96.2 | 95.6 | 95.7 | 99.3 | 95.8 |  |
+| qwen3_14b, thinking off | direct2 | 92.1 | 98.8 | 97.9 | 43.6 | 98.2 |  |
+| qwen3_14b, thinking off | fs1 | 98.0 | 97.8 | 97.3 | 99.4 | 97.5 |  |
+| qwen3_14b, thinking off | fs2 | 97.8 | 97.5 | 97.2 | 99.4 | 97.3 |  |
+| qwen3_4b | cot | 98.1 | 97.8 | 96.3 | 99.9 | 96.8 |  |
+| qwen3_4b | cot_fs1 | 97.5 | 97.1 | 96.0 | 100.0 | 96.3 |  |
+| qwen3_4b | cot_fs2 | 97.5 | 97.0 | 96.5 | 99.9 | 96.6 |  |
+| qwen3_4b | direct1 | 93.2 | 96.5 | 96.4 | 56.5 | 96.5 |  |
+| qwen3_4b | direct1_conv | 96.4 | 95.7 | 97.3 | 99.9 | 96.8 |  |
+| qwen3_4b | direct2 | 94.4 | 97.7 | 97.7 | 74.5 | 97.7 |  |
+| qwen3_4b | fs1 | 98.3 | 98.0 | 97.5 | 100.0 | 97.7 | yes |
+| qwen3_4b | fs2 | 97.9 | 97.6 | 97.5 | 99.7 | 97.5 |  |
+| qwen3_4b, thinking off | cot | 59.2 | 51.6 | 55.3 | 99.7 | 54.1 |  |
+| qwen3_4b, thinking off | cot_fs1 | 88.4 | 86.3 | 86.2 | 99.5 | 86.1 |  |
+| qwen3_4b, thinking off | cot_fs2 | 98.0 | 97.7 | 96.1 | 99.4 | 96.6 |  |
+| qwen3_4b, thinking off | direct1 | 94.0 | 98.0 | 98.3 | 88.0 | 98.1 |  |
+| qwen3_4b, thinking off | direct1_conv | 93.8 | 92.8 | 88.2 | 99.1 | 89.6 |  |
+| qwen3_4b, thinking off | direct2 | 98.2 | 98.8 | 98.6 | 90.5 | 98.7 | yes |
+| qwen3_4b, thinking off | fs1 | 97.8 | 97.7 | 96.9 | 99.2 | 97.1 |  |
+| qwen3_4b, thinking off | fs2 | 97.2 | 97.7 | 96.8 | 93.3 | 97.0 |  |
+| smollm2_1.7b | cot | 56.8 | 67.3 | 48.2 | 1.4 | 54.3 |  |
+| smollm2_1.7b | cot_fs1 | 57.9 | 66.6 | 66.8 | 11.6 | 66.9 |  |
+| smollm2_1.7b | cot_fs2 | 66.0 | 61.1 | 55.2 | 62.1 | 57.6 |  |
+| smollm2_1.7b | direct1 | 67.4 | 79.7 | 83.7 | 8.4 | 82.5 |  |
+| smollm2_1.7b | direct1_conv | 25.1 | 16.4 | 16.3 | 60.2 | 16.4 |  |
+| smollm2_1.7b | direct2 | 79.1 | 89.7 | 91.0 | 18.0 | 90.7 | yes |
+| smollm2_1.7b | fs1 | 29.0 | 33.2 | 26.8 | 8.6 | 29.1 |  |
+| smollm2_1.7b | fs2 | 30.9 | 34.2 | 25.1 | 17.5 | 28.2 |  |
 
 ### Section 5.7 A parser written per column: the two systems read one value at a time, re-scored
 

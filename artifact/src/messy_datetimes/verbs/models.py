@@ -1,7 +1,8 @@
 """
 models: the language models of the paper and their settings (Section 4.3; registry/models.json).
 
-    messy-datetimes models                          one line per model: backend, model, the prompt the paper reports
+    messy-datetimes models                          one line per row of the paper's Table 6: the thinking setting, the
+                                                    prompt the paper reports and the row's scores
     messy-datetimes models --show phi-4-mini        every setting of one model: revision, serving, request, runs, latency
     messy-datetimes models --show gemma-4-31b       a reader of the labels (Gemma 4 31B, Claude Opus 5.5)
     messy-datetimes models --show qwen3-coder-30b-a3b   a generator of parsers (induction): output limit, stop reason
@@ -53,16 +54,18 @@ def main(a) -> int:
     if a.json:
         print(json.dumps(reg, ensure_ascii=False, indent=1))
         return 0
-    print(f"{'id':18s} {'name':18s} {'backend':9s} {'model':36s} {'prompt':24s} {'parsing':>7s} {'abstain':>7s}")
+    print(f"{'id':18s} {'name':18s} {'backend':9s} {'model':36s} {'thinking':8s} {'prompt':13s} {'both':>5s} "
+          f"{'parsing':>7s} {'abstain':>7s}")
     for mid, m in reg["models"].items():
-        s = m["paper_scores_silver"]
-        prompt = m["paper_prompt"] + (" (reasoning off)" if m.get("paper_reasoning") == "off" else "")
-        print(f"{mid:18s} {m['name']:18s} {m['backend']:9s} {m['model']:36s} {prompt:24s} {s['parsing']:7.1f} "
-              f"{s['abstention']:7.1f}")
+        for r in m["paper_rows"]:
+            print(f"{mid:18s} {m['name']:18s} {m['backend']:9s} {m['model']:36s} {r['reasoning']:8s} {r['prompt']:13s} "
+                  f"{r['both']:5.1f} {r['parsing']:7.1f} {r['abstention']:7.1f}")
     print("\nreaders of the labels (not scored): " + ", ".join(f"{k} ({v['name']})" for k, v in reg["readers"].items()))
     if reg.get("generators"):
         print("generators of parsers (induction, the column tier): "
               + ", ".join(f"{k} ({v['name']})" for k, v in reg["generators"].items()))
-    print("prompt: the model's best parsing prompt on silver, the one the paper reports; scores: weighted accuracy (%) "
-          "on silver with that prompt")
+    print("one line per row of the paper's main results table (Table 6). prompt: the one with the highest accuracy on "
+          "both parsing and abstaining (Both) on the second-stage subsample; both, parsing, abstain: weighted accuracy (%) "
+          "on the silver strings outside the subsample. `run --system <id>` uses the row's prompt and thinking setting "
+          "(--reasoning off for the other row); `prompts --show <prompt>` prints a prompt verbatim")
     return 0
