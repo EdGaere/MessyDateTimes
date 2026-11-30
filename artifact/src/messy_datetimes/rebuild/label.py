@@ -335,6 +335,13 @@ def unlabelled_after_rescue(rows, first: dict, raw: dict) -> dict:
 SOURCE = {"ok": "gemma", "rescued": "gemma", "claude": "claude_broken_template", "second": "claude", "unlabelled": None}
 
 
+def source_names(reader_model: str) -> dict:
+    """SOURCE with the reader's own name: gemma for the paper's reader (any Gemma 4 31B name), else the served model's
+    name, so a tier labelled by another reader says so"""
+    name = "gemma" if re.search(r"gemma-?4-?31b", reader_model.lower()) else reader_model.split("/")[-1]
+    return {**SOURCE, "ok": name, "rescued": name}
+
+
 def hard_case(s: str):
     """the hard-case pattern of section "Labelling and validation" the string matches, or None"""
     from messy_datetimes.rebuild.hard_cases import PATTERNS

@@ -1,0 +1,78 @@
+{
+ "claude-haiku-5.5": {
+  "functions": 3353,
+  "accepted": 3353,
+  "isolation": "bwrap",
+  "cores": [
+   15
+  ],
+  "ms_per_value_median_of_medians": 0.00999,
+  "ms_per_value_mean": 0.011126825036001837,
+  "k100_ms_per_value_median_of_medians": 0.00885,
+  "k100_ms_per_value_mean": 0.011480474803274505,
+  "overhead_ms_median": 103.23066390130997,
+  "start_ms_fit": 98.21618596018939,
+  "pipe_ms_per_value_fit": 0.03838936086991184
+ },
+ "claude-haiku-5.5-nothink": {
+  "functions": 725,
+  "accepted": 724,
+  "isolation": "bwrap",
+  "cores": [
+   15
+  ],
+  "ms_per_value_median_of_medians": 0.009635,
+  "ms_per_value_mean": 0.014534979771959751,
+  "k100_ms_per_value_median_of_medians": 0.009635,
+  "k100_ms_per_value_mean": 0.014534979771959751,
+  "overhead_ms_median": 105.01782909342052,
+  "start_ms_fit": 505.16484713305664,
+  "pipe_ms_per_value_fit": -2.00235287443095
+ },
+ "qwen3-coder-30b-a3b": {
+  "functions": 3353,
+  "accepted": 2999,
+  "isolation": "bwrap",
+  "cores": [
+   15
+  ],
+  "ms_per_value_median_of_medians": 0.00915,
+  "ms_per_value_mean": 0.017923582497741047,
+  "k100_ms_per_value_median_of_medians": 0.00991,
+  "k100_ms_per_value_mean": 0.02133233553089993,
+  "overhead_ms_median": 102.12447391896843,
+  "start_ms_fit": 97.38600167508662,
+  "pipe_ms_per_value_fit": 0.039294116894843516
+ },
+ "qwen2.5-coder-7b": {
+  "functions": 3353,
+  "accepted": 2786,
+  "isolation": "bwrap",
+  "cores": [
+   15
+  ],
+  "ms_per_value_median_of_medians": 0.011235,
+  "ms_per_value_mean": 0.022359865475133103,
+  "k100_ms_per_value_median_of_medians": 0.009255,
+  "k100_ms_per_value_mean": 0.01896012667811665,
+  "overhead_ms_median": 103.22554982860123,
+  "start_ms_fit": 98.56706224066944,
+  "pipe_ms_per_value_fit": 0.038382747629017056
+ },
+ "dateparser": {
+  "values": 82240,
+  "ms_per_value_mean": 22.799884399728928,
+  "column_mean_median_ms": 1.6747432718129487,
+  "cores": [
+   15
+  ]
+ },
+ "dateparser-strict": {
+  "values": 82240,
+  "ms_per_value_mean": 31.535795785779776,
+  "column_mean_median_ms": 2.6154037672453203,
+  "cores": [
+   15
+  ]
+ }
+}

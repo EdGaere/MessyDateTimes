@@ -126,7 +126,8 @@ def main(a) -> int:
             if r["source"] == "hand" or extra.get(r["input"], (None, None))[1] != "hand":
                 extra[r["input"]] = (r["label"], r["source"])
     dest = out / f"messy_datetimes_{name}.jsonl.gz"
-    sources = label.write_tier(label.tier_rows(rows, reading, kept, tasks, by_input_extra=extra), str(dest))
+    sources = label.write_tier(label.tier_rows(rows, reading, kept, tasks, label.source_names(a.reader_model), extra),
+                               str(dest))
     status = {}
     for x in reading.values():
         status[x["status"]] = status.get(x["status"], 0) + 1

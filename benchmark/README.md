@@ -25,7 +25,7 @@ cat messy_datetimes_bronze-0000*-of-00004.jsonl.gz > messy_datetimes_bronze.json
 ```
 
 The concatenation decompresses to the bytes of the single-file bronze tier the authors built (SHA-256 of the
-uncompressed JSONL: `084ce0b8ad3d46c524536a891c0aa240530deb412fb32385b00efe7550191af8`; the single files' checksums as
+uncompressed JSONL: `78d0604844918c8b026022a50cb6295bafb6e0675a022bf40dbb6e1040857484`; the single files' checksums as
 built: `SHA256SUMS.single_file`). Checksums of the files here: `SHA256SUMS`; counts: `release_summary.json`.
 
 Viewing a row (with `jq`):
@@ -64,7 +64,7 @@ form weighs its records over its inclusion probability (Horvitz-Thompson), share
 paper's comparator (`messy-datetimes compare`; artifact/src/messy_datetimes/comparator.py): wall clock on a label without a zone, the instant on a label with one (an answer
 that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Where a string names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST: `artifact/src/messy_datetimes/data/zone_abbrev.json`, from the IANA database) and no numeric offset, the label's time under any of these offsets is correct. Gold weights
 reproduce the gold-tier scores of section 'Labelling and validation' (the second-stage design restricted to the gold rows).
-`messy-datetimes score --tier silver --answers <file>` does all of this (artifact/README.md). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.0%, abstention 16.0%: `artifact/src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's section 'Scoring': a wrong answer takes the first class that applies).
+`messy-datetimes score --tier silver --answers <file>` does all of this (artifact/README.md). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.1%, abstention 15.9%: `artifact/src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's section 'Scoring': a wrong answer takes the first class that applies).
 
 The gold tier is a subsample of 1,000 strings, so its weights rest on few strings: on gold abstention, the bare time
 `14:14` carries 45% of the weight and the four heaviest strings 79%; on gold parsing, `01/01/2025` carries 14%. A

@@ -81,13 +81,14 @@ COPY pyproject.toml README.md /src/
 COPY src /src/src
 # curl: `scan` streams the WDC parts through it
 # PostgreSQL 18 (postgres-mdy, postgres-dmy) from the PostgreSQL apt repository; the runner starts a throwaway cluster
+# (libnss-wrapper: under docker run --user, for a user the image's passwd file does not hold)
 # MySQL 8.4.11 (mysql-cast, mysql-strict) from Oracle's generic tarball, the build the paper ran (Debian ships MariaDB);
 # the runner initialises and starts a throwaway server. SQLite (sqlite-*) is the interpreter's own.
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
  && install -d /usr/share/postgresql-common/pgdg \
  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
- && apt-get update && apt-get install -y --no-install-recommends postgresql-18=18.6-1.pgdg12+2 postgresql-client-18=18.6-1.pgdg12+2 libaio1 libnuma1 xz-utils \
+ && apt-get update && apt-get install -y --no-install-recommends postgresql-18=18.6-1.pgdg12+2 postgresql-client-18=18.6-1.pgdg12+2 libaio1 libnuma1 xz-utils libnss-wrapper \
  && curl -fsSL -o /tmp/mysql.tar.xz https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.11-linux-glibc2.28-x86_64-minimal.tar.xz \
  && mkdir -p /opt/mysql && tar -xJf /tmp/mysql.tar.xz -C /opt/mysql --strip-components=1 \
  && rm -rf /tmp/mysql.tar.xz /opt/mysql/mysql-test /opt/mysql/man /opt/mysql/docs /var/lib/apt/lists/* \
@@ -106,6 +107,7 @@ ENV MESSY_DATETIMES_DATA=/data \
     NODE_PATH=/opt/node/node_modules \
     MESSY_DATETIMES_DATAPREP_PYTHON=/opt/dataprep/bin/python \
     MESSY_DATETIMES_PG_BIN=/usr/lib/postgresql/18/bin \
+    MESSY_DATETIMES_NSS_WRAPPER=/usr/lib/x86_64-linux-gnu/libnss_wrapper.so \
     MESSY_DATETIMES_MYSQL_BIN=/opt/mysql/bin \
     MESSY_DATETIMES_RSCRIPT=/opt/r/bin/Rscript \
     PYTHONUNBUFFERED=1

@@ -28,18 +28,54 @@ import numpy as np
 
 from messy_datetimes.comparator import compare
 from messy_datetimes.verbs.score import zone_alternatives
-from messy_datetimes.tiers import read_jsonl
+from messy_datetimes.tiers import fetch, read_jsonl
 
 SEED = 20261018
 TASKS = ("parsing", "abstention")
+KS = (1, 10, 100, 1000)
+PAPER_COLUMN_ANSWERS = "messy_datetimes_answers_columns.jsonl.gz"
 
 
-def load_column_answers(paths: List[str]) -> Dict[str, Dict]:
-    """{system: {(column_id, k, id): answer}}"""
-    out = defaultdict(dict)
+def load_column_answers(paths: List[str], rows: List[dict] = (), data: Optional[str] = None,
+                        on: str = "held_out") -> Dict[str, Dict]:
+    """
+    {system: {(column_id, k, id): answer}}
+
+    :param paths: answers files: rows with column_id and k (infer, transduce, induction), or rows of a system that reads
+        one value at a time (run: id, system, answer), whose answer to a string stands at every (column, k) the string's
+        column enters; 'paper' is the paper's answers (a release file)
+    :param rows: the column tier's rows
+    :param on: held_out or prompt: the strings a per-value answer is spread to; a paper system that does not answer
+        them (Claude Haiku 5.5 one value at a time read the held-out strings only) is left out
+    """
+    out, per_value = defaultdict(dict), defaultdict(dict)
     for p in paths:
-        for r in read_jsonl(Path(p)):
-            out[r["system"]][(r["column_id"], int(r["k"]), r["id"])] = r.get("answer")
+        path = fetch(PAPER_COLUMN_ANSWERS, data) if p == "paper" else Path(p)
+        if not path.exists():
+            raise SystemExit(f"no answers file {p}: an answers file of infer, transduce or run, or paper")
+        side = Path(str(path) + ".meta.json")
+        default = (json.loads(side.read_text()).get("system") if side.exists() else None) or path.name.split(".jsonl")[0]
+        for r in read_jsonl(path):
+            if r.get("error"):
+                continue                      # a failed request is no answer row: refused below, or --allow-missing
+            s = r.get("system") or default
+            if "column_id" in r:
+                out[s][(r["column_id"], int(r["k"]), r["id"])] = r.get("answer")
+            elif "id" in r:
+                per_value[s][r["id"]] = r.get("answer")
+    if per_value:
+        prompts = defaultdict(int)
+        for r in rows:
+            prompts[r["column_id"]] += r["role"] == "prompt"
+        target = [r for r in rows if r["role"] == on]
+        for s, answers in per_value.items():
+            if "paper" in paths and any(r["id"] not in answers for r in target):
+                continue
+            for r in target:
+                if r["id"] in answers:
+                    for k in KS:
+                        if prompts[r["column_id"]] >= k:
+                            out[s].setdefault((r["column_id"], k, r["id"]), answers[r["id"]])
     return dict(out)
 
 
@@ -130,7 +166,7 @@ def report(result: dict, out=sys.stdout):
 
 
 def main(a, rows: List[dict]) -> int:
-    systems = load_column_answers(a.answers)
+    systems = load_column_answers(a.answers, rows, a.data, getattr(a, "on", None) or "held_out")
     if a.system:
         unknown = [s for s in a.system if s not in systems]
         if unknown:

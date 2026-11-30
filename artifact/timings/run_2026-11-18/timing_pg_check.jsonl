@@ -1,0 +1,11 @@
+{"event": "version", "parser": "postgres-mdy", "postgresql": "18.6", "psycopg": "3.3.8", "datestyle": "ISO, MDY", "timezone": "UTC"}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.07959859888069332, "strings_per_s": 12563.035204914273, "ms_per_string": 0.07959859888069332}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.07855029799975455, "strings_per_s": 12730.696451375969, "ms_per_string": 0.07855029799975455}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.0783880369272083, "strings_per_s": 12757.04864160085, "ms_per_string": 0.0783880369272083}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.08126130187883973, "strings_per_s": 12305.98054521691, "ms_per_string": 0.08126130187883973}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.08702181885018945, "strings_per_s": 11491.370936770796, "ms_per_string": 0.08702181885018945}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.08763225004076958, "strings_per_s": 11411.324022089644, "ms_per_string": 0.08763225004076958}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.08641836908645928, "strings_per_s": 11571.613889166627, "ms_per_string": 0.08641836908645928}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.08849945105612278, "strings_per_s": 11299.50511631807, "ms_per_string": 0.08849945105612278}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.08655418897978961, "strings_per_s": 11553.455838324588, "ms_per_string": 0.08655418897978961}
+{"parser": "postgres-mdy", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.08709703898057342, "strings_per_s": 11481.446576192393, "ms_per_string": 0.08709703898057342}

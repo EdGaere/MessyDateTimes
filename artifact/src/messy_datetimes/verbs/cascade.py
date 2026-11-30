@@ -12,7 +12,9 @@ tier row, scores it as `score` does, and reports
                 labels: a bound, not a system
     ms          mean latency per value, composed: the first stage's mean + routed x the second stage's mean. When the
                 second stage's answers hold a latency per row (`run` writes "ms"), its mean over the routed rows is
-                used and printed beside its mean over all rows; --first-ms and --second-ms give the means otherwise
+                used and printed beside its mean over all rows; --first-ms and --second-ms give the means otherwise.
+                With --answers paper, the paper's own (data/paper_timing.json), and
+    $/M         the cost per million values, as the paper's cascade table: the second stage's API price or GPU rent
 
     messy-datetimes cascade --tier silver --answers paper                         the twelve cascades of the paper
     messy-datetimes cascade --tier silver --answers paper --first dateparser-strict \\
@@ -153,12 +155,33 @@ def _mean(ms, w, ids=None):
     return sum(w[i][0] * ms[i] for i in ids) / tot if tot else None
 
 
+def add_paper_costs(out: dict):
+    """the paper's composed latency and cost per million values, for the paper's own answers: the first stage's mean +
+    the routed share x the second stage's mean x the ratio of its latency on routed strings (timing check of 200
+    strings); an API model at its tokens per call and list price, a local model at its time and the GPU's hourly rent"""
+    t = S.paper_timing()
+    ms, seconds, ratio = t["ms"], t["cascade"]["second"], t["cascade"]["ratio"]
+    alone = out["alone"] = {}
+    for s in out["score"]["systems"]:
+        if s in seconds:
+            alone[s] = {"ms": seconds[s]["ms"], "usd_per_million": seconds[s]["usd_per_million"]}
+        elif s in ms and not s.startswith(("cascade__", "oracle__")):
+            alone[s] = {"ms": ms[s]}
+    for c in out["cascades"].values():
+        key = f"{c['first']}|{c['second']}"
+        if "ms" in c or key not in ratio:
+            continue
+        x, r = seconds[c["second"]], ratio[key]
+        c["ms"] = ms[c["first"]] + c["routed"] * x["ms"] * r
+        c["usd_per_million"] = c["routed"] * x["usd_per_million"] * (r if x["paid_by"] == "hour" else 1.0)
+
+
 def report(out: dict, file=sys.stdout):
     r = out["score"]
     pct = lambda x: "     " if x is None else f"{100 * x:5.1f}"
     width = max(len(n) for n in list(out["cascades"]) + r["systems"] if not n.startswith("oracle__"))
     print(f"{r['rows_scored']} rows scored. Accuracy and shares in % of records.", file=file)
-    print(f"{'system':{width}s} {'pars.':>5s} {'abst.':>5s} {'both':>5s} {'95% CI':>13s} {'routed':>6s} {'resid.':>6s} {'oracle':>6s} {'ms':>8s}", file=file)
+    print(f"{'system':{width}s} {'pars.':>5s} {'abst.':>5s} {'both':>5s} {'95% CI':>13s} {'routed':>6s} {'resid.':>6s} {'oracle':>6s} {'ms':>8s} {'$/M':>6s}", file=file)
     for n in r["systems"]:
         if n.startswith("oracle__"):
             continue
@@ -166,10 +189,12 @@ def report(out: dict, file=sys.stdout):
         b = r.get("both", {}).get(n, {})
         ci = b.get("weighted_ci")
         c = out["cascades"].get(n, {})
+        x = c or out.get("alone", {}).get(n, {})
         print(f"{n:{width}s} {pct(t.get('parsing', {}).get(n, {}).get('weighted'))} {pct(t.get('abstention', {}).get(n, {}).get('weighted'))} "
               f"{pct(b.get('weighted'))} " + (f"[{100 * ci[0]:5.1f},{100 * ci[1]:5.1f}]" if ci else " " * 13)
               + (f" {pct(c['routed']):>6s} {pct(c['residual']):>6s} {pct(c['oracle']):>6s}" if c else " " * 21)
-              + (f" {c['ms']:8.1f}" if c.get("ms") is not None else ""), file=file)
+              + (f" {x['ms']:8.1f}" if x.get("ms") is not None else "")
+              + (f" {x['usd_per_million']:6.2f}" if x.get("usd_per_million") is not None else ""), file=file)
     for n, c in out["cascades"].items():
         if c.get("ms_second_routed") is not None:
             print(f"{n}: the second stage takes {c['ms_second_routed']:.1f} ms on the routed values, {c['ms_second_all']:.1f} ms on all",
@@ -191,6 +216,8 @@ def main(a) -> int:
     if (a.first_ms is not None and len(firsts) > 1) or (a.second_ms is not None and len(seconds) > 1):
         raise SystemExit("--first-ms and --second-ms belong to one --first and one --second")
     out = cascades(rows, systems, firsts, seconds, a.boot, latencies(a.answers), a.first_ms, a.second_ms, a.bare_time_filter)
+    if a.answers == ["paper"] and a.tier == "silver" and a.first_ms is None and a.second_ms is None:
+        add_paper_costs(out)
     report(out)
     if a.out:
         with open(a.out, "w", encoding="utf-8") as f:

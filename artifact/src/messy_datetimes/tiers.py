@@ -55,6 +55,7 @@ REBUILD_2024 = ["wdc_2024-12_known_forms.jsonl.gz", "wdc_2024-12_form_ids.tsv.gz
 RELEASE_ASSETS = {**{name: "paper-answers-1.0.14" for name in ("messy_datetimes_answers_silver.jsonl.gz",
                                                         "messy_datetimes_answers_subsample.jsonl.gz",
                                                         "messy_datetimes_answers_batched.jsonl.gz")},
+                  "messy_datetimes_answers_columns.jsonl.gz": "paper-answers-1.0.17",    # the column tier's, 1.0.17
                   **{name: "wdc-2024-12-rebuild" for name in REBUILD_2024}}     # {asset: release tag}
 BRONZE_PARTS = [f"messy_datetimes_bronze-{i:05d}-of-00004.jsonl.gz" for i in range(1, 5)]
 TIERS = {"gold": ["messy_datetimes_gold.jsonl.gz"], "silver": ["messy_datetimes_silver.jsonl.gz"], "bronze": BRONZE_PARTS}

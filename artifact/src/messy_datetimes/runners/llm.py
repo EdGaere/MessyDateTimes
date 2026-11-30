@@ -299,6 +299,20 @@ def with_token_cap(request: Dict, cap: int) -> Dict:
     return {**request, key: cap}
 
 
+def batched_cap(registry: Optional[str], k: int, reasoning: str = None) -> int:
+    """
+    :param registry: the model's registry id, None for <backend>:<model>
+    :param reasoning: on, off or None (the model's default, on)
+    :return: the output tokens of a prompt of k values: 40 per value + 50, at most 32,000; for a model whose reasoning
+        counts against the output (registry batched_max_tokens: Claude Haiku 5.5), the paper's cap of the next k it ran
+    """
+    caps = load("models")["models"].get(registry or "", {}).get("batched_max_tokens")
+    if caps and reasoning != "off":
+        steps = sorted((int(x), c) for x, c in caps.items())
+        return next((c for x, c in steps if k <= x), steps[-1][1])
+    return min(32000, 40 * k + 50)
+
+
 def is_loopback(url: str) -> bool:
     """True for an endpoint on this machine (localhost, 127.0.0.0/8, ::1), which no proxy of the environment reaches"""
     host = urlsplit(url).hostname or ""
@@ -538,7 +552,7 @@ def run(a, rows: List[Dict], out_path, transport=None) -> Dict:
             k = 1
     composition = getattr(a, "batch_composition", None) or "random"
     prompt_spec(prompt)
-    cap = getattr(a, "max_tokens", None) or (min(32000, 40 * k + 50) if k else MAX_TOKENS)
+    cap = getattr(a, "max_tokens", None) or (batched_cap(spec["registry"], k, getattr(a, "reasoning", None)) if k else MAX_TOKENS)
     request = with_token_cap(spec["request"], cap)
     client = Client(spec["backend"], getattr(a, "base_url", None), getattr(a, "api_key_env", None),
                     getattr(a, "request_timeout", 600.0), getattr(a, "retries", 3), transport)

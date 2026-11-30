@@ -1,0 +1,96 @@
+{
+ "source": "timings/ (mean per value, one value at a time; a language model without the run's first request); the cascade table's inputs: cascade timing check of 200 strings, list prices of November 2026, RTX 6000 Ada at USD 0.99 per hour",
+ "ms": {
+  "anthropic-claude-5.5-haiku__direct1_full": 1011.3438109346039,
+  "chrononode-null": 0.029270684200000004,
+  "dataprep-null": 18.982124223693972,
+  "dateparser-null": 8.168319793004775,
+  "dateparser-strict": 16.28363465840812,
+  "dateutil-best_effort": 0.049271160608623174,
+  "dateutil-best_effort_fuzzy": 0.04807668089633808,
+  "dateutil-fuzzy": 0.03249722250038758,
+  "dateutil-null": 0.026378853200003504,
+  "duckdb-strptime": 2.1838047047844156,
+  "duckdb-try_cast": 0.2567687440023292,
+  "fuzzydate-null": 0.02834329775068909,
+  "heideltime-nodct": 2.1272753,
+  "javatime-formats": 0.0803841,
+  "javatime-iso": 0.0098669,
+  "jsdate-null": 0.0007438539000000034,
+  "mysql-cast": 0.077287642005831,
+  "mysql-strict": 0.08871444768738002,
+  "natty-null": 0.4299747,
+  "openai-gpt-5.4-mini__direct2_full": 1027.417839896437,
+  "openai-gpt-5.4-nano__direct2_full": 1057.7194196895705,
+  "pandas-dayfirst": 0.22040808919118718,
+  "pandas-null": 0.22010238080983982,
+  "polars-null": 0.017923298594541847,
+  "postgres-dmy": 0.1038985614955891,
+  "postgres-mdy": 0.1040244395902846,
+  "sqlite-auto": 0.0012213276699185372,
+  "sqlite-datetime": 0.0012042076326906682,
+  "sutime-dct": 2.8695349,
+  "sutime-nodct": 2.8163118000000003,
+  "vllm-falcon_3b_it_greedy__cot_fs1": 1314.0520829018253,
+  "vllm-gemma_3_1b_it_greedy__direct1": 68.06465114838907,
+  "vllm-gemma_3_4b_it_greedy__cot": 1302.7740619080982,
+  "vllm-llama_3.2_1B_it_greedy__direct2": 59.458482267285916,
+  "vllm-llama_3.2_3B_it_greedy__direct2": 113.31758615280029,
+  "vllm-olmo_1b_it_greedy__direct1_conv": 51.79906708899717,
+  "vllm-phi_4_mini_it_greedy__cot": 190.00228540269873,
+  "vllm-qwen3_0.6b_it_greedy__direct1_conv": 1241.2622216983636,
+  "vllm-qwen3_0.6b_it_greedy_nothink__direct1": 85.91791979814107,
+  "vllm-qwen3_1.7b_it_greedy__direct1_conv": 3331.418664492994,
+  "vllm-qwen3_1.7b_it_greedy_nothink__cot_fs2": 709.3646749339287,
+  "vllm-qwen3_14b_it_greedy_nothink__cot_fs1": 717.6343714911959,
+  "vllm-qwen3_4b_it_greedy__fs1": 7753.680097437043,
+  "vllm-qwen3_4b_it_greedy_nothink__direct2": 221.38528732305636,
+  "vllm-smollm2_1.7b_it_greedy__direct2": 103.46645827465994
+ },
+ "cascade": {
+  "second": {
+   "anthropic-claude-5.5-haiku__direct1_full": {
+    "ms": 1011.3438109346039,
+    "paid_by": "token",
+    "tokens_per_call": [
+     101.24510717614166,
+     95.55927306616962
+    ],
+    "usd_per_million": 57.904147250698976
+   },
+   "anthropic-claude-5.5-haiku__direct1_conv_full": {
+    "ms": 920.8376171504939,
+    "paid_by": "token",
+    "tokens_per_call": [
+     249.67921010255105,
+     92.92999406729383
+    ],
+    "usd_per_million": 71.43291804390202
+   },
+   "vllm-qwen3_4b_it_greedy_nothink__direct2": {
+    "ms": 221.38528732305636,
+    "paid_by": "hour",
+    "usd_per_million": 60.8809540138405
+   },
+   "vllm-qwen3_4b_it_greedy_nothink__direct1_conv": {
+    "ms": 207.89745780813973,
+    "paid_by": "hour",
+    "usd_per_million": 57.17180089723843
+   }
+  },
+  "ratio": {
+   "dateparser-strict|anthropic-claude-5.5-haiku__direct1_full": 1.2037346866957772,
+   "dateparser-null|anthropic-claude-5.5-haiku__direct1_full": 1.0558031255743854,
+   "dateutil-fuzzy|anthropic-claude-5.5-haiku__direct1_full": 1.0862316007114643,
+   "dateparser-strict|anthropic-claude-5.5-haiku__direct1_conv_full": 1.1855840092331202,
+   "dateparser-null|anthropic-claude-5.5-haiku__direct1_conv_full": 1.2924212093270653,
+   "dateutil-fuzzy|anthropic-claude-5.5-haiku__direct1_conv_full": 1.1195738534121908,
+   "dateparser-strict|vllm-qwen3_4b_it_greedy_nothink__direct2": 0.91798850029697,
+   "dateparser-null|vllm-qwen3_4b_it_greedy_nothink__direct2": 1.0660390898683791,
+   "dateutil-fuzzy|vllm-qwen3_4b_it_greedy_nothink__direct2": 1.032300794704851,
+   "dateparser-strict|vllm-qwen3_4b_it_greedy_nothink__direct1_conv": 0.7624103150204734,
+   "dateparser-null|vllm-qwen3_4b_it_greedy_nothink__direct1_conv": 1.0603688811785297,
+   "dateutil-fuzzy|vllm-qwen3_4b_it_greedy_nothink__direct1_conv": 1.0047291963269216
+  }
+ }
+}

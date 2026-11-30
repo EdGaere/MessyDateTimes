@@ -1,0 +1,460 @@
+{
+ "date": "2026-11-07T10:10:59+00:00",
+ "script": "cost_phase5.py",
+ "price_per_mtok": {
+  "claude": [
+   0.1,
+   0.5
+  ],
+  "gpt-5.4-mini": [
+   0.75,
+   4.5
+  ],
+  "gpt-5.4-nano": [
+   0.2,
+   1.25
+  ]
+ },
+ "column_sizes": {
+  "columns": 1080,
+  "median": 1095.0,
+  "cap": 1100,
+  "at_cap_share": 0.4981481481481482,
+  "median_by_cell": {
+   "m1": 37.0,
+   "m1-min1100": 1100.0,
+   "m10-any": 1100.0,
+   "m10-same": 546.5,
+   "m2-any": 850.0,
+   "m2-same": 104.0,
+   "m3-any": 1100.0,
+   "m3-same": 127.0
+  }
+ },
+ "claude_per_value": {
+  "source": "bench_full/cascade/scores_cascade.json (Table 6's Claude Haiku 5.5 row)",
+  "latency_ms_mean": 954.7170272434685,
+  "usd_per_value": 7.143291804390202e-05
+ },
+ "induction": {
+  "claude-haiku-5.5": {
+   "display": "Claude Haiku~5.5",
+   "host_note": "API, 8 in flight",
+   "functions": 725,
+   "cells": {
+    "m1": 81,
+    "m1-min1100": 120,
+    "m2-same": 53,
+    "m2-any": 95,
+    "m10-any": 120,
+    "m10-same": 85,
+    "m3-any": 118,
+    "m3-same": 53
+   },
+   "model": "claude-haiku-5-5",
+   "revision": "",
+   "host": "API",
+   "prompt_id": "induction_conv_1",
+   "seed": 20261101,
+   "k": 100,
+   "concurrency": {
+    "8": 725
+   },
+   "dates": [
+    "2026-11-02T21:28:37+00:00",
+    "2026-11-02T22:02:22+00:00"
+   ],
+   "gen_s_mean": 22.382653904163504,
+   "gen_s_median": 19.50062445597723,
+   "gen_s_amortized_at_concurrency": 2.797831738020438,
+   "tokens_in_mean": 1759.0689655172414,
+   "tokens_out_mean": 5424.245517241379,
+   "usd_per_function": 0.002888029655172414,
+   "rule_ms_per_value_mean": 0.011480474803274505,
+   "start_ms_per_function": 103.23066390130997,
+   "start_ms_fit": 98.21618596018939,
+   "pipe_ms_per_value_fit": 0.03838936086991184,
+   "per_n": {
+    "median_column": {
+     "n": 1095.0,
+     "columns_per_million": 913.2420091324201,
+     "generation_s": 20440.779821153887,
+     "start_s": 94.27457890530592,
+     "rule_s": 11.480474803274504,
+     "pipe_s_extra": 38.38936086991184,
+     "wall_s_per_million": 20546.534874862464,
+     "ms_per_value": 20.546534874862463,
+     "usd_per_million": 2.637470004723666,
+     "rule_share": 0.0005587547911701754
+    },
+    "one_column": {
+     "n": 1000000,
+     "columns_per_million": 1.0,
+     "generation_s": 22.382653904163504,
+     "start_s": 0.10323066390130997,
+     "rule_s": 11.480474803274504,
+     "pipe_s_extra": 38.38936086991184,
+     "wall_s_per_million": 33.96635937133932,
+     "ms_per_value": 0.03396635937133932,
+     "usd_per_million": 0.002888029655172414,
+     "rule_share": 0.3379954465464934
+    }
+   },
+   "break_even_n_cost": 40.429954903948584,
+   "break_even_n_time": 23.552690820925307
+  },
+  "claude-haiku-5.5-nothink": {
+   "display": "Claude Haiku~5.5, no reasoning",
+   "host_note": "API, 8 in flight",
+   "functions": 725,
+   "cells": {
+    "m1-min1100": 120,
+    "m1": 81,
+    "m10-any": 120,
+    "m10-same": 85,
+    "m2-any": 95,
+    "m2-same": 53,
+    "m3-any": 118,
+    "m3-same": 53
+   },
+   "model": "claude-haiku-5-5",
+   "revision": "",
+   "host": "API",
+   "prompt_id": "induction_conv_1",
+   "seed": 20261101,
+   "k": 100,
+   "concurrency": {
+    "8": 725
+   },
+   "dates": [
+    "2026-11-03T13:42:54+00:00",
+    "2026-11-03T13:51:42+00:00"
+   ],
+   "gen_s_mean": 5.802278052723228,
+   "gen_s_median": 5.580044724047184,
+   "gen_s_amortized_at_concurrency": 0.7252847565904035,
+   "tokens_in_mean": 1772.7144827586208,
+   "tokens_out_mean": 1381.8179310344829,
+   "usd_per_function": 0.0008681804137931035,
+   "rule_ms_per_value_mean": 0.014534979771959751,
+   "start_ms_per_function": 105.01782909342052,
+   "start_ms_fit": 505.16484713305664,
+   "pipe_ms_per_value_fit": -2.00235287443095,
+   "per_n": {
+    "median_column": {
+     "n": 1095.0,
+     "columns_per_million": 913.2420091324201,
+     "generation_s": 5298.884066413907,
+     "start_s": 95.90669323600048,
+     "rule_s": 14.534979771959751,
+     "pipe_s_extra": 0.0,
+     "wall_s_per_million": 5409.325739421867,
+     "ms_per_value": 5.409325739421867,
+     "usd_per_million": 0.7928588253818297,
+     "rule_share": 0.002687022463083025
+    },
+    "one_column": {
+     "n": 1000000,
+     "columns_per_million": 1.0,
+     "generation_s": 5.802278052723228,
+     "start_s": 0.10501782909342051,
+     "rule_s": 14.534979771959751,
+     "pipe_s_extra": 0.0,
+     "wall_s_per_million": 20.4422756537764,
+     "ms_per_value": 0.0204422756537764,
+     "usd_per_million": 0.0008681804137931035,
+     "rule_share": 0.711025524659464
+    }
+   },
+   "break_even_n_cost": 12.153786203435336,
+   "break_even_n_time": 6.187577732000941
+  },
+  "qwen3-coder-30b-a3b": {
+   "display": "Qwen3-Coder 30B-A3B (TPU)",
+   "host_note": "TPU, 32 in flight",
+   "functions": 725,
+   "cells": {
+    "m1": 81,
+    "m1-min1100": 120,
+    "m2-same": 53,
+    "m2-any": 95,
+    "m10-any": 120,
+    "m10-same": 85,
+    "m3-any": 118,
+    "m3-same": 53
+   },
+   "model": "qwen3-coder-30b-a3b",
+   "revision": "b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+   "host": "TPU",
+   "prompt_id": "induction_conv_1",
+   "seed": 20261101,
+   "k": 100,
+   "concurrency": {
+    "32": 725
+   },
+   "dates": [
+    "2026-11-02T02:28:24+00:00",
+    "2026-11-02T09:51:15+00:00"
+   ],
+   "gen_s_mean": 212.26571591510975,
+   "gen_s_median": 31.994927358988207,
+   "gen_s_amortized_at_concurrency": 6.63330362234718,
+   "tokens_in_mean": 3920.268965517241,
+   "tokens_out_mean": 4287.664827586207,
+   "usd_per_function": null,
+   "rule_ms_per_value_mean": 0.02133233553089993,
+   "start_ms_per_function": 102.12447391896843,
+   "start_ms_fit": 97.38600167508662,
+   "pipe_ms_per_value_fit": 0.039294116894843516,
+   "per_n": {
+    "median_column": {
+     "n": 1095.0,
+     "columns_per_million": 913.2420091324201,
+     "generation_s": 193849.96887224636,
+     "start_s": 93.26435974335017,
+     "rule_s": 21.332335530899933,
+     "pipe_s_extra": 39.29411689484351,
+     "wall_s_per_million": 193964.56556752062,
+     "ms_per_value": 193.96456556752062,
+     "usd_per_million": null,
+     "rule_share": 0.00010998058056884609
+    },
+    "one_column": {
+     "n": 1000000,
+     "columns_per_million": 1.0,
+     "generation_s": 212.26571591510975,
+     "start_s": 0.10212447391896844,
+     "rule_s": 21.332335530899933,
+     "pipe_s_extra": 39.29411689484351,
+     "wall_s_per_million": 233.70017591992865,
+     "ms_per_value": 0.23370017591992864,
+     "usd_per_million": null,
+     "rule_share": 0.09128078507826587
+    }
+   }
+  },
+  "qwen2.5-coder-7b": {
+   "display": "Qwen2.5-Coder 7B (local GPU)",
+   "host_note": "one card, 32 in flight",
+   "functions": 725,
+   "cells": {
+    "m1": 81,
+    "m1-min1100": 120,
+    "m2-same": 53,
+    "m2-any": 95,
+    "m10-any": 120,
+    "m10-same": 85,
+    "m3-any": 118,
+    "m3-same": 53
+   },
+   "model": "Qwen/Qwen2.5-Coder-7B-Instruct",
+   "revision": "c03e6d358207e414f1eca0bb1891e29f1db0e242",
+   "host": "local",
+   "prompt_id": "induction_conv_1",
+   "seed": 20261101,
+   "k": 100,
+   "concurrency": {
+    "32": 725
+   },
+   "dates": [
+    "2026-11-02T21:42:47+00:00",
+    "2026-11-02T23:31:37+00:00"
+   ],
+   "gen_s_mean": 325.1301861435207,
+   "gen_s_median": 23.315295410808176,
+   "gen_s_amortized_at_concurrency": 10.160318316985022,
+   "tokens_in_mean": 5602.2096551724135,
+   "tokens_out_mean": 5392.617931034482,
+   "usd_per_function": null,
+   "rule_ms_per_value_mean": 0.01896012667811665,
+   "start_ms_per_function": 103.22554982860123,
+   "start_ms_fit": 98.56706224066944,
+   "pipe_ms_per_value_fit": 0.038382747629017056,
+   "per_n": {
+    "median_column": {
+     "n": 1095.0,
+     "columns_per_million": 913.2420091324201,
+     "generation_s": 296922.5444233066,
+     "start_s": 94.26990851927053,
+     "rule_s": 18.960126678116648,
+     "pipe_s_extra": 38.382747629017054,
+     "wall_s_per_million": 297035.774458504,
+     "ms_per_value": 297.03577445850397,
+     "usd_per_million": null,
+     "rule_share": 6.383112173165318e-05
+    },
+    "one_column": {
+     "n": 1000000,
+     "columns_per_million": 1.0,
+     "generation_s": 325.1301861435207,
+     "start_s": 0.10322554982860123,
+     "rule_s": 18.960126678116648,
+     "pipe_s_extra": 38.382747629017054,
+     "wall_s_per_million": 344.19353837146593,
+     "ms_per_value": 0.34419353837146593,
+     "usd_per_million": null,
+     "rule_share": 0.05508565549436376
+    }
+   }
+  }
+ },
+ "transduction_x_k1000": {
+  "claude": {
+   "display": "Claude Haiku~5.5",
+   "composition": "X",
+   "k": 1000,
+   "calls": 11,
+   "values": 10763,
+   "model": "claude-haiku-5-5",
+   "concurrency": 1,
+   "stops": {
+    "end_turn": 11
+   },
+   "ms_per_call_mean": 146284.03576361862,
+   "ms_per_value": 149.50519310599321,
+   "wall_s_per_million": 149505.1931059932,
+   "tokens_in_per_value": 19.14652048685311,
+   "tokens_out_per_value": 49.44848090681037,
+   "usd_per_million": 26.638892502090492
+  },
+  "claude-nothink": {
+   "display": "Claude Haiku~5.5, no reasoning",
+   "composition": "X",
+   "k": 1000,
+   "calls": 11,
+   "values": 10763,
+   "model": "claude-haiku-5-5",
+   "concurrency": 1,
+   "stops": {
+    "end_turn": 11
+   },
+   "ms_per_call_mean": 34937.553160104224,
+   "ms_per_value": 35.7068739906296,
+   "wall_s_per_million": 35706.8739906296,
+   "tokens_in_per_value": 19.145498466970174,
+   "tokens_out_per_value": 11.887856545572795,
+   "usd_per_million": 7.858478119483415
+  },
+  "gpt-5.4-mini": {
+   "display": "GPT-5.4 mini",
+   "composition": "X",
+   "k": 1000,
+   "calls": 11,
+   "values": 10763,
+   "model": "gpt-5.4-mini",
+   "concurrency": 1,
+   "stops": {
+    "stop": 11
+   },
+   "ms_per_call_mean": 33963.93373204311,
+   "ms_per_value": 34.711815576742,
+   "wall_s_per_million": 34711.815576742,
+   "tokens_in_per_value": 15.464275759546595,
+   "tokens_out_per_value": 12.477376196227818,
+   "usd_per_million": 67.74639970268514
+  },
+  "gpt-5.4-nano": {
+   "display": "GPT-5.4 nano",
+   "composition": "X",
+   "k": 1000,
+   "calls": 11,
+   "values": 10763,
+   "model": "gpt-5.4-nano",
+   "concurrency": 1,
+   "stops": {
+    "stop": 11
+   },
+   "ms_per_call_mean": 84422.49014268798,
+   "ms_per_value": 86.28146349248053,
+   "wall_s_per_million": 86281.46349248053,
+   "tokens_in_per_value": 15.464275759546595,
+   "tokens_out_per_value": 14.643872526247328,
+   "usd_per_million": 21.397695809718478
+  },
+  "phi": {
+   "display": "Phi-4 Mini (local GPU)",
+   "composition": "X",
+   "k": 1000,
+   "calls": 11,
+   "values": 10763,
+   "model": "microsoft/Phi-4-mini-instruct",
+   "concurrency": 1,
+   "stops": {
+    "stop": 10,
+    "length": 1
+   },
+   "ms_per_call_mean": 465221.36165959423,
+   "ms_per_value": 475.4654815809288,
+   "wall_s_per_million": 475465.4815809288,
+   "tokens_in_per_value": 15.459165660131934,
+   "tokens_out_per_value": 19.545108241196694,
+   "usd_per_million": null
+  }
+ },
+ "transduction_columns_k1000": {
+  "phi-4-mini": {
+   "display": "Phi-4 Mini",
+   "composition": "column cells",
+   "k": 1000,
+   "calls": 497,
+   "model": "microsoft/Phi-4-mini-instruct",
+   "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+   "host": "local",
+   "concurrency": 8,
+   "request_s_mean": 990.0865797646122,
+   "amortized_s_per_call": 123.76082247057653,
+   "wall_s_per_million_one_card": 123760.82247057653,
+   "dates": [
+    "2026-11-03T01:03:29+00:00",
+    "2026-11-03T18:04:28+00:00"
+   ]
+  },
+  "qwen3-4b": {
+   "display": "Qwen3 4B",
+   "composition": "column cells",
+   "k": 1000,
+   "calls": 538,
+   "model": "Qwen/Qwen3-4B",
+   "revision": "1cfa9a7208912126459214e8b04321603b3df60c",
+   "host": "local",
+   "concurrency": 8,
+   "request_s_mean": 964.6068706736972,
+   "amortized_s_per_call": 120.57585883421216,
+   "wall_s_per_million_one_card": 120575.85883421215,
+   "dates": [
+    "2026-11-03T06:32:05+00:00",
+    "2026-11-03T21:31:29+00:00"
+   ]
+  }
+ },
+ "transduction_columns_claude_k1000": {
+  "claude": {
+   "display": "Claude Haiku~5.5",
+   "composition": "column cells m1, m10-any",
+   "k": 1000,
+   "calls": 154,
+   "values": 154000,
+   "model": "claude-haiku-5-5",
+   "concurrency": {
+    "1": 1,
+    "8": 153
+   },
+   "cells": {
+    "m10-any": 120,
+    "m1": 34
+   },
+   "stops": {
+    "end_turn": 135,
+    "max_tokens": 19
+   },
+   "ms_per_call_mean": 97255.16827479885,
+   "ms_per_value": 97.25516827479885,
+   "wall_s_per_million": 97255.16827479885,
+   "usd_per_million": 17.907538961038963,
+   "dates": [
+    "2026-11-07T09:05:14+00:00",
+    "2026-11-07T09:43:17+00:00"
+   ]
+  }
+ }
+}

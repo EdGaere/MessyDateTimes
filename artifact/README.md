@@ -19,8 +19,14 @@ messy-datetimes --help
 The Docker image carries every parser runtime of the paper (Python, Node, Java, the DataPrep environment):
 
 ```bash
-docker run --rm -v ~/.cache/messy-datetimes:/data ghcr.io/edgaere/messydatetimes score --tier silver --answers paper
+mkdir -p data out
+docker run --rm -v "$PWD/data:/data" -v "$PWD/out:/work" ghcr.io/edgaere/messydatetimes score --tier silver --answers paper
+docker run --rm -v "$PWD/data:/data" -v "$PWD/out:/work" ghcr.io/edgaere/messydatetimes run --system dateparser --tier gold
 ```
+
+The files a verb reads are downloaded into `/data`, and the files it writes go to `/work`, the container's working
+directory: without the second mount they are gone with the container (`--rm`). Make the two directories first; one that
+Docker makes belongs to root. With `--user "$(id -u):$(id -g)"` the files written are yours. The image is linux/amd64.
 
 To build it from a clone instead (every runtime is downloaded from upstream at build time):
 `docker build -t messydatetimes artifact`.
@@ -57,6 +63,23 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 
 `messy-datetimes <verb> --help` gives every option and more examples.
 
+## The paper's tables, one by one
+
+`mdt` stands for `docker run --rm -v "$PWD/data:/data" -v "$PWD/out:/work" ghcr.io/edgaere/messydatetimes:1.0.17`.
+
+| Paper | Command | What it gives |
+|---|---|---|
+| Examples and abstention examples (introduction) | `mdt run --system <configuration> --tier <a JSONL file of {"id", "input"}>` | each parser's answer to the strings of the two tables; `mdt compare` judges one |
+| Record filtering | `mdt pool --scan 2024-12 --out pool/`, `mdt score --tier bronze --strings` | the pool's records, the merged duplicates and the distinct values. The rows of the discarded records need the scan of the 1.7 TB release (`mdt scan`) and the reader |
+| Families | `mdt pool --scan 2024-12 --out pool/` and the bronze tier (`records`, `family`) | records, formats and patterns of every family |
+| Label error estimate | bronze, field `hard_case`; gold, `label_before_hand_check` | the conventions' share of the records; the rows found by hand rest on the authors' checks (below, "Label error estimate") |
+| Main results | `mdt score --tier silver --answers paper --main-table --boot 2000` | every row: the parsers on silver, each language model with its selected prompt on the strings outside the subsample, the paper's latencies. `mdt run --system <configuration> --tier silver` gives the parsers' answers afresh |
+| Cascades | `mdt cascade --tier silver --answers paper --boot 2000` | every row, with the paper's composed latency and cost |
+| Column-level systems | `mdt columns`, then `mdt score --tier columns_seed20261101.jsonl.gz --answers paper` (and `--on prompt` for the fit) | the rows of the language models and of dateparser strict, k = 1 to 1,000; `mdt infer --system pandas` (`pandas-utc`, `polars`, `duckdb`) then `score` for the inferrers. Times: `timings/columns/` |
+| Contamination; order-ambiguous dates | `mdt contamination --answers paper`; `mdt ambiguous --pool pool/ --out ambiguous/` | the figures of the two sections |
+
+Accuracies are the paper's to the printed digit; a latency is a property of the machine and is not re-measured.
+
 ## Scoring a system as the paper does
 
 Run the system over a tier, or write its answers yourself, one JSON line per tier row:
@@ -72,7 +95,7 @@ probability (Horvitz-Thompson), shared by its strings. `correct` is the paper's 
 every ISO 8601 sequence in the answer is a candidate; wall clock on a label without a zone, the instant on a label with
 one (an answer that drops the zone is wrong), a date-only label is midnight, `NONE` is correct only without an answer. Where a string names a zone abbreviation with more than one UTC offset (CDT, CST, IST, PST: `src/messy_datetimes/data/zone_abbrev.json`, from the IANA database) and no numeric offset, the label's time under any of these offsets is correct.
 The intervals come from a bootstrap that repeats the sample's design inside each family (forms resampled with
-replacement, each keeping its strings). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.0%, abstention 16.0%: `src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's section 'Scoring': a wrong answer takes the first class that applies).
+replacement, each keeping its strings). `score` also prints one score over both tasks, each task at its share of the pool's records (parsing 84.1%, abstention 15.9%: `src/messy_datetimes/data/task_share.json`), and with `--classes` the parsing task's lost records by error class (the paper's section 'Scoring': a wrong answer takes the first class that applies).
 
 **Reproducing the paper.** The paper's own answers are release files too:
 `messy-datetimes score --tier silver --answers paper --boot 2000` scores every system of the paper on silver,
@@ -1223,6 +1246,7 @@ messy-datetimes infer --system duckdb --tier columns_seed20261101.jsonl.gz     #
                                                                                # lubridate, hi-dateinfer, dateparser-strict
 messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers answers_duckdb_columns.jsonl --boot 2000
 messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers <answers> --on prompt   # the fitted k values
+messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers paper                   # the paper's answers (1.0.17)
 ```
 
 The paper's tier was drawn on the bronze tier of 2026-11-01; the released bronze has changed since, and a draw from it
@@ -1234,6 +1258,9 @@ checked against its SHA-256), and draws from the released bronze with `--redraw`
 one UTC offset (CDT, CST, IST, PST) and no numeric offset: the label's time under any of these offsets is correct
 (1.0.16; before, the column tier compared with the label's offset alone, which moved one cell of the paper's column
 table by 0.1: dateparser in strict mode, ten formats within a family, 88.5 to 88.6).
+
+A system that reads one value at a time (`run --system <any> --tier columns_seed20261101.jsonl.gz`) is scored on the
+column tier too (1.0.17): its answer to a string stands at every k its column enters.
 
 `generate` sends the k values and the conventions, never a label; the reply's function runs in a sandbox (standard
 library only, 2 s per call) and is repaired once on an exception. `infer` runs single-threaded. The image pins pandas
@@ -1293,7 +1320,7 @@ the paper's 10,877,603.
 
 ## Latency
 
-`timings/` (this directory) holds the per-value timings behind the paper's latency figure (parsers on one core, open models on one GPU, API round trips),
+`timings/` (this directory) holds the per-value timings behind the paper's latency figure and tables (parsers on one core, open models on one GPU, API round trips, the cascades and the column-level systems),
 the timing harness and the hardware record (section 'Hardware and cost').
 
 ## Layout

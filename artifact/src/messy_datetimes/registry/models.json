@@ -30,6 +30,7 @@
    "request": {
     "max_tokens": 3000
    },
+   "batched_max_tokens": {"1": 3000, "10": 4000, "100": 8000, "1000": 64000},
    "request_notes": "Messages API; no temperature (the model rejects one) and no thinking parameter: the model reasons by default and its thinking counts against max_tokens; the answer is its text blocks joined",
    "reasoning": {
     "on": {},

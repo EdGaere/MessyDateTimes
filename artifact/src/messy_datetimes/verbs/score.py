@@ -27,6 +27,9 @@ as it refuses a missing row, unless --allow-missing.
     messy-datetimes score --tier silver --answers paper --system dateparser-null --boot 2000
     messy-datetimes score --tier silver --subsample --answers paper-subsample --system openai-gpt-5.4-mini__fs1
     messy-datetimes score --tier gold --answers paper --json gold_scores.json
+    messy-datetimes score --tier silver --answers paper --main-table --boot 2000     the paper's main results table
+    messy-datetimes score --tier COLUMNS --answers paper                             its column table (COLUMNS: the
+                                                                                     file `columns` writes)
     messy-datetimes score --tier silver --no-answer --boot 2000
 
 --strings measures the paper's paragraph Strings (section 'Grouping into formats and families') instead of scoring: on any tier, the rows and records
@@ -84,6 +87,13 @@ def add_arguments(p):
     p.add_argument("--system", action="append", help="score only these systems (repeatable; default: every system)")
     p.add_argument("--boot", type=int, default=0, help="bootstrap replicates for the intervals (the paper: 2000)")
     p.add_argument("--subsample", action="store_true", help="score silver's second-stage subsample (the proprietary models' prompts)")
+    p.add_argument("--outside-subsample", action="store_true",
+                   help="score silver's strings outside the second-stage subsample (the language models' rows of the "
+                        "paper's main results table)")
+    p.add_argument("--main-table", action="store_true",
+                   help="the paper's main results table from its own answers (--tier silver --answers paper): the parsers "
+                        "on the tier, every language model with its selected prompt outside the subsample, the paper's "
+                        "latencies; with --boot, half the width of the 95%% interval")
     p.add_argument("--cluster", choices=["form", "row"], default="form",
                    help="bootstrap unit inside a family: the drawn form (the paper's design) or the row")
     p.add_argument("--allow-missing", action="store_true",
@@ -238,18 +248,22 @@ def subsample_design():
     return json.loads(resources.files("messy_datetimes").joinpath("data", "subsample.json").read_text())
 
 
-def design(rows: List[dict], subsample: bool):
+def design(rows: List[dict], subsample: bool, outside: bool = False):
     """
     :param rows: the tier's rows in sample order
     :param subsample: restrict silver to its second-stage subsample
+    :param outside: restrict silver to the strings outside its second-stage subsample (the paper's rows of the language
+        models, whose prompt is chosen on the subsample): a form keeps its weight, shared by its strings outside; a
+        family is renormalised over the forms it keeps
     :return: (scored rows, {row id: weight}, bootstrap groups {family: [rows]}): the scored rows and their weights
         (each task's sum to 1), and the rows the paper's bootstrap draws from (scored rows and the canonical ISO
         controls, which consume the generator's draws as in the paper's run)
     """
     in_design = [r for r in rows if r["excluded"] in (None, "clean_iso")]
-    if subsample:
+    if subsample or outside:
         sub = subsample_design()
-        keep, pi2 = set(sub["sub_rows"]), sub["sub_pi2"]
+        inside, pi2 = set(sub["sub_rows"]), sub["sub_pi2"]
+        keep = {r["sample_row_id"] for r in in_design if (r["sample_row_id"] in inside) != outside}
         per_form = defaultdict(int)                          # a form's strings in the design, before and after
         for r in in_design:
             per_form[r["pattern_id"]] += 1
@@ -260,7 +274,7 @@ def design(rows: List[dict], subsample: bool):
         scored = [r for r in in_design if r["excluded"] is None]
         # inside a family a silver weight is proportional to the form's records / (pi * strings of the form); the
         # subsample divides by pi2 and shares the form's weight among its subsample strings
-        sw = {r["_k"]: r["score_weight"] * per_form[r["pattern_id"]] / per_form_sub[r["pattern_id"]] / pi2[str(r["pattern_id"])]
+        sw = {r["_k"]: r["score_weight"] * per_form[r["pattern_id"]] / per_form_sub[r["pattern_id"]] / (1 if outside else pi2[str(r["pattern_id"])])
               for r in scored}
         family_w, family_sw = defaultdict(float), defaultdict(float)
         full_family_w = defaultdict(float)
@@ -284,7 +298,7 @@ def design(rows: List[dict], subsample: bool):
 
 
 def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: bool = False, cluster: str = "form",
-          allow_missing: bool = False, dump=None) -> Dict:
+          allow_missing: bool = False, dump=None, outside: bool = False) -> Dict:
     """
     :param rows: the tier's rows
     :param systems: load_answers()
@@ -297,7 +311,7 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
     rows = sorted(rows, key=lambda r: r.get("sample_row_id") or 0)
     for k, r in enumerate(rows):
         r["_k"] = k                       # a row's key: a sample by property can hold the same string (id) twice
-    scored, weight, groups = design(rows, subsample)
+    scored, weight, groups = design(rows, subsample, outside)
     names = sorted(systems)
     ok, oknz = {}, {}
     classes = {s: dict.fromkeys(CLASSES, 0.0) for s in names}
@@ -348,7 +362,7 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
                         "macro": sum(families[f]["acc"][s] for f in fs) / len(fs),
                         "weighted_nozone": sum(families[f]["acc_nozone"][s] * families[f]["weight"] for f in fs) / tw}
                     for s in names}
-    result = {"systems": names, "subsample": subsample, "rows_scored": len(scored), "tasks": tasks, "families": families,
+    result = {"systems": names, "subsample": subsample, "outside_subsample": outside, "rows_scored": len(scored), "tasks": tasks, "families": families,
               "classes": classes, "boot": None}
     share = task_share()
     if all(t in tasks for t in TASKS):
@@ -400,10 +414,59 @@ def score(rows: List[dict], systems: Dict[str, Dict], boot: int = 0, subsample: 
     return result
 
 
+def paper_timing() -> Dict:
+    """the paper's latencies (timings/, run_2026-11-11 and the later runs): {"ms": {system: mean ms per value},
+    "cascade": the ratios and costs the cascade table composes} (data/paper_timing.json, tools/make_paper_timing.py)"""
+    return json.loads(resources.files("messy_datetimes").joinpath("data", "paper_timing.json").read_text())
+
+
+def main_rows() -> List[Dict]:
+    """the rows of the paper's main results table: {system (its answers), label, outside}"""
+    from messy_datetimes.registry import load
+    out = [{"system": c["name"], "label": c["label"], "outside": False} for c in load("parsers")["configurations"]]
+    for m in load("models")["models"].values():
+        for r in m.get("paper_rows", []):
+            key = m["paper_key"] + ("_nothink" if r["reasoning"] == "off" else "") + "__" + r["prompt"]
+            proprietary = m["kind"] == "proprietary"
+            two = len(m["paper_rows"]) > 1 or r["reasoning"] == "off"
+            out.append({"system": key + ("_full" if proprietary else ""), "outside": True,
+                        "label": m["name"] + (", API" if proprietary else f", thinking {r['reasoning']}" if two else "")})
+    return out + [{"system": NO_ANSWER, "label": "No answer", "outside": False}]
+
+
+def main_table(rows: List[dict], systems: Dict[str, Dict], boot: int = 0) -> List[Dict]:
+    """the paper's main results table, best first: [{system, label, both, [ci], parsing, abstention, ms}]"""
+    ms = paper_timing()["ms"]
+    systems = {**systems, NO_ANSWER: {"answers": {r["id"]: None for r in rows}, "meta": {}, "errors": {}}}
+    out = []
+    for outside in (False, True):
+        wanted = [r for r in main_rows() if r["outside"] == outside]
+        missing = [r["system"] for r in wanted if r["system"] not in systems]
+        if missing:
+            raise SystemExit(f"the answers hold no {missing}")
+        res = score(rows, {r["system"]: systems[r["system"]] for r in wanted}, boot, outside=outside)
+        for r in wanted:
+            b = res["both"][r["system"]]
+            out.append({"system": r["system"], "label": r["label"], "both": b["weighted"], "both_ci": b.get("weighted_ci"),
+                        **{t: res["tasks"][t][r["system"]]["weighted"] for t in TASKS}, "ms": ms.get(r["system"])})
+    return sorted(out, key=lambda r: -r["both"])
+
+
+def report_main_table(table: List[Dict], out=sys.stdout):
+    width = max(len(r["label"]) for r in table)
+    print(f"{'configuration':{width}s} {'both':>6s} {'+/-':>4s} {'parsing':>8s} {'abst.':>6s} {'ms':>8s}", file=out)
+    for r in table:
+        ci, m = r["both_ci"], r["ms"]
+        half = f"{50 * (ci[1] - ci[0]):4.1f}" if ci else "    "
+        lat = "--" if m is None else f"{m:.3f}" if m < 0.01 else f"{m:.2f}" if m < 1 else f"{m:.1f}" if m < 10 else f"{m:,.0f}"
+        print(f"{r['label']:{width}s} {100 * r['both']:6.1f} {half} {100 * r['parsing']:8.1f} {100 * r['abstention']:6.1f} "
+              f"{lat:>8s}", file=out)
+
+
 def report(result: Dict, show_families: bool, out=sys.stdout, show_classes: bool = False):
     names = result["systems"]
     width = max([len("system")] + [len(s) for s in names])         # the system column: every name whole
-    print(f"{result['rows_scored']} rows scored{' (second-stage subsample)' if result['subsample'] else ''}, "
+    print(f"{result['rows_scored']} rows scored{' (second-stage subsample)' if result['subsample'] else ' (outside the second-stage subsample)' if result.get('outside_subsample') else ''}, "
           f"{len(result['families'])} families, {len(names)} systems", file=out)
     for t, by in result["tasks"].items():
         share = sum(v["weight"] for v in result["families"].values() if v["task"] == t)
@@ -443,6 +506,19 @@ def main(a) -> int:
             raise SystemExit("--no-answer scores the gold, silver or bronze tier, not a column tier")
         from messy_datetimes import column_scores
         return column_scores.main(a, rows)
+    if a.subsample and a.outside_subsample:
+        raise SystemExit("--subsample and --outside-subsample exclude each other")
+    if a.outside_subsample and a.tier != "silver":
+        raise SystemExit("--outside-subsample scores the silver tier")
+    if a.main_table:
+        if a.tier != "silver" or a.answers != ["paper"]:
+            raise SystemExit("--main-table needs --tier silver --answers paper")
+        table = main_table(rows, load_answers(a.answers, a.data), a.boot)
+        report_main_table(table)
+        if a.json:
+            with open(a.json, "w", encoding="utf-8") as f:
+                json.dump(table, f, ensure_ascii=False, indent=1)
+        return 0
     systems = load_answers(a.answers or [], a.data)
     if a.system:
         unknown = [s for s in a.system if s not in systems]
@@ -462,7 +538,7 @@ def main(a) -> int:
     if a.no_answer:                                     # a system that returns nothing for every value of the tier
         systems[NO_ANSWER] = {"answers": {r["id"]: None for r in rows}, "meta": {}, "errors": {}}
     dump = open(a.dump_rows, "w", encoding="utf-8") if a.dump_rows else None
-    result = score(rows, systems, a.boot, a.subsample, a.cluster, a.allow_missing, dump)
+    result = score(rows, systems, a.boot, a.subsample, a.cluster, a.allow_missing, dump, a.outside_subsample)
     if dump:
         dump.close()
     report(result, a.families, show_classes=a.classes)

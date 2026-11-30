@@ -79,6 +79,10 @@ def main(argv=None) -> int:
     except FileNotFoundError as e:           # a path that names no file: one line, not a traceback
         print(f"messy-datetimes {verb}: {e.strerror}: {e.filename}", file=sys.stderr)
         return 2
+    except PermissionError as e:             # a directory of another user (a directory Docker created belongs to root)
+        print(f"messy-datetimes {verb}: {e.strerror}: {e.filename} (a directory that docker -v created belongs to root: "
+              "make it before the first docker run, or pass --data a directory of yours)", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

@@ -1,7 +1,10 @@
 # Latency: the measurements, the harness and the hardware
 
-The latency of every system in the paper (Figure 2, the latency column of Tables 7 and 8, Table 11; Section 4.4) comes
-from one timing run, in `run_2026-11-11/` (since 1.0.10). Latency is the time one value takes, end to end, from
+The latency of every system in the paper (the latency figure, the main results table, the cascade table; section
+'Latency, cost and hardware') comes from the timing run in `run_2026-11-11/` (since 1.0.10) and, for the systems and
+prompts added or changed after it, from three later runs on the same machine under the same protocol: `run_2026-11-13/`,
+`run_2026-11-18/` and `run_2026-11-26/`. `src/messy_datetimes/data/paper_timing.json` holds the resulting mean per
+system, which `score --main-table` and `cascade --answers paper` print (`tools/make_paper_timing.py`). Latency is the time one value takes, end to end, from
 submitting a string to receiving the answer, with one value in flight at a time (batch size 1); the paper reports the
 mean, for a language model without the first request of a run (`latency_ms_mean_warm`).
 
@@ -15,6 +18,12 @@ mean, for a language model without the first request of a run (`latency_ms_mean_
 | `run_2026-11-11/load_before.txt`, `timing.status`, `models.status` | the host's load and the two cards before the run; start and exit of each timed system |
 | `run_2026-11-11/repeats.md`, `repeats.json` | three repeated runs of each proprietary model on the silver tier, with the prompt of its row in the paper's tables, scored like the stored run (parsing, abstention, both; mean, minimum and maximum). Not in the paper. State of 1.0.11: Claude Haiku 5.5 and GPT-5.4 mini are complete; GPT-5.4 nano has one run of three (the two other batches were still in progress at OpenAI). In that run OpenAI failed 190 of the 10,730 batch requests (HTTP 500): the answers were paired again by request id (`harness/realign_nano.py`) and the failed requests sent again (`harness/refill_nano.py`) |
 | `run_2026-11-11/harness/` | the scripts of that run (the parser harness itself is `harness/`, unchanged) |
+| `run_2026-11-13/timing_e5.jsonl` | chrono-node and Natty again, with the adapters that return the date alone where the hour is inferred: these repetitions replace those of 2026-11-11 |
+| `run_2026-11-13/timing_review.json` | the language models' prompts selected on the second-stage subsample that the run of 2026-11-11 did not time, and Qwen3 14B (200 strings each, one request in flight) |
+| `run_2026-11-18/` | MySQL and SQLite (`timing_step5.jsonl`, `bench_step5.py`), and PostgreSQL MDY again as the check of the host (`timing_pg_check.jsonl`) |
+| `run_2026-11-26/` | fuzzydate (`timing_fuzzydate_20261126.jsonl`, `bench_fuzzydate.py`: a Rust panic is caught as no answer, as in the accuracy run), and dateparser strict again as the check of the host |
+| `cascade/timing_check.json` | the cascades timed end to end on 200 strings: the ratio of a model's latency on the routed strings to its mean, which the composed latencies use |
+| `columns/` | the column-level systems: the generation of the parsers (`generation_cost.json`), the written parsers and dateparser per value (`parsers_and_dateparser.json`), the inferrers (`inferrers.json`), dateparser strict under the silver protocol on both tiers (`dateparser_strict_protocol.jsonl`) |
 | `parsers_latency_mkt.jsonl` | an earlier run (October 2026), not used in the paper since 1.0.10: 17 configurations, one worker pinned to one core of mtec-mkt-gpu01, 1,000 warm-up strings, then 10 repetitions of 1,000 WDC strings each, one value at a time; one line per repetition (`ms_per_string`); the first line records the machine |
 | `parsers_latency_mkt_dateparser_strict.jsonl` | the 18th configuration, `dateparser-strict`, timed the same way on 2026-10-24 |
 | `parsers_latency_gpu01.jsonl` | the same protocol on mtec-mis-gpu01 (2026-10-19), not used in the paper |
@@ -22,8 +31,8 @@ mean, for a language model without the first request of a run (`latency_ms_mean_
 | `models_timing.json` | the language models, earlier runs: `mode: realtime` entries are latency runs not used in the paper since 1.0.10 (200 strings each, one at a time, `latency_ms_p50` is the median; open models on one RTX 6000 Ada under vLLM 0.16, the proprietary models as the API round trip); `mode: batch` entries are the accuracy runs (128 requests in flight, throughput only) |
 | `harness/` | the scripts that produced them (below) and the timing pool |
 
-`fuzzydate-null` has no latency (`--` in the tables): its Rust core panics on some strings of the pool and the timing
-run aborts, also on a pool without the non-ASCII spaces that trigger it.
+In the run of 2026-11-11 `fuzzydate-null` has no latency: its Rust core panics on some strings of the pool and the
+timing run aborts. It was timed on 2026-11-26 with the panic caught as no answer.
 
 ## Harness
 

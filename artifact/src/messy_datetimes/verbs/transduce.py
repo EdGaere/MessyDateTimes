@@ -11,7 +11,8 @@ The prompt is the batched prompt verbatim (the k values numbered, one per line, 
 lines are aligned by number as the batching experiment's (runners.llm.align): a value whose line is lost gets an answer no reference
 holds, wrong on both tasks. A step of --plan is <cell>:<k> as in `generate` (* for every cell not named before at that
 k, X for the the batching experiment batches); a column enters a step when it has at least k prompt strings, and its k values are its
-first k prompt strings. The output cap is 40 tokens per value + 50, at most 32,000 (as `run --values-per-prompt`), and
+first k prompt strings. The output cap is 40 tokens per value + 50, at most 32,000 (as `run --values-per-prompt`; for
+Claude Haiku 5.5, whose reasoning counts against it, the paper's 3,000 to 64,000 by k, registry batched_max_tokens), and
 on a vLLM server at most the context the prompt leaves; a call cut at the cap keeps the lines it wrote.
 
 Output, under --out/<system>: answers.jsonl, one line per value {"system", "composition", "column_id" (the item for
@@ -103,7 +104,7 @@ def plan_calls(plan: str, cols: dict, x_rows=None):
 
 
 def main(a) -> int:
-    from messy_datetimes.runners.llm import Client, ContextExceeded, align, render_batched, resolve, with_token_cap
+    from messy_datetimes.runners.llm import Client, ContextExceeded, align, batched_cap, render_batched, resolve, with_token_cap
     from messy_datetimes.tiers import read_tier
     spec = resolve(a.system, a.model_name, a.reasoning)
     client = Client(spec["backend"], a.base_url, a.api_key_env, timeout=a.timeout, fit_context=True)
@@ -139,7 +140,7 @@ def main(a) -> int:
 
     def one(call):
         composition, item, k, seed, values = call
-        request = with_token_cap(spec["request"], CAPS.get(k, min(32000, 40 * k + 50)))
+        request = with_token_cap(spec["request"], CAPS.get(k) or batched_cap(spec["registry"], k, a.reasoning))
         system, user = render_batched([v for _, v in values])
         rec = {"item": item, "composition": composition, "k": k, "seed": seed, "system": a.system,
                "model": spec["model"], "revision": a.revision, "host": a.host, "prompt_id": "batched",

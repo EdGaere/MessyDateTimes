@@ -1,0 +1,238 @@
+{
+ "claude-table": {
+  "n": 199,
+  "not_timed": [
+   1
+  ],
+  "alone_ms": 1065.4754103746395,
+  "first": {
+   "dateparser-strict": {
+    "routed": 51,
+    "share": 0.2562814070351759,
+    "alone_on_routed_ms": 1282.5497092893713,
+    "alone_on_kept_ms": 990.6727803432118,
+    "ratio": 1.2037346866957772,
+    "diff_ms": 217.0742989147318,
+    "diff_ci": [
+     57.94650795908774,
+     401.38990312269584
+    ],
+    "in_cascade_on_routed_ms": 1258.1519328865825,
+    "parser_ms": 21.43046229518482,
+    "end_to_end_ms": 344.48809994691186,
+    "composed_mean_ms": 294.4919996273789,
+    "composed_routed_ms": 350.1241063844207
+   },
+   "dateparser": {
+    "routed": 32,
+    "share": 0.16080402010050251,
+    "alone_on_routed_ms": 1124.9322684961953,
+    "alone_on_kept_ms": 1054.082479477096,
+    "ratio": 1.0558031255743854,
+    "diff_ms": 59.4568581215558,
+    "diff_ci": [
+     -115.57955213022205,
+     280.4763050877941
+    ],
+    "in_cascade_on_routed_ms": 1177.6219455532555,
+    "parser_ms": 16.039347821313083,
+    "end_to_end_ms": 205.9637324968774,
+    "composed_mean_ms": 187.37207712778778,
+    "composed_routed_ms": 196.93297893627917
+   },
+   "dateutil-fuzzy": {
+    "routed": 61,
+    "share": 0.3065326633165829,
+    "alone_on_routed_ms": 1157.353060529949,
+    "alone_on_kept_ms": 1024.8628258856986,
+    "ratio": 1.0862316007114643,
+    "diff_ms": 91.87765015530954,
+    "diff_ci": [
+     -40.01227686245261,
+     245.89486391403193
+    ],
+    "in_cascade_on_routed_ms": 1120.3616148311278,
+    "parser_ms": 0.05685193195059222,
+    "end_to_end_ms": 343.5919763966131,
+    "composed_mean_ms": 326.659867172418,
+    "composed_routed_ms": 354.82336797379423
+   }
+  }
+ },
+ "claude-conv": {
+  "n": 199,
+  "not_timed": [
+   1
+  ],
+  "alone_ms": 995.7382643358998,
+  "first": {
+   "dateparser-strict": {
+    "routed": 51,
+    "share": 0.2562814070351759,
+    "alone_on_routed_ms": 1180.5313635781845,
+    "alone_on_kept_ms": 932.0595612186258,
+    "ratio": 1.1855840092331202,
+    "diff_ms": 184.7930992422847,
+    "diff_ci": [
+     39.014737468162025,
+     351.40957997133444
+    ],
+    "in_cascade_on_routed_ms": 1221.9107462727811,
+    "parser_ms": 21.43046229518482,
+    "end_to_end_ms": 335.124962289242,
+    "composed_mean_ms": 276.6196657179531,
+    "composed_routed_ms": 323.97870120215674
+   },
+   "dateparser": {
+    "routed": 32,
+    "share": 0.16080402010050251,
+    "alone_on_routed_ms": 1286.9132517662365,
+    "alone_on_kept_ms": 939.94425476841,
+    "ratio": 1.2924212093270653,
+    "diff_ms": 291.1749874303367,
+    "diff_ci": [
+     76.05591193094904,
+     540.0494642246357
+    ],
+    "in_cascade_on_routed_ms": 1318.4807565157826,
+    "parser_ms": 16.039347821313083,
+    "end_to_end_ms": 228.58907285452955,
+    "composed_mean_ms": 176.1580636944226,
+    "composed_routed_ms": 222.980172225934
+   },
+   "dateutil-fuzzy": {
+    "routed": 61,
+    "share": 0.3065326633165829,
+    "alone_on_routed_ms": 1114.80252559251,
+    "alone_on_kept_ms": 943.1084097224706,
+    "ratio": 1.1195738534121908,
+    "diff_ms": 119.06426125661017,
+    "diff_ci": [
+     -6.625496456430255,
+     268.90683801398893
+    ],
+    "in_cascade_on_routed_ms": 1075.1383518113098,
+    "parser_ms": 0.05685193195059222,
+    "end_to_end_ms": 329.72937588341273,
+    "composed_mean_ms": 305.28315406506556,
+    "composed_routed_ms": 341.7802391738757
+   }
+  }
+ },
+ "qwen4b-table": {
+  "n": 200,
+  "not_timed": [],
+  "alone_ms": 221.62302127690054,
+  "first": {
+   "dateparser-strict": {
+    "routed": 51,
+    "share": 0.255,
+    "alone_on_routed_ms": 203.4473849332654,
+    "alone_on_kept_ms": 227.8442122401582,
+    "ratio": 0.91798850029697,
+    "diff_ms": -18.175636343635148,
+    "diff_ci": [
+     -35.801552051984174,
+     -1.592149089122472
+    ],
+    "in_cascade_on_routed_ms": 202.74599979165941,
+    "parser_ms": 21.330594893661328,
+    "end_to_end_ms": 74.34166306629777,
+    "composed_mean_ms": 77.84446531927097,
+    "composed_routed_ms": 73.209678051644
+   },
+   "dateparser": {
+    "routed": 32,
+    "share": 0.16,
+    "alone_on_routed_ms": 236.25880389590748,
+    "alone_on_kept_ms": 218.83525315899448,
+    "ratio": 1.0660390898683791,
+    "diff_ms": 14.635782619006932,
+    "diff_ci": [
+     5.023955923388712,
+     24.160916217806516
+    ],
+    "in_cascade_on_routed_ms": 235.57134762450005,
+    "parser_ms": 15.966367842629552,
+    "end_to_end_ms": 54.62773546692915,
+    "composed_mean_ms": 51.42605124693364,
+    "composed_routed_ms": 53.76777646597475
+   },
+   "dateutil-fuzzy": {
+    "routed": 61,
+    "share": 0.305,
+    "alone_on_routed_ms": 228.78162098903454,
+    "alone_on_kept_ms": 218.48147751833815,
+    "ratio": 1.032300794704851,
+    "diff_ms": 7.1585997121339915,
+    "diff_ci": [
+     -6.026106790857028,
+     18.91976566135989
+    ],
+    "in_cascade_on_routed_ms": 228.96143646345885,
+    "parser_ms": 0.05682957242242992,
+    "end_to_end_ms": 69.9273124319734,
+    "composed_mean_ms": 67.6518510618771,
+    "composed_routed_ms": 69.83522397407796
+   }
+  }
+ },
+ "qwen4b-conv": {
+  "n": 200,
+  "not_timed": [],
+  "alone_ms": 207.89745780813973,
+  "first": {
+   "dateparser-strict": {
+    "routed": 51,
+    "share": 0.255,
+    "alone_on_routed_ms": 158.5031662994594,
+    "alone_on_kept_ms": 224.80422872721823,
+    "ratio": 0.7624103150204734,
+    "diff_ms": -49.39429150868034,
+    "diff_ci": [
+     -76.66558519673453,
+     -22.661198576941956
+    ],
+    "in_cascade_on_routed_ms": 156.99829651024558,
+    "parser_ms": 21.330594893661328,
+    "end_to_end_ms": 62.41846172371879,
+    "composed_mean_ms": 74.34444663473695,
+    "composed_routed_ms": 61.748902300023474
+   },
+   "dateparser": {
+    "routed": 32,
+    "share": 0.16,
+    "alone_on_routed_ms": 220.44799473587773,
+    "alone_on_kept_ms": 205.50687934571346,
+    "ratio": 1.0603688811785297,
+    "diff_ms": 12.550536927737994,
+    "diff_ci": [
+     -8.582981038780417,
+     29.793659311399097
+    ],
+    "in_cascade_on_routed_ms": 219.04026094489382,
+    "parser_ms": 15.966367842629552,
+    "end_to_end_ms": 51.91994682769291,
+    "composed_mean_ms": 49.22996109193191,
+    "composed_routed_ms": 51.23804700036999
+   },
+   "dateutil-fuzzy": {
+    "routed": 61,
+    "share": 0.305,
+    "alone_on_routed_ms": 208.88064570198233,
+    "alone_on_kept_ms": 207.46598686192104,
+    "ratio": 1.0047291963269216,
+    "diff_ms": 0.9831878938425973,
+    "diff_ci": [
+     -18.026964512460893,
+     18.06043914733951
+    ],
+    "in_cascade_on_routed_ms": 208.47316123316156,
+    "parser_ms": 0.05682957242242992,
+    "end_to_end_ms": 63.67529560578987,
+    "composed_mean_ms": 63.46555420390505,
+    "composed_routed_ms": 63.76542651152704
+   }
+  }
+ }
+}

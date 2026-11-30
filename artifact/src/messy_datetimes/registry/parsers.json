@@ -100,7 +100,7 @@
   },
   {
    "name": "dateutil-best_effort",
-   "label": "dateutil 2.9.0, best effort (merged with dateutil in the tables)",
+   "label": "dateutil 2.9.0, best effort",
    "library": "python-dateutil",
    "version": "2.9.0.post0",
    "runtime": "python",
@@ -117,7 +117,7 @@
   },
   {
    "name": "dateutil-best_effort_fuzzy",
-   "label": "dateutil 2.9.0, fuzzy, best effort (merged with dateutil fuzzy in the tables)",
+   "label": "dateutil 2.9.0, fuzzy, best effort",
    "library": "python-dateutil",
    "version": "2.9.0.post0",
    "runtime": "python",

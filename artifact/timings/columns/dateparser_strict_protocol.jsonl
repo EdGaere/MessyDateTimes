@@ -1,0 +1,43 @@
+{"event": "load", "loadavg": "0.03 0.02 0.13 2/743 1368425"}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 13.078510358929634, "strings_per_s": 76.46130733208683, "ms_per_string": 13.078510358929634}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 16.67764085298404, "strings_per_s": 59.96051892561743, "ms_per_string": 16.67764085298404}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 15.372971455100924, "strings_per_s": 65.04923286435876, "ms_per_string": 15.372971455100924}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 15.017907089088112, "strings_per_s": 66.58717450227081, "ms_per_string": 15.017907089088112}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 16.666608907980844, "strings_per_s": 60.00020793198955, "ms_per_string": 16.666608907980844}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 18.94328200898599, "strings_per_s": 52.789162908815754, "ms_per_string": 18.94328200898599}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 18.84639765706379, "strings_per_s": 53.060538050633326, "ms_per_string": 18.84639765706379}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 16.72733820194844, "strings_per_s": 59.7823746926763, "ms_per_string": 16.72733820194844}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 16.107560520991683, "strings_per_s": 62.0826473814443, "ms_per_string": 16.107560520991683}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 17.361512640025467, "strings_per_s": 57.59866785423906, "ms_per_string": 17.361512640025467}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 30.663904297049157, "strings_per_s": 32.61163321906897, "ms_per_string": 30.663904297049157}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 30.683988054981455, "strings_per_s": 32.59028774904157, "ms_per_string": 30.683988054981455}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 25.974306558957323, "strings_per_s": 38.49958410747819, "ms_per_string": 25.974306558957323}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 29.35759702604264, "strings_per_s": 34.06273337401956, "ms_per_string": 29.35759702604264}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 33.11491596698761, "strings_per_s": 30.1978721913987, "ms_per_string": 33.11491596698761}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 30.476716800942086, "strings_per_s": 32.811933336896985, "ms_per_string": 30.476716800942086}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 31.81805015995633, "strings_per_s": 31.428701475193492, "ms_per_string": 31.81805015995633}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 32.32581621489953, "strings_per_s": 30.93502708027779, "ms_per_string": 32.32581621489953}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 26.819912638049573, "strings_per_s": 37.285729207830975, "ms_per_string": 26.819912638049573}
+{"parser": "dateparser-strict", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 29.162285148981027, "strings_per_s": 34.290865578308136, "ms_per_string": 29.162285148981027}
+{"event": "load", "loadavg": "1.00 1.04 0.68 1/744 1369659"}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 5.577061436022632, "strings_per_s": 179.3058963885407, "ms_per_string": 5.577061436022632}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 7.458707335055806, "strings_per_s": 134.0714892110079, "ms_per_string": 7.458707335055806}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 7.934702548081987, "strings_per_s": 126.02866886821418, "ms_per_string": 7.934702548081987}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 7.3119700939860195, "strings_per_s": 136.76204732052778, "ms_per_string": 7.3119700939860195}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 7.471094192005694, "strings_per_s": 133.8492025799958, "ms_per_string": 7.471094192005694}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 11.659946545027196, "strings_per_s": 85.76368649189786, "ms_per_string": 11.659946545027196}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 8.915295212063938, "strings_per_s": 112.16678485832155, "ms_per_string": 8.915295212063938}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 7.81644707499072, "strings_per_s": 127.9353637792254, "ms_per_string": 7.81644707499072}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 8.021494857035577, "strings_per_s": 124.66504284085022, "ms_per_string": 8.021494857035577}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 9.149784593028016, "strings_per_s": 109.29219041527855, "ms_per_string": 9.149784593028016}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 21.99921149900183, "strings_per_s": 45.456174647231016, "ms_per_string": 21.99921149900183}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 20.00253995100502, "strings_per_s": 49.99365092880394, "ms_per_string": 20.00253995100502}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 17.978663627058268, "strings_per_s": 55.62148671022349, "ms_per_string": 17.978663627058268}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 20.716540550929494, "strings_per_s": 48.270607611420566, "ms_per_string": 20.716540550929494}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 24.174843920976855, "strings_per_s": 41.36531359907916, "ms_per_string": 24.174843920976855}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 20.980948042939417, "strings_per_s": 47.66228856548375, "ms_per_string": 20.980948042939417}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 24.333288628957234, "strings_per_s": 41.09596591107601, "ms_per_string": 24.333288628957234}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 23.80463090306148, "strings_per_s": 42.00863286107038, "ms_per_string": 23.80463090306148}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 16.724747197935358, "strings_per_s": 59.79163620024393, "ms_per_string": 16.724747197935358}
+{"parser": "dateparser-null", "runtime": "python", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 22.274534316034988, "strings_per_s": 44.89431679297197, "ms_per_string": 22.274534316034988}
+E3_DONE

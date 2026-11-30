@@ -1,0 +1,21 @@
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":1,"strings":1000,"total_s":0.029457130000000005,"strings_per_s":33947.63848345035,"ms_per_string":0.029457130000000005}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":2,"strings":1000,"total_s":0.03306958500000002,"strings_per_s":30239.266685687147,"ms_per_string":0.03306958500000002}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":3,"strings":1000,"total_s":0.027710458000000018,"strings_per_s":36087.458388453895,"ms_per_string":0.027710458000000018}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":4,"strings":1000,"total_s":0.029068960000000005,"strings_per_s":34400.955520940544,"ms_per_string":0.029068960000000005}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":5,"strings":1000,"total_s":0.026050725999999996,"strings_per_s":38386.64611496816,"ms_per_string":0.026050725999999996}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":6,"strings":1000,"total_s":0.02201108000000005,"strings_per_s":45431.66441628478,"ms_per_string":0.02201108000000005}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":7,"strings":1000,"total_s":0.03142551399999997,"strings_per_s":31821.27744990905,"ms_per_string":0.03142551399999997}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":8,"strings":1000,"total_s":0.027782987999999988,"strings_per_s":35993.24881830566,"ms_per_string":0.027782987999999988}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":9,"strings":1000,"total_s":0.029840731000000006,"strings_per_s":33511.243407542526,"ms_per_string":0.029840731000000006}
+{"parser":"chrononode-null","runtime":"node","workers":1,"batch":"row","rep":10,"strings":1000,"total_s":0.03628967,"strings_per_s":27556.051074589544,"ms_per_string":0.03628967}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 1, "strings": 1000, "total_s": 0.726066, "strings_per_s": 1377.285, "ms_per_string": 0.726066}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 2, "strings": 1000, "total_s": 0.557329, "strings_per_s": 1794.272, "ms_per_string": 0.557329}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 3, "strings": 1000, "total_s": 0.487904, "strings_per_s": 2049.585, "ms_per_string": 0.487904}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 4, "strings": 1000, "total_s": 0.387968, "strings_per_s": 2577.532, "ms_per_string": 0.387968}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 5, "strings": 1000, "total_s": 0.357101, "strings_per_s": 2800.331, "ms_per_string": 0.357101}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 6, "strings": 1000, "total_s": 0.338033, "strings_per_s": 2958.292, "ms_per_string": 0.338033}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 7, "strings": 1000, "total_s": 0.376924, "strings_per_s": 2653.056, "ms_per_string": 0.376924}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 8, "strings": 1000, "total_s": 0.460956, "strings_per_s": 2169.407, "ms_per_string": 0.460956}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 9, "strings": 1000, "total_s": 0.289611, "strings_per_s": 3452.912, "ms_per_string": 0.289611}
+{"parser": "natty-null", "runtime": "jvm", "workers": 1, "batch": "row", "rep": 10, "strings": 1000, "total_s": 0.317855, "strings_per_s": 3146.089, "ms_per_string": 0.317855}
+E5T_DONE

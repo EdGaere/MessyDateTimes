@@ -66,6 +66,11 @@ jobs:
             docker run --rm -v "$PWD:/work" messydatetimes:test run --system $c --tier /work/tiny.jsonl --out /work/a_$c.jsonl
             cat a_$c.jsonl
           done
+          # as a user the image does not know (docker run --user): PostgreSQL and MySQL start their servers
+          mkdir -p u && chmod 777 u
+          for c in postgres-mdy mysql-cast dateparser-strict; do
+            docker run --rm --user 12345:12345 -v "$PWD:/in:ro" -v "$PWD/u:/work" messydatetimes:test run --system $c --tier /in/tiny.jsonl --out /work/a_$c.jsonl
+          done
           # the versions of the paper's main results table, and the defaults of `sample` redraw silver
           docker run --rm --entrypoint python messydatetimes:test -c "import sqlite3; assert sqlite3.sqlite_version == '3.54.1'"
           docker run --rm --entrypoint /usr/lib/postgresql/18/bin/postgres messydatetimes:test --version | grep -F ' 18.6 '

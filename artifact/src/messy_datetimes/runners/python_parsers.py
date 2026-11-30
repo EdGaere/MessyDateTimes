@@ -293,7 +293,25 @@ def _postgres_dsn() -> str:
     pre = ["runuser", "-u", "postgres", "--"] if root else []
     if root:
         shutil.chown(d, "postgres")
-    run = lambda *c: subprocess.run(pre + list(c), check=True, capture_output=True, text=True)
+    env = dict(os.environ)
+    wrapper = os.environ.get("MESSY_DATETIMES_NSS_WRAPPER")
+    if not root and wrapper:
+        import pwd
+        try:
+            pwd.getpwuid(os.geteuid())
+        except KeyError:                      # docker run --user: initdb and postgres look the user up by name
+            for name, line in (("passwd", f"reviewer:x:{os.geteuid()}:{os.getegid()}::{d}:/bin/sh"),
+                               ("group", f"reviewer:x:{os.getegid()}:")):
+                with open(os.path.join(d, name), "w") as f:
+                    f.write(line + "\n")
+            env.update(LD_PRELOAD=wrapper, NSS_WRAPPER_PASSWD=os.path.join(d, "passwd"),
+                       NSS_WRAPPER_GROUP=os.path.join(d, "group"))
+
+    def run(*c):
+        try:
+            subprocess.run(pre + list(c), check=True, capture_output=True, text=True, env=env)
+        except subprocess.CalledProcessError as e:
+            raise SystemExit(f"postgres-*: {os.path.basename(c[0])} failed: {(e.stderr or e.stdout).strip()[-500:]}")
     run(os.path.join(bin_, "initdb"), "-D", os.path.join(d, "data"), "-A", "trust", "-E", "UTF8", "--locale=C",
         *(["-U", "postgres"]))
     run(os.path.join(bin_, "pg_ctl"), "-D", os.path.join(d, "data"), "-w", "-l", os.path.join(d, "log"),
@@ -301,7 +319,7 @@ def _postgres_dsn() -> str:
 
     def stop():
         subprocess.run(pre + [os.path.join(bin_, "pg_ctl"), "-D", os.path.join(d, "data"), "-m", "immediate", "stop"],
-                       capture_output=True)
+                       capture_output=True, env=env)
         shutil.rmtree(d, ignore_errors=True)
     atexit.register(stop)
     _PG["dsn"] = f"host={d} user=postgres dbname=postgres"
