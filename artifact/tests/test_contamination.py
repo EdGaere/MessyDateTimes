@@ -35,16 +35,40 @@ def test_the_paper_answers_give_the_paper_numbers(tmp_path):
     assert len(s) == 31
     pct = lambda x: round(100 * x, 1)
     rule = {k: v for k, v in s.items() if "__" not in k}
-    assert pct(max(abs(v["shift"]) for v in rule.values())) == 1.1                     # the paper: at most 1.1 points
+    assert pct(max(abs(v["shift"]) for v in rule.values())) == 1.4                     # the paper: at most 1.4 points
     haiku = s["anthropic-claude-5.5-haiku__direct1_conv"]
-    assert (pct(haiku["original"]), pct(haiku["rewritten"])) == (99.7, 99.7)
+    assert (pct(haiku["original"]), pct(haiku["rewritten"])) == (99.5, 99.7)
     top = ["anthropic-claude-5.5-haiku__direct1_conv", "openai-gpt-5.4-mini__direct2",
            "vllm-qwen3_4b_it_greedy_nothink__direct2", "vllm-qwen3_14b_it_greedy_nothink__cot_fs1"]
-    assert pct(max(abs(s[k]["shift"]) for k in top)) == 0.5                             # the four strongest models
+    assert pct(max(abs(s[k]["shift"]) for k in top)) == 0.8                             # the four strongest models
+    assert min(s[k]["shift"] for k in top) > -0.0015                                   # the worst drop: 0.1 points
     other = {k: v for k, v in s.items() if k.startswith("vllm-") and k not in top}
-    assert len(other) == 10 and sum(abs(v["shift"]) > 0.05 for v in other.values()) == 6
+    assert len(other) == 10 and sum(abs(v["shift"]) > 0.05 for v in other.values()) == 5
     assert round(100 * max(abs(v["shift"]) for v in other.values())) == 17
-    assert (pct(s["chrononode-null"]["original"]), pct(s["natty-null"]["original"])) == (74.0, 60.1)  # inferred-hour adapters
+    assert (pct(s["chrononode-null"]["original"]), pct(s["natty-null"]["original"])) == (71.0, 56.9)  # inferred-hour adapters
+
+
+@needs_files
+def test_the_published_rewrites_are_left_out(tmp_path):
+    """1.0.18: 311 rewritten strings are in the benchmark (bronze); their rows leave both samples, --all keeps them"""
+    from messy_datetimes.verbs.contamination import published_rewrites, sample
+    out = published_rewrites()
+    assert len(out) == 311
+    for tier in ("contamination-original", "contamination-rewritten"):
+        rows = sample(tier, None)
+        assert not out & {r["id"] for r in rows} and len(rows) == 5193 - 311
+        scored = [r for r in rows if not r["excluded"]]
+        assert len(scored) == 4771 and sum(r["score_weight"] for r in scored) == approx(1)
+    squeeze = lambda t: " ".join(t.split())
+    rewritten = {r["id"]: squeeze(r["input"]) for r in read_tier("contamination-rewritten")}
+    benchmark = {squeeze(r["input"]) for t in ("gold", "silver", "bronze") for r in read_tier(t)}
+    assert {i for i, t in rewritten.items() if t in benchmark} <= out
+    assert not {t for i, t in rewritten.items() if i not in out} & benchmark
+    j = tmp_path / "all.json"
+    assert main(["contamination", "--answers", "paper", "--all", "--json", str(j)]) == 0
+    s = json.load(open(j))["systems"]
+    rule = {k: v for k, v in s.items() if "__" not in k}
+    assert round(100 * max(abs(v["shift"]) for v in rule.values()), 1) == 1.1               # 1.0.17's figure
 
 
 @needs_files

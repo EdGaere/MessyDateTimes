@@ -54,7 +54,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | `transduce` | Have a language model answer a column's k values in one prompt (transduction) | `--tier --system --plan` | `transduce --tier columns_seed20261101.jsonl.gz --system qwen3-4b` |
 | `infer` | Run a deterministic inferrer per column and k (format once, parse many) | `--system --tier --k --cell` | `infer --system duckdb --tier columns_seed20261101.jsonl.gz` |
 | `coverage` | Recompute the coverage of public tabular files by the web pool from stored counts | `--rule --boot --out` | `coverage --rule A` |
-| `contamination` | Score answers on the original and the rewritten contamination samples (section 'Contamination analysis'; below: "The contamination check") | `--answers paper --original --rewritten --system --json` | `contamination --answers paper` |
+| `contamination` | Score answers on the original and the rewritten contamination samples (section 'Contamination analysis'; below: "The contamination check") | `--answers paper --original --rewritten --system --all --json` | `contamination --answers paper` |
 | `ambiguous` | What the parsers answer on the order-ambiguous dates the filter removes, scored apart (section 'Order-ambiguous dates') | `--pool --out --systems --records --seed --model --reasoning --base-url` | `ambiguous --pool pool/ --out ambiguous/` |
 | *Rebuild* | | | |
 | `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (section 'Record filtering') | `--release --out` | `scan --release 2024-12` |
@@ -65,7 +65,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 
 ## The paper's tables, one by one
 
-`mdt` stands for `docker run --rm -v "$PWD/data:/data" -v "$PWD/out:/work" ghcr.io/edgaere/messydatetimes:1.0.17`.
+`mdt` stands for `docker run --rm -v "$PWD/data:/data" -v "$PWD/out:/work" ghcr.io/edgaere/messydatetimes:1.0.18`.
 
 | Paper | Command | What it gives |
 |---|---|---|
@@ -1268,15 +1268,21 @@ library only, 2 s per call) and is repaired once on an exception. `infer` runs s
 
 ## The contamination check
 
-WDC is web data a language model may have been trained on. Each parsing string of an earlier family sample (5,193
-strings) is rewritten with another date in exactly its own surface form, so that `Πέμπτη, 12 Σεπτεμβρίου 2024 14:11`
-becomes `Κυριακή, 11 Απριλίου 2032 14:11`, a value no one has published. The two samples are the tiers
+WDC is web data a language model may have been trained on. Each parsing string of a first draw of the family sample
+(5,193 strings, 5,082 scored) is rewritten with another date in exactly its own surface form, so that
+`Sunday, June 25, 2023 - 04:26` becomes `Monday, April 21, 2031 - 04:26`. The rewrite draws a random date (1995 to 2034)
+and was not checked against the pool when it was made: 311 rewritten strings are in the bronze tier (one of them in
+silver, none in gold), so they were published, and 27.6% of the score weight sits on them. Since 1.0.18 their rows are
+left out of both samples, which leaves 4,771 scored strings; `--all` keeps them
+(`src/messy_datetimes/data/contamination_in_benchmark.json`, made by `tools/make_contamination_overlap.py`). Whether a
+rewritten string was published outside this benchmark is not known. The two samples are the tiers
 `contamination-original` and `contamination-rewritten` (benchmark/, the same ids: a row and its rewrite pair by id);
 a rewritten string carries the first reader's reading of it as its label and the original string as `orig_input`.
 `contamination` scores a system's answers on both, as `score` scores a tier, on the parsing task:
 
 ```
 messy-datetimes contamination --answers paper                      # the paper's 31 systems
+messy-datetimes contamination --answers paper --all                # the 311 published rewrites kept
 messy-datetimes run --system dateparser-null --tier contamination-original --out orig.jsonl
 messy-datetimes run --system dateparser-null --tier contamination-rewritten --out rewr.jsonl
 messy-datetimes contamination --original orig.jsonl --rewritten rewr.jsonl
@@ -1284,10 +1290,10 @@ messy-datetimes contamination --original orig.jsonl --rewritten rewr.jsonl
 
 The paper's answers on both samples ship in benchmark/ (`messy_datetimes_answers_contamination_*.jsonl.gz`), the
 systems of its contamination check: the rule-based parsers, a control whose accuracy the rewrite should not move (at
-most 1.1 points), and the language models, among them the four strongest (at most 0.5 points). chrono-node and Natty
+most 1.4 points; 1.1 with `--all`), and the language models, among them the four strongest (at most 0.8 points, the
+worst drop 0.1; 0.5 with `--all`). chrono-node and Natty
 answer with the inferred-hour adapters, as on silver. The scores apply the zone-abbreviation rule of every other tier;
-the paper's own scorer, run without it on these samples, differs by at most 0.05 points (dateparser) and prints the
-same figures.
+the paper's own scorer, run without it on all the rows (`--all`), differs by at most 0.05 points (dateparser).
 
 ## Rebuilding the benchmark
 
