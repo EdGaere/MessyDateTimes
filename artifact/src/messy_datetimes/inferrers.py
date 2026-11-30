@@ -110,7 +110,28 @@ class Inferrer:
         raise NotImplementedError
 
 
-class HiDateinfer(Inferrer):
+class PaperZone(Inferrer):
+    """an inferrer whose answers depend on the process's local time zone: it runs in the paper's, wherever it runs"""
+
+    def __enter__(self):
+        from messy_datetimes.runners.parsers import set_local_zone
+        self.tz_before = os.environ.get("TZ")
+        set_local_zone(PAPER_TZ)
+        return super().__enter__()
+
+    def __exit__(self, *exc):
+        import time
+        if self.tz_before is None:
+            os.environ.pop("TZ", None)
+        else:
+            os.environ["TZ"] = self.tz_before
+        time.tzset()
+        super().__exit__(*exc)
+
+
+class HiDateinfer(PaperZone):
+    """strptime's %Z reads the local zone's names only (CET and CEST in the paper's zone)"""
+
     def versions(self):
         from importlib.metadata import version
         return {"hi-dateinfer": version("hi-dateinfer")}
@@ -245,7 +266,7 @@ class DuckDB(Inferrer):
                        "timestamp_format": timestamp_format, "raised": error, "parse_s_column": t2 - t1})
 
 
-class PerValue(Inferrer):
+class PerValue(PaperZone):
     """a per-value parser of the paper (PER_VALUE): each held-out string read once, its answer and time reused at every k"""
 
     def __init__(self, system):
@@ -256,22 +277,11 @@ class PerValue(Inferrer):
     def __enter__(self):
         from zoneinfo import ZoneInfo
         from messy_datetimes.runners import python_parsers
-        from messy_datetimes.runners.parsers import set_local_zone
-        self.tz_before = os.environ.get("TZ")
-        set_local_zone(PAPER_TZ)
+        super().__enter__()
         now = datetime.fromtimestamp(PAPER_NOW_MS / 1000, ZoneInfo(PAPER_TZ)).replace(tzinfo=None)
         self.f = python_parsers.make(self.config, now)
         self.f("2026-10-18")                                    # untimed: loads the language data
-        return super().__enter__()
-
-    def __exit__(self, *exc):
-        import time
-        if self.tz_before is None:
-            os.environ.pop("TZ", None)
-        else:
-            os.environ["TZ"] = self.tz_before
-        time.tzset()
-        super().__exit__(*exc)
+        return self
 
     def versions(self):
         from importlib.metadata import version

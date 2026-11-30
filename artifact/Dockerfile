@@ -58,6 +58,14 @@ RUN micromamba create -y -q -p /opt/r -c conda-forge --override-channels \
  && rm -rf /opt/r/x86_64-conda-linux-gnu /opt/r/libexec/gcc /opt/r/lib/gcc /opt/r/share/doc /opt/r/share/man \
  && /opt/r/bin/Rscript -e 'library(lubridate); stopifnot(packageVersion("lubridate") == "1.9.5")'
 
+# ---- SQLite 3.54.1, the version the paper ran (bookworm ships 3.40.1): built from the checksummed source; the
+#      interpreter's sqlite3 module links libsqlite3.so.0, found first in /usr/local/lib ----
+FROM python:3.12.15-slim-bookworm AS sqlite
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev make
+ADD --checksum=sha256:926ef8d3eab93fbf6e06011901273eec076b25594a4e1cdadd50c987f4f6d64e https://www.sqlite.org/2026/sqlite-autoconf-3540100.tar.gz /tmp/sqlite.tar.gz
+RUN mkdir /tmp/sqlite && tar xzf /tmp/sqlite.tar.gz -C /tmp/sqlite --strip-components=1 && cd /tmp/sqlite \
+ && ./configure --prefix=/opt/sqlite --disable-static && make -j2 && make install
+
 # ---- the container ----
 FROM python:3.12.15-slim-bookworm
 COPY --from=eclipse-temurin:21.0.12.1_1-jre-noble /opt/java/openjdk /opt/java/openjdk
@@ -67,6 +75,7 @@ COPY --from=node /opt/node/node_modules /opt/node/node_modules
 COPY --from=dataprep /opt/python /opt/python
 COPY --from=dataprep /opt/dataprep /opt/dataprep
 COPY --from=rlang /opt/r /opt/r
+COPY --from=sqlite /opt/sqlite/lib/ /usr/local/lib/
 COPY docker/parsers-requirements.txt docker/inferrers-requirements.txt /tmp/
 COPY pyproject.toml README.md /src/
 COPY src /src/src
@@ -78,13 +87,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certifi
  && install -d /usr/share/postgresql-common/pgdg \
  && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
  && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
- && apt-get update && apt-get install -y --no-install-recommends postgresql-18 libaio1 libnuma1 xz-utils \
+ && apt-get update && apt-get install -y --no-install-recommends postgresql-18=18.6-1.pgdg12+2 postgresql-client-18=18.6-1.pgdg12+2 libaio1 libnuma1 xz-utils \
  && curl -fsSL -o /tmp/mysql.tar.xz https://cdn.mysql.com/Downloads/MySQL-8.4/mysql-8.4.11-linux-glibc2.28-x86_64-minimal.tar.xz \
  && mkdir -p /opt/mysql && tar -xJf /tmp/mysql.tar.xz -C /opt/mysql --strip-components=1 \
  && rm -rf /tmp/mysql.tar.xz /opt/mysql/mysql-test /opt/mysql/man /opt/mysql/docs /var/lib/apt/lists/* \
  && /opt/mysql/bin/mysqld --version \
  && pip install --no-cache-dir -r /tmp/parsers-requirements.txt -r /tmp/inferrers-requirements.txt \
  && pip install --no-cache-dir "/src[rebuild,models,parsers,inferrers]" \
+ && ldconfig && python -c "import sqlite3; assert sqlite3.sqlite_version == '3.54.1', sqlite3.sqlite_version" \
  && rm -rf /src /tmp/*.txt
 ENV MESSY_DATETIMES_DATA=/data \
     MESSY_DATETIMES_JAVA=/opt/java/openjdk/bin/java \

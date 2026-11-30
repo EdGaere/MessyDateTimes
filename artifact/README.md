@@ -1,6 +1,6 @@
 # MESSY DATETIMES: the container
 
-`messy-datetimes <verb>`, the twelve verbs of the paper's container table: inspect the systems and the comparator,
+`messy-datetimes <verb>`, the nineteen verbs of the paper's container table: inspect the systems and the comparator,
 reproduce the paper's scores on the released tiers (gold and silver are fixed files, in ../benchmark), draw stratified
 samples, or rebuild bronze and silver from a WDC release. The tiers, their fields and the rules over the readings are
 described in [../benchmark/README.md](../benchmark/README.md).
@@ -35,7 +35,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | *Inspect* | | | |
 | `parsers` | List the 27 parser configurations and their settings | `--show` | `parsers --show dateparser-strict` |
 | `models` | List the 15 language models: one line per row of the paper's main results table (thinking setting, prompt, scores); `--show` gives every setting of one model | `--show` | `models --show phi-4-mini` |
-| `prompts` | Print the eight prompts verbatim, and the two prompts of the construction (the filter's questionnaire, the reader's labelling instructions) | `--show` | `prompts --show direct2`, `prompts --show questionnaire` |
+| `prompts` | Print every prompt verbatim: those of the language models, of the parser generation (induction) and of the construction (the filter's questionnaire, the reader's labelling instructions) | `--show` | `prompts --show direct2`, `prompts --show questionnaire` |
 | `compare` | Compare one answer with one reference (the regex comparator) | reference, answer | `compare 2024-10-30 "2024-10-30 00:00"` |
 | *Reproduce* | | | |
 | `run` | Run a system over a tier, timing each value | `--system --tier --prompt --base-url` | `run --system dateparser --tier silver` |
@@ -43,7 +43,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | `sample` | Draw a stratified sample; the defaults redraw silver | `--by --per-stratum --seed` | `sample --by language --seed 7` |
 | `cascade` | Compose a parser followed by a language model from their answers (section 'Cascades') | `--tier --answers --first --second --boot --bare-time-filter` | `cascade --tier silver --answers paper` |
 | `batch` | Run and score in-prompt batching, k values per prompt (below: "Batching values in the prompt") | `--tier --answers --system --k --composition` | `batch --tier silver --answers paper` |
-| `columns` | Draw the column tier: columns of m formats, prompt and held-out strings | `--m --scope --seed --columns` | `columns` |
+| `columns` | Draw the column tier: columns of m formats, prompt and held-out strings; the defaults write the paper's tier | `--m --scope --seed --columns --redraw` | `columns` |
 | `generate` | Have a language model write a parser per column and k (induction) | `--tier --system --plan --host` | `generate --tier columns_seed20261101.jsonl.gz --system claude-haiku-5.5` |
 | `transduce` | Have a language model answer a column's k values in one prompt (transduction) | `--tier --system --plan` | `transduce --tier columns_seed20261101.jsonl.gz --system qwen3-4b` |
 | `infer` | Run a deterministic inferrer per column and k (format once, parse many) | `--system --tier --k --cell` | `infer --system duckdb --tier columns_seed20261101.jsonl.gz` |
@@ -1215,7 +1215,8 @@ held-out strings. The pool records no page or host, so a column is drawn from th
 within one family or across families, up to 1,000 prompt strings and 100 held-out strings.
 
 ```
-messy-datetimes columns                                                        # the paper's tier, seed 20261101
+messy-datetimes columns                                                        # the paper's tier, seed 20261101 (28 MB)
+messy-datetimes columns --redraw                                               # its cells drawn from the released bronze
 messy-datetimes generate --tier columns_seed20261101.jsonl.gz --system claude-haiku-5.5 --host API --out functions
 messy-datetimes run --system induction:functions/claude-haiku-5.5 --tier columns_seed20261101.jsonl.gz --workers 12
 messy-datetimes infer --system duckdb --tier columns_seed20261101.jsonl.gz     # also polars, pandas, pandas-utc,
@@ -1223,6 +1224,11 @@ messy-datetimes infer --system duckdb --tier columns_seed20261101.jsonl.gz     #
 messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers answers_duckdb_columns.jsonl --boot 2000
 messy-datetimes score --tier columns_seed20261101.jsonl.gz --answers <answers> --on prompt   # the fitted k values
 ```
+
+The paper's tier was drawn on the bronze tier of 2026-11-01; the released bronze has changed since, and a draw from it
+gives 685 of the 1,080 columns. `columns` therefore writes the paper's tier as released (`messy_datetimes_columns.jsonl.gz`,
+checked against its SHA-256), and draws from the released bronze with `--redraw` or with other cells, columns or seed.
+`pandas` fills a time without a date with the day it runs, so its answers on those strings change from day to day.
 
 `score` on a column tier applies the rule of the other tiers to a string that names a zone abbreviation with more than
 one UTC offset (CDT, CST, IST, PST) and no numeric offset: the label's time under any of these offsets is correct

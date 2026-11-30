@@ -14,6 +14,8 @@ label in every tier that holds it.
 | `messy_datetimes_contamination_original.jsonl.gz` | 5,193 | the contamination check's sample (1.0.16): the parsing strings of an earlier family sample, in the tiers' layout; 5,082 scored. Ids `contamination-<row>`, shared with the rewritten sample |
 | `messy_datetimes_contamination_rewritten.jsonl.gz` | 5,193 | the same rows, each date rewritten in exactly its own surface form (`orig_input`: the original string), labelled by the first reader |
 | `messy_datetimes_answers_contamination_{original,rewritten}.jsonl.gz` | | the paper's answers of its 31 systems on the two samples (`contamination --answers paper`) |
+| `messy_datetimes_columns.jsonl.gz` | 715,549 | the paper's column tier (1.0.16): 1,080 columns of m = 1, 2, 3 or 10 formats, one row per (column, string), drawn on the bronze tier of 2026-11-01, so its labels are that tier's; `messy-datetimes columns` writes it |
+| `messy_datetimes_columns.summary.json` | | its frame and the descriptives of every cell and column |
 
 Bronze is split in four parts to keep each file under GitHub's 50 MB; the parts follow each other in bronze's order (by
 records, descending), and concatenated they are one gzip file of the whole tier:

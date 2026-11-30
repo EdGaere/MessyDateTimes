@@ -80,3 +80,14 @@ def test_construction_prompts(capsys):
     out = capsys.readouterr().out
     assert "questionnaire" in out and "reading" in out
     assert main(["prompts", "--show", "nonsense"]) == 2
+
+
+def test_every_prompt_printed_verbatim(capsys):
+    """2026-11-29: the plain verb prints every prompt (the paper's Table 9), the induction prompt and its repair turn too"""
+    from messy_datetimes import induction
+    assert main(["prompts"]) == 0
+    out = capsys.readouterr().out
+    for pid, p in load("prompts")["prompts"].items():
+        assert f"=== {pid}: " in out and p["system"] in out, pid
+    assert induction.TASK in out and "{traceback}" in out
+    assert "direct1_conv_ambiguous" in out

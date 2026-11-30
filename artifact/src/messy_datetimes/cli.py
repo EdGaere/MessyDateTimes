@@ -19,7 +19,7 @@ from messy_datetimes import __version__
 GROUPS = [
     ("Inspect", [("parsers", "List the 27 parser configurations and their settings"),
                  ("models", "List the 15 language models and their settings, one line per row of the paper's results"),
-                 ("prompts", "Print every prompt verbatim: the eight of the language models and those of the construction"),
+                 ("prompts", "Print every prompt verbatim: those of the language models, of induction and of the construction"),
                  ("compare", "Compare one answer with one reference (the paper's comparator)")]),
     ("Reproduce", [("run", "Run a system over a tier, timing each value"),
                    ("score", "Score answers on a tier or on the column tier, as the paper's section 'Scoring'"),

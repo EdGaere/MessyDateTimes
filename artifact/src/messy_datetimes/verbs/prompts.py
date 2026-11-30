@@ -3,7 +3,7 @@ prompts: the eight prompts of the paper, verbatim (section 'Language models'; re
 and the batched prompt of the in-prompt batching experiment; and the two prompts of the benchmark's construction, the
 filter's questionnaire (section 'LLM inspection', verb pool) and the reader's labelling instructions (section 'Labelling and validation', verb label).
 
-    messy-datetimes prompts                                   one line per prompt
+    messy-datetimes prompts                                   one line per prompt, then every prompt verbatim
     messy-datetimes prompts --show direct2                    its system prompt and user prompt, verbatim
     messy-datetimes prompts --show cot_fs2 --value "13-10-2025"   the request a model receives for one value
     messy-datetimes prompts --show batched --value 2019, --value "Tue, 29 Aug 2023 22:26:28 +0530"
@@ -19,7 +19,9 @@ from messy_datetimes.runners.llm import render, render_batched
 
 # the two prompts of the construction, verbatim from the code that sends them (never a copy): id -> name, verb
 CONSTRUCTION = {"questionnaire": ("The filter's questionnaire, answered once per format (section 'LLM inspection')", "pool"),
-                "reading": ("The reader's labelling instructions, first and second reader (section 'Labelling and validation')", "label")}
+                "reading": ("The reader's labelling instructions, first and second reader (section 'Labelling and validation')", "label"),
+                "induction": ("The induction prompt: a parser for one column's k values", "generate"),
+                "induction_repair": ("The repair turn of the induction prompt, after an exception", "generate")}
 
 
 def construction(pid: str, value: str = None) -> tuple:
@@ -33,6 +35,10 @@ def construction(pid: str, value: str = None) -> tuple:
         from messy_datetimes.rebuild.purity import QUESTIONNAIRE, questionnaire_request
         return QUESTIONNAIRE, (questionnaire_request(value)["messages"][1]["content"] if value is not None
                                else "String (JSON-escaped): " + _json.dumps("{string}"))
+    if pid in ("induction", "induction_repair"):
+        from messy_datetimes import induction
+        system, user = induction.render([value if value is not None else "{value 1}"] if value is not None else ["{value 1}", "{value 2}"])
+        return (system, user) if pid == "induction" else (system, induction.repair_prompt("{traceback}"))
     from messy_datetimes.rebuild.label import READING_PROMPT, user_message
     return READING_PROMPT, user_message({"input": value if value is not None else "{string}"})
 
@@ -79,7 +85,7 @@ def main(a) -> int:
         print(json.dumps(load("prompts"), ensure_ascii=False, indent=1))
         return 0
     groups = {"paper": "the eight prompts", "ablation": "ablation (Claude Haiku 5.5, second-stage subsample)",
-              "batched": "in-prompt batching"}
+              "batched": "in-prompt batching", "ambiguous": "order-ambiguous dates (verb ambiguous --model)"}
     for group, title in groups.items():
         print(f"{title}:")
         for pid, p in reg.items():
@@ -88,4 +94,13 @@ def main(a) -> int:
     print("construction of the benchmark:")
     for pid, (name, verb) in CONSTRUCTION.items():
         print(f"  {pid:16s} {name} (verb {verb})")
+    for pid, pr in reg.items():
+        if pr["group"] == "batched":
+            system, user = render_batched(["<value 1>", "<value 2>", "<value 3>"])
+        else:
+            system, user = pr["system"], pr["template"]
+        print(f"\n=== {pid}: {pr['name']}\n--- system ---\n{system}\n\n--- user ---\n{user}")
+    for pid, (name, verb) in CONSTRUCTION.items():
+        system, user = construction(pid)
+        print(f"\n=== {pid}: {name}; sent by the verb {verb}\n--- system ---\n{system}\n\n--- user ---\n{user}")
     return 0

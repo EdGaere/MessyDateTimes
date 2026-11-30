@@ -72,7 +72,7 @@ def paper_sample(a, frame):
     families = {f: ids for f, ids in frame.sampled_forms().items() if exact or f != CLEAN_ISO_FAMILY}
     t = time.time()
     if exact:
-        pi = sampling.paper_inclusion(frame)
+        pi = sampling.released_inclusion(frame)
     else:
         pis = sampling.inclusion_probabilities([[frame.forms[sk]["records"] for sk in ids] for ids in families.values()],
                                                k=a.per_stratum)

@@ -60,10 +60,24 @@ jobs:
                         '{"id": "t3", "input": "September 12, 2014"}' > tiny.jsonl
           for c in dateparser-null dateparser-strict dateutil-null fuzzydate-null duckdb-try_cast duckdb-strptime \
                    dataprep-null chrononode-null jsdate-null natty-null sutime-nodct sutime-dct heideltime-nodct \
-                   javatime-iso javatime-formats sqlite-datetime sqlite-auto mysql-cast mysql-strict; do
+                   javatime-iso javatime-formats sqlite-datetime sqlite-auto mysql-cast mysql-strict \
+                   dateutil-fuzzy dateutil-best_effort dateutil-best_effort_fuzzy postgres-mdy postgres-dmy pandas-null \
+                   pandas-dayfirst polars-null; do
             docker run --rm -v "$PWD:/work" messydatetimes:test run --system $c --tier /work/tiny.jsonl --out /work/a_$c.jsonl
             cat a_$c.jsonl
           done
+          # the versions of the paper's main results table, and the defaults of `sample` redraw silver
+          docker run --rm --entrypoint python messydatetimes:test -c "import sqlite3; assert sqlite3.sqlite_version == '3.54.1'"
+          docker run --rm --entrypoint /usr/lib/postgresql/18/bin/postgres messydatetimes:test --version | grep -F ' 18.6 '
+          docker run --rm -v "$PWD/benchmark:/data:ro" messydatetimes:test sample --check --out /tmp/silver_redrawn.jsonl.gz
+          # the defaults of `columns` write the paper's column tier; lubridate (R) and hi-dateinfer read it
+          mkdir -p cols && chmod 777 cols
+          docker run --rm -v "$PWD/benchmark:/data:ro" -v "$PWD/cols:/work" messydatetimes:test columns --out /work/c.jsonl.gz
+          zcat cols/c.jsonl.gz | sha256sum | grep -F 6d0114bb3fff0d496232417d5be860385662be4f9a92f57e95e6d6c841ad4ea5
+          for c in lubridate hi-dateinfer pandas polars duckdb; do
+            docker run --rm -v "$PWD/cols:/work" messydatetimes:test infer --system $c --tier /work/c.jsonl.gz --k 100 --limit 2 --out /work/i_$c.jsonl
+          done
+          docker run --rm messydatetimes:test prompts > prompts.txt; grep -q 'Write a Python function' prompts.txt
       # publishing redistributes the GPL-3 jars (CoreNLP, HeidelTime) unmodified (artifact/docker/THIRD_PARTY.md): on a
       # tag, the image is pushed only when the repository variable PUBLISH_IMAGE is true
       - name: push

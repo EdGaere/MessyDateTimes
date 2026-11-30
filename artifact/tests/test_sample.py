@@ -175,3 +175,11 @@ def test_floor_unseen():
     pi = {"a": 0.0, "b": 0.3, "c": 0.0}
     assert sampling.floor_unseen(pi, ["a", "b", "a"]) == 1
     assert pi == {"a": 1 / 20001, "b": 0.3, "c": 0.0}
+
+
+def test_released_inclusion_is_shipped():
+    """2026-11-29: silver's inclusion probabilities (2 million draws per family) are package data, one per drawn form"""
+    import json
+    from importlib import resources
+    pi = json.loads(resources.files("messy_datetimes").joinpath("data/sampling_pi.json").read_text())
+    assert len(pi) == 4006 and all(0 < p <= 1 for p in pi.values())

@@ -128,6 +128,18 @@ def paper_inclusion(frame: "Frame", sims: int = SIMS, seed: int = PI_SEED) -> Di
     return {sk: p for sk, p in pi.items() if sk in frame.forms and frame.forms[sk]["records"] > 0}
 
 
+def released_inclusion(frame: "Frame") -> Dict[int, float]:
+    """
+    :return: {pattern_id: pi} of the drawn forms, the probabilities silver's weights use (data/sampling_pi.json): the
+        draw repeated 2,000,000 times per family, seed 20261113 and the CRC-32 of the family's name, until every drawn
+        form has 30 hits (e7_inclusion.py, 2026-11-13). Simulating them again takes hours; they are shipped so that the
+        defaults redraw silver's weights, and paper_inclusion (20,000 repetitions) is the procedure before that day.
+    """
+    from importlib import resources
+    pi = json.loads(resources.files("messy_datetimes").joinpath("data/sampling_pi.json").read_text())
+    return {int(sk): p for sk, p in pi.items() if int(sk) in frame.forms and frame.forms[int(sk)]["records"] > 0}
+
+
 def floor_unseen(pi: Dict, drawn_units, sims: int = SIMS) -> int:
     """
     A drawn unit the simulation never drew (a draw rarer than 1 in sims) gets pi = 1 / (sims + 1): the draw itself

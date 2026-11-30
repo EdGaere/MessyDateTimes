@@ -21,6 +21,9 @@ the release `wdc-2024-12-rebuild`.
     contamination-rewritten   messy_datetimes_contamination_rewritten.jsonl.gz  the same strings, each date rewritten in
                                                                                  exactly its own surface form
 
+    column tier    messy_datetimes_columns.jsonl.gz   1,080 columns, 715,549 rows: the paper's column tier, drawn from the
+                                                      bronze tier of 2026-11-01 (verb columns), with its .summary.json
+
 A tier argument is gold, silver, bronze, contamination-original, contamination-rewritten, or the path of a file in the
 tiers' layout (a sample drawn by `sample`).
 """
@@ -58,6 +61,10 @@ TIERS = {"gold": ["messy_datetimes_gold.jsonl.gz"], "silver": ["messy_datetimes_
 # 1.0.16: the two samples of the contamination check (verb contamination), read like a tier by run and score
 TIERS.update({"contamination-original": ["messy_datetimes_contamination_original.jsonl.gz"],
               "contamination-rewritten": ["messy_datetimes_contamination_rewritten.jsonl.gz"]})
+
+# 1.0.16: the paper's column tier as drawn on 2026-11-02, and its descriptives (verb columns writes both; a draw from the
+# released bronze, which changed after 2026-11-01, gives 685 of its 1,080 columns)
+COLUMN_TIER, COLUMN_TIER_SUMMARY = "messy_datetimes_columns.jsonl.gz", "messy_datetimes_columns.summary.json"
 
 
 def data_dir(override: str = None) -> Path:

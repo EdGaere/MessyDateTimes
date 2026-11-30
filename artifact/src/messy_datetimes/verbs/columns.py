@@ -1,10 +1,15 @@
 """
-columns: draw the column tier (format once, parse many): columns of m formats, their prompt and held-out strings.
+columns: the column tier (format once, parse many): columns of m formats, their prompt and held-out strings. The defaults
+write the paper's tier, which was drawn on the bronze tier of 2026-11-01 and is released beside it; any other choice of
+cells, columns or seed, and --redraw, draw from the released bronze tier.
 
     messy-datetimes columns                              the paper's tier: m = 1 (240 columns, two seeds), m = 2,
                                                          3, 10 x scope same, any (120 columns each), and m = 1 on
                                                          formats with 1,100 usable inputs (the k = 1,000 cell);
                                                          seed 20261101
+    messy-datetimes columns --redraw                     the same cells and seed, drawn from the released bronze: its
+                                                         labels and formats changed after 2026-11-01, and 685 of the
+                                                         1,080 columns come out as in the paper's tier
     messy-datetimes columns --m 2 --scope any --seed 7   one cell, fresh uniforms
     messy-datetimes columns --m 1 --min-inputs 1100      first formats with at least 1,100 usable inputs only
 
@@ -24,6 +29,7 @@ records they represent; formats present, dominant format's share, exclusions by 
 """
 import gzip
 import json
+import shutil
 import statistics
 import sys
 import time
@@ -32,6 +38,7 @@ from pathlib import Path
 
 EPILOG = __doc__.split("\n\n", 1)[1]
 KS = (1, 10, 100, 1000)
+COLUMNS_PER_CELL = 120          # the paper's tier
 
 
 def add_arguments(p):
@@ -43,8 +50,10 @@ def add_arguments(p):
                    help="where the other formats come from: the first format's family (same) or any family (any)")
     p.add_argument("--min-inputs", type=int, help="usable inputs a first format needs (default 11, at least 11; the "
                                                   "paper's tier adds an m = 1 cell at 1,100)")
-    p.add_argument("--columns", type=int, default=120, help="columns per cell (default 120)")
+    p.add_argument("--columns", type=int, default=COLUMNS_PER_CELL, help=f"columns per cell (default {COLUMNS_PER_CELL})")
     p.add_argument("--seed", type=int, help="the seed of the draw (default 20261101, the paper's tier)")
+    p.add_argument("--redraw", action="store_true",
+                   help="draw the paper's cells from the released bronze tier instead of writing the paper's tier")
     p.add_argument("--out", help="the tier, .jsonl.gz (default columns_seed<seed>.jsonl.gz)")
     add_data_argument(p)
 
@@ -119,10 +128,32 @@ def cell_summary(frame, cols, described, min_inputs, seeds):
             "excluded_strings_share": {k: v / strs for k, v in sorted(excl_str.items())}}
 
 
+def is_paper_tier(a) -> bool:
+    """whether the arguments ask for the paper's tier: its cells, its columns per cell and its seed"""
+    from messy_datetimes import columns
+    return (not a.redraw and a.m is None and a.scope is None and a.min_inputs is None
+            and a.columns == COLUMNS_PER_CELL and a.seed in (None, columns.SEED))
+
+
+def summary_path(out: Path) -> Path:
+    return out.with_name(out.name.replace(".jsonl.gz", "") + ".summary.json")
+
+
+def write_paper_tier(out: Path, data) -> int:
+    """the paper's tier and its descriptives, as released (checked against the SHA-256 this package ships)"""
+    from messy_datetimes.tiers import COLUMN_TIER, COLUMN_TIER_SUMMARY, fetch
+    shutil.copyfile(fetch(COLUMN_TIER, data), out)
+    shutil.copyfile(fetch(COLUMN_TIER_SUMMARY, data), summary_path(out))
+    log(f"the paper's column tier (drawn on the bronze tier of 2026-11-01): {out}; descriptives: {summary_path(out)}")
+    return 0
+
+
 def main(a) -> int:
     from messy_datetimes import columns
     from messy_datetimes.tiers import read_tier
     seed = columns.SEED if a.seed is None else a.seed
+    if is_paper_tier(a):
+        return write_paper_tier(Path(a.out or f"columns_seed{seed}.jsonl.gz"), a.data)
     todo = cells(a)
     t = time.time()
     frame = columns.ColumnFrame(read_tier("bronze", a.data))
@@ -160,7 +191,6 @@ def main(a) -> int:
     with gzip.GzipFile(out, "wb", compresslevel=9, mtime=0) as g:
         for r in rows:
             g.write((json.dumps(r, ensure_ascii=False) + "\n").encode("utf-8"))
-    summary_path = out.with_name(out.name.replace(".jsonl.gz", "") + ".summary.json")
-    summary_path.write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
-    log(f"{len(drawn):,} columns, {len(rows):,} rows: {out}; descriptives: {summary_path}")
+    summary_path(out).write_text(json.dumps(summary, indent=1, ensure_ascii=False) + "\n")
+    log(f"{len(drawn):,} columns, {len(rows):,} rows: {out}; descriptives: {summary_path(out)}")
     return 0

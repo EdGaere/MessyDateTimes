@@ -147,3 +147,31 @@ def test_the_m1_cell_is_two_seeds(tmp_path, monkeypatch):
     assert all(r["held_out_count"] >= 10 for r in tier)
     assert all(sum(x["role"] == "held_out" for x in tier if x["column_id"] == r["column_id"]) == r["held_out_count"]
                for r in tier)
+
+
+def test_the_defaults_write_the_released_tier_and_redraw_draws(tmp_path, monkeypatch):
+    from messy_datetimes import tiers
+    from messy_datetimes.cli import main
+    files = {tiers.COLUMN_TIER: b"the tier", tiers.COLUMN_TIER_SUMMARY: b"{}"}
+    for name, body in files.items():
+        (tmp_path / name).write_bytes(body)
+        assert name in tiers.checksums()
+    monkeypatch.setattr("messy_datetimes.tiers.fetch", lambda name, data=None: tmp_path / name)
+    rows = synthetic_bronze()
+    monkeypatch.setattr("messy_datetimes.tiers.read_tier", lambda tier, data=None: iter(rows))
+    out = tmp_path / "c.jsonl.gz"
+    for extra in ([], ["--seed", "20261101"], ["--columns", "120"]):
+        assert main(["columns", *extra, "--out", str(out)]) == 0
+        assert out.read_bytes() == b"the tier" and (tmp_path / "c.summary.json").read_bytes() == b"{}"
+    for extra in (["--m", "1"], ["--seed", "5", "--m", "1"], ["--columns", "3", "--m", "1"], ["--redraw", "--m", "1"]):
+        assert main(["columns", *extra, "--out", str(out)]) == 0
+        assert out.read_bytes()[:2] == b"\x1f\x8b" and json.loads((tmp_path / "c.summary.json").read_text())["cells"]
+
+
+def test_is_paper_tier():
+    from argparse import Namespace
+    from messy_datetimes.verbs.columns import is_paper_tier
+    d = dict(m=None, scope=None, min_inputs=None, columns=120, seed=None, redraw=False)
+    assert is_paper_tier(Namespace(**d))
+    for change in ({"redraw": True}, {"seed": 7}, {"columns": 60}, {"m": [2]}, {"scope": ["any"]}, {"min_inputs": 1100}):
+        assert not is_paper_tier(Namespace(**{**d, **change}))

@@ -7,7 +7,9 @@ is skipped.
 """
 import gzip
 import json
+import os
 import shutil
+import time
 
 from pytest import approx, importorskip, mark, raises, skip
 
@@ -120,6 +122,16 @@ def test_hidateinfer_infers_one_strptime_format():
             ["Thu, 31 Aug 2023 10:00:00 +0000", "2023-08-31"])
     assert r.detail["format"] == "%a, %d %b %Y %H:%M:%S %z" and r.answers == ["2023-08-31T10:00:00+00:00", None]
     assert run("hi-dateinfer", DOTTED[:2], DOTTED[2:]).answers == [None]          # it reads 13.03.2021 as %d.%y.%Y
+
+
+@mark.parametrize("tz", ["UTC", "America/New_York"])
+def test_hidateinfer_reads_the_papers_zone_names_on_any_machine(tz, monkeypatch):
+    importorskip("hidateinfer")
+    monkeypatch.setenv("TZ", tz)
+    time.tzset()
+    k = ["2023-12-30CET17:03", "2022-11-25CET20:32"]
+    assert run("hi-dateinfer", k, ["2020-12-11CET10:05"]).answers == ["2020-12-11T10:05:00"]
+    assert os.environ["TZ"] == tz                                                  # put back
 
 
 def test_lubridate_trains_on_the_k_values():
