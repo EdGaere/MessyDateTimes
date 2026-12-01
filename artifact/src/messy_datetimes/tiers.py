@@ -52,8 +52,8 @@ REBUILD_2024 = ["wdc_2024-12_known_forms.jsonl.gz", "wdc_2024-12_form_ids.tsv.gz
                 "wdc_2024-12_bronze_second_readings.jsonl.gz"]
 # the paper's answers of 1.0.14: the final scoring tree (2026-11-18), with MySQL, SQLite and Qwen3 14B, chrono-node and
 # Natty after the inferred-hour fix; a release of their own, so the assets of paper-answers (1.0.0 to 1.0.2) stay valid
-RELEASE_ASSETS = {**{name: "paper-answers-1.0.14" for name in ("messy_datetimes_answers_silver.jsonl.gz",
-                                                        "messy_datetimes_answers_subsample.jsonl.gz",
+RELEASE_ASSETS = {"messy_datetimes_answers_silver.jsonl.gz": "paper-answers-1.0.19",    # 1.0.19: plus the proprietary models' prompts of 2026-12-01
+                  **{name: "paper-answers-1.0.14" for name in ("messy_datetimes_answers_subsample.jsonl.gz",
                                                         "messy_datetimes_answers_batched.jsonl.gz")},
                   "messy_datetimes_answers_columns.jsonl.gz": "paper-answers-1.0.17",    # the column tier's, 1.0.17
                   **{name: "wdc-2024-12-rebuild" for name in REBUILD_2024}}     # {asset: release tag}

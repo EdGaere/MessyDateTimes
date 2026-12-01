@@ -36,7 +36,7 @@ def test_outside_the_subsample_a_form_keeps_its_weight(monkeypatch):
 def test_the_main_table_has_the_paper_s_rows():
     rows = S.main_rows()
     assert len(rows) == 27 + 18 + 1 and sum(r["outside"] for r in rows) == 18
-    assert "anthropic-claude-5.5-haiku__direct1_full" in {r["system"] for r in rows}
+    assert "anthropic-claude-5.5-haiku__cot_fs2_full" in {r["system"] for r in rows}
     assert "vllm-qwen3_14b_it_greedy_nothink__cot_fs1" in {r["system"] for r in rows}
     ms = S.paper_timing()["ms"]
     assert all(r["system"] in ms or r["system"] == S.NO_ANSWER for r in rows if r["system"] != "sqlite-auto")

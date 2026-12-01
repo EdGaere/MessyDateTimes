@@ -1,6 +1,7 @@
 {
  "source": "timings/ (mean per value, one value at a time; a language model without the run's first request); the cascade table's inputs: cascade timing check of 200 strings, list prices of November 2026, RTX 6000 Ada at USD 0.99 per hour",
  "ms": {
+  "anthropic-claude-5.5-haiku__cot_fs2_full": 1930.0230424090678,
   "anthropic-claude-5.5-haiku__direct1_full": 1011.3438109346039,
   "chrononode-null": 0.029270684200000004,
   "dataprep-null": 18.982124223693972,
@@ -20,7 +21,9 @@
   "mysql-cast": 0.077287642005831,
   "mysql-strict": 0.08871444768738002,
   "natty-null": 0.4299747,
+  "openai-gpt-5.4-mini__cot_fs2_full": 998.6686953668127,
   "openai-gpt-5.4-mini__direct2_full": 1027.417839896437,
+  "openai-gpt-5.4-nano__cot_fs2_full": 1019.7727593466647,
   "openai-gpt-5.4-nano__direct2_full": 1057.7194196895705,
   "pandas-dayfirst": 0.22040808919118718,
   "pandas-null": 0.22010238080983982,

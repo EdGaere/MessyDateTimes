@@ -28,7 +28,7 @@ def test_every_release_asset_has_a_checksum():
 def test_the_rebuild_files_are_assets_of_the_rebuild_release():
     assert FETCHED_BY_THE_VERBS == sorted(tiers.REBUILD_2024)
     assert {tiers.RELEASE_ASSETS[name] for name in FETCHED_BY_THE_VERBS} == {"wdc-2024-12-rebuild"}
-    assert tiers.RELEASE_ASSETS["messy_datetimes_answers_silver.jsonl.gz"] == "paper-answers-1.0.14"
+    assert tiers.RELEASE_ASSETS["messy_datetimes_answers_silver.jsonl.gz"] == "paper-answers-1.0.19"
 
 
 @pytest.mark.parametrize("name, url", [

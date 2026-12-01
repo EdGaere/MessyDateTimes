@@ -24,8 +24,8 @@ def test_the_models_of_the_paper():
 
 # 1.0.15: the rows of the paper's Table 6 (make_summary_tables.py, wild_error_classes.tex): thinking setting, prompt,
 # Both, parsing, abstention; the prompt is the one with the highest Both on the second-stage subsample
-TABLE_6 = {("claude-haiku-5.5", "on"): ("direct1", 99.3, 99.3, 99.5), ("gpt-5.4-mini", "on"): ("direct2", 99.3, 99.6, 97.3),
-           ("gpt-5.4-nano", "on"): ("direct2", 94.7, 99.2, 71.3), ("phi-4-mini", "on"): ("cot", 93.3, 94.5, 87.0),
+TABLE_6 = {("claude-haiku-5.5", "on"): ("cot_fs2", 99.3, 99.2, 99.9), ("gpt-5.4-mini", "on"): ("cot_fs2", 98.7, 98.6, 99.5),
+           ("gpt-5.4-nano", "on"): ("cot_fs2", 96.9, 96.4, 99.4), ("phi-4-mini", "on"): ("cot", 93.3, 94.5, 87.0),
            ("qwen3-4b", "on"): ("fs1", 97.9, 97.5, 100.0), ("qwen3-4b", "off"): ("direct2", 97.3, 98.6, 90.5),
            ("qwen3-14b", "off"): ("cot_fs1", 97.7, 97.4, 99.4), ("gemma-3-4b", "on"): ("cot", 94.0, 94.2, 92.7),
            ("falcon3-3b", "on"): ("cot_fs1", 88.7, 87.6, 94.8), ("llama-3.2-3b", "on"): ("direct2", 94.0, 97.7, 74.9),
@@ -42,7 +42,7 @@ def test_paper_rows_are_table_6():
     assert got == TABLE_6
     for k, m in models.items():
         for r in m["paper_rows"]:
-            assert r["prompts_compared"] == (2 if m["kind"] == "proprietary" else 8), k
+            assert r["prompts_compared"] == 8, k
 
 
 def test_default_prompt_and_thinking():
@@ -50,7 +50,7 @@ def test_default_prompt_and_thinking():
     models = load("models")["models"]
     assert paper_prompt(models["qwen3-4b"]) == "fs1" and paper_prompt(models["qwen3-4b"], "off") == "direct2"
     assert paper_prompt(models["qwen3-14b"]) == "cot_fs1" and paper_prompt(models["qwen3-14b"], "off") == "cot_fs1"
-    assert paper_prompt(models["claude-haiku-5.5"], "off") == "direct1"
+    assert paper_prompt(models["claude-haiku-5.5"], "off") == "cot_fs2"
     assert paper_prompt(models["phi-4-mini"]) == "cot"
 
 

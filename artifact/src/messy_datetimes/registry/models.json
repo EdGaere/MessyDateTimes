@@ -1,5 +1,5 @@
 {
- "notes": "The language models of the paper (section 'Language models') and their settings, from the authors' harness. Every request sends a system prompt and a user prompt (prompts.json). Answers: the open models on the whole silver tier with all eight prompts; the proprietary models on the whole silver tier with two direct prompts and on the second-stage subsample (2,414 strings) with all eight. Latency (latency_ms_p50): one value at a time, the median over the first 200 strings of the first release's subsample, open models on one RTX 6000 Ada (mtec-mkt-gpu01, card 0), proprietary models as the API round trip from mtec-mkt-gpu01 (Zurich). paper_rows: the model's rows of the paper's main results table, one per thinking setting: the prompt with the highest accuracy on both parsing and abstaining (Both) on the second-stage subsample (prompt_selection_both, among prompts_compared), scored on the silver strings outside the subsample (both, parsing, abstention, %). run uses a row's prompt and thinking setting by default.",
+ "notes": "The language models of the paper (section 'Language models') and their settings, from the authors' harness. Every request sends a system prompt and a user prompt (prompts.json). Answers: the open models on the whole silver tier with all eight prompts; the proprietary models on the whole silver tier too: one direct prompt and the conventions prompt in October 2026, the other prompts on 2026-12-01; the second-stage subsample was also run with all eight in October 2026. Latency (latency_ms_p50): one value at a time, the median over the first 200 strings of the first release's subsample, open models on one RTX 6000 Ada (mtec-mkt-gpu01, card 0), proprietary models as the API round trip from mtec-mkt-gpu01 (Zurich). paper_rows: the model's rows of the paper's main results table, one per thinking setting: the prompt with the highest accuracy on both parsing and abstaining (Both) on the second-stage subsample (prompt_selection_both, among prompts_compared), scored on the silver strings outside the subsample (both, parsing, abstention, %). run uses a row's prompt and thinking setting by default.",
  "hardware": {
   "host": "mtec-mkt-gpu01",
   "cpu": "AMD EPYC 7313P 16-core",
@@ -19,12 +19,12 @@
    "paper_rows": [
     {
      "reasoning": "on",
-     "prompt": "direct1",
+     "prompt": "cot_fs2",
      "both": 99.3,
-     "parsing": 99.3,
-     "abstention": 99.5,
-     "prompt_selection_both": 99.6,
-     "prompts_compared": 2
+     "parsing": 99.2,
+     "abstention": 99.9,
+     "prompt_selection_both": 99.7,
+     "prompts_compared": 8
     }
    ],
    "request": {
@@ -44,7 +44,13 @@
    "runs": {
     "silver": [
      "direct1",
-     "direct1_conv"
+     "direct2",
+     "direct1_conv",
+     "fs1",
+     "fs2",
+     "cot",
+     "cot_fs1",
+     "cot_fs2"
     ],
     "second_stage_subsample": [
      "direct1",
@@ -59,7 +65,7 @@
      "old_fs1"
     ]
    },
-   "answers_run": "Message Batches API (run_experiment_batch.py), from mtec-mkt-gpu01",
+   "answers_run": "Message Batches API (run_experiment_batch.py), from mtec-mkt-gpu01; the prompts first run on the whole silver tier on 2026-12-01 (Batch API, same pinned model)",
    "latency_ms_p50": {
     "cot_fs2": 1879.6,
     "direct1": 827.5,
@@ -75,12 +81,12 @@
    "paper_rows": [
     {
      "reasoning": "on",
-     "prompt": "direct2",
-     "both": 99.3,
-     "parsing": 99.6,
-     "abstention": 97.3,
-     "prompt_selection_both": 98.7,
-     "prompts_compared": 2
+     "prompt": "cot_fs2",
+     "both": 98.7,
+     "parsing": 98.6,
+     "abstention": 99.5,
+     "prompt_selection_both": 99.3,
+     "prompts_compared": 8
     }
    ],
    "request": {
@@ -90,8 +96,14 @@
    "request_notes": "Chat Completions; temperature 1 (the only value GPT-5 models accept) and the API's default reasoning effort; max_completion_tokens caps reasoning and answer together",
    "runs": {
     "silver": [
+     "direct1",
      "direct2",
-     "direct1_conv"
+     "direct1_conv",
+     "fs1",
+     "fs2",
+     "cot",
+     "cot_fs1",
+     "cot_fs2"
     ],
     "second_stage_subsample": [
      "direct1",
@@ -104,7 +116,7 @@
      "cot_fs2"
     ]
    },
-   "answers_run": "OpenAI Batch API (run_experiment_batch.py), from mtec-mkt-gpu01",
+   "answers_run": "OpenAI Batch API (run_experiment_batch.py), from mtec-mkt-gpu01; the prompts first run on the whole silver tier on 2026-12-01 (Batch API, same pinned model)",
    "latency_ms_p50": {
     "direct1_conv": 994.9
    }
@@ -118,12 +130,12 @@
    "paper_rows": [
     {
      "reasoning": "on",
-     "prompt": "direct2",
-     "both": 94.7,
-     "parsing": 99.2,
-     "abstention": 71.3,
-     "prompt_selection_both": 93.5,
-     "prompts_compared": 2
+     "prompt": "cot_fs2",
+     "both": 96.9,
+     "parsing": 96.4,
+     "abstention": 99.4,
+     "prompt_selection_both": 95.5,
+     "prompts_compared": 8
     }
    ],
    "request": {
@@ -133,8 +145,14 @@
    "request_notes": "as GPT-5.4 mini",
    "runs": {
     "silver": [
+     "direct1",
      "direct2",
-     "direct1_conv"
+     "direct1_conv",
+     "fs1",
+     "fs2",
+     "cot",
+     "cot_fs1",
+     "cot_fs2"
     ],
     "second_stage_subsample": [
      "direct1",
@@ -147,7 +165,7 @@
      "cot_fs2"
     ]
    },
-   "answers_run": "OpenAI Batch API (run_experiment_batch.py), from mtec-mkt-gpu01",
+   "answers_run": "OpenAI Batch API (run_experiment_batch.py), from mtec-mkt-gpu01; the prompts first run on the whole silver tier on 2026-12-01 (Batch API, same pinned model) (one answer of the one-example prompt by a single call, its batch having stalled)",
    "latency_ms_p50": {
     "direct1_conv": 995.4
    }
