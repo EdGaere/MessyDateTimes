@@ -47,8 +47,8 @@ gunzip -c messy_datetimes_silver.jsonl.gz | head -n 5 | jq .
 | `first_reading` | the first reader's label before any second reading, rule or hand check (in bronze: Gemma's, or Claude's where Gemma copied the input back) |
 | `family` | the string's family (date order, script, time, zone; section 'Grouping into formats and families'), given by rules to the whole form; the family is the sample's stratum and stays as drawn where the rules misread a form (see "Family names" below) |
 | `task` | the family's task: `parsing` (mostly datetimes) or `abstention` (mostly `NONE`), as in the paper; for bronze families the sample does not hold, by the occurrence-weighted share of `NONE` labels. The task belongs to the family, not to the row's label: a parsing row may be labelled `NONE` (a broken string, such as `2024-09-18T14:04:NaN`: the system must decline) and an abstention row may carry a datetime (`2021-0420` in *partial date \| no time*): 160 and 71 scored silver rows, 0.30% and 0.51% of their task's weight (gold: 15 and 5). Score by `task` as given: recomputing it from `label` changes the paper's scores |
-| `pattern_id` | the digit-masked form the string belongs to |
-| `language` | the page's language tag as the WDC extraction records it; empty when none |
+| `pattern_id` | the digit-masked form the string belongs to (a *format* in the paper; the paper's *pattern* is the coarser level above it) |
+| `language` | the value's language tag as WDC records it; empty when none (72% of the bronze values) |
 | `records` | the string's records (N-Quads) in the full scan, estimated: the form's records shared among its strings in proportion to how often each was seen (fractional) |
 | `hard_case` | the hard-case pattern the string matches (section 'Labelling and validation'), or `null` |
 | `excluded` | `null`, or why the string leaves the benchmark at scoring: `order_ambiguous` (two or more valid readings of an all-numeric date), `placeholder` (the label is outside the comparator's years or an impossible date), `sentinel` (a placeholder value such as 1/1/0001 or the Unix epoch), `clean_iso` (a canonical ISO value, out of scope), `unlabelled` |
@@ -70,6 +70,15 @@ The gold tier is a subsample of 1,000 strings, so its weights rest on few string
 `14:14` carries 45% of the weight and the four heaviest strings 79%; on gold parsing, `01/01/2025` carries 14%. A
 gold-weighted score is therefore wide (the paper gives its interval, e.g. Claude Haiku 5.5 parses 99.5% [97.1, 100.0]
 on gold); compare systems on silver, whose four heaviest strings carry 43% of abstention and 8% of parsing.
+
+## Persian dates in bronze
+
+The filter that drops non-Gregorian dates decides once per digit-masked form, from the form's most frequent string. An
+estimated 3.3m of the pool's records (1.5%) are therefore Persian (Solar Hijri) dates that remain, such as
+`1402/11/28 17:18:46`, nearly all in the form `9999/99/99 99:99:99`, which Gregorian dates share. Their bronze labels are
+inconsistent: some are `NONE`, some keep the year as written, some are converted. Table 5 of the paper does not count them.
+Silver holds three strings of that form, all Gregorian; with the Persian records taken out of the weights, no system's
+score over both tasks changes by more than 1.3 points.
 
 ## Family names
 

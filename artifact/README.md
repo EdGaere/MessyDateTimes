@@ -59,7 +59,7 @@ models run on any OpenAI-compatible endpoint (`--base-url`, `--reader-url`; vLLM
 | *Rebuild* | | | |
 | `scan` | Read the datetime values of a WDC release and keep the non-canonical ones (section 'Record filtering') | `--release --out` | `scan --release 2024-12` |
 | `pool` | Apply the other filters of section 'Record filtering' and build the pool | `--scan --out` | `pool --scan scan/` |
-| `label` | Label a tier: reader, second reader, conventions (section 'Labelling and validation') | `--tier --reader-url --reader-model` | `label --tier bronze --reader-url URL` |
+| `label` | Label a tier: reader, second reader (the paper's frontier LLM), conventions (section 'Labelling and validation') | `--tier --reader-url --reader-model` | `label --tier bronze --reader-url URL` |
 
 `messy-datetimes <verb> --help` gives every option and more examples.
 
@@ -293,7 +293,7 @@ Abstention: accuracy (%, occurrence-weighted) and latency per value, with each s
 
 ### The date-typed records by outcome of the filters
 
-The date-typed records of WDC 2024-12 by outcome of the filters of the paper's filtering table. The other filters remove empty values, properties holding a time or a count, placeholders, datetimes with surrounding text, and values that are neither a date nor a time.
+The date-typed records of WDC 2024-12 by outcome of the filters of the paper's filtering table. The other filters remove empty values, properties that hold no date, placeholders, datetimes with surrounding text, and values that are neither a date nor a time.
 
 | **Outcome** | **Records** | **Share (%)** |
 |---|---|---|
@@ -817,7 +817,7 @@ HeidelTime's standalone distribution requires TreeTagger, whose licence excludes
 
 ### Batching values in the prompt (moved out on 18 November 2026; its table is the batching table above)
 
-Per-value latency falls when many values share one prompt (the paper's batching table; method: Section 4.4 of the paper). With up to a thousand numbered values per prompt, Claude Haiku 5.5 keeps its accuracy on random-mix batches, 98.6% of the parsing task at a thousand, and none of its answers falls into the three failures that only batching has (a missing, duplicated or misaligned answer; by system: artefact README). Claude's latency and cost per value fall at every step of the batch size. Qwen3 4B, the local model, parses 84.1% at ten values per prompt, and its latency per value barely falls. At a thousand values, most of its calls end at the context limit. Batching is thus safe only with a model measured at the batch size it will run at, as the loss is model-specific and silent. The composition of the batch matters for the local model and not for Claude. With the values of one family in each prompt, Claude Haiku 5.5 scores as with random batches. Qwen3 4B reaches 92.0% over both tasks at a hundred values, above its score with random batches and below its score at one value per prompt.
+Per-value latency falls when many values share one prompt (the paper's batching table; method: section 'Packing many values into one prompt'). With up to a thousand numbered values per prompt, Claude Haiku 5.5 keeps its accuracy on random-mix batches, 98.6% of the parsing task at a thousand, and none of its answers falls into the three failures that only batching has (a missing, duplicated or misaligned answer; by system: artefact README). Claude's latency and cost per value fall at every step of the batch size. Qwen3 4B, the local model, parses 84.1% at ten values per prompt, and its latency per value barely falls. At a thousand values, most of its calls end at the context limit. Batching is thus safe only with a model measured at the batch size it will run at, as the loss is model-specific and silent. The composition of the batch matters for the local model and not for Claude. With the values of one family in each prompt, Claude Haiku 5.5 scores as with random batches. Qwen3 4B reaches 92.0% over both tasks at a hundred values, above its score with random batches and below its score at one value per prompt.
 
 <!-- paper-tables:end -->
 
